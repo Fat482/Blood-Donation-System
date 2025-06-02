@@ -1,4 +1,5 @@
-﻿using DuyBranch.Models.Entities;
+﻿using DuyBranch.Data;
+using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 

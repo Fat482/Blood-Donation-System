@@ -1,4 +1,5 @@
-﻿using DuyBranch.Helper;
+﻿using DuyBranch.Data;
+using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;

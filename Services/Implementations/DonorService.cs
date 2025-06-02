@@ -3,6 +3,7 @@ using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using DuyBranch.Helper;
+using DuyBranch.Data;
 
 namespace DuyBranch.Services.Implementations
 {

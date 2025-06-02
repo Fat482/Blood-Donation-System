@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using DuyBranch.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Models.Entities;
+namespace DuyBranch.Data;
 
 public partial class BloodDonationSystemContext : DbContext
 {
