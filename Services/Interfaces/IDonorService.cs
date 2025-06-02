@@ -7,5 +7,6 @@ namespace DuyBranch.Services.Interfaces
     {
         //Task<DonorListDTO?> GetDonorByIdAsync(int donorId);
         Task<bool> RegisterDonorAsync(DonorRegisterDTO dto);
+        Task<bool> UpdateDonorAsync(string email, UpdateDonorDTO dto);
     }
 }

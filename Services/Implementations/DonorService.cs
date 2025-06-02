@@ -63,6 +63,23 @@ namespace DuyBranch.Services.Implementations
             }
             return saved;
         }
+
+        public async Task<bool> UpdateDonorAsync(string email, UpdateDonorDTO dto)
+        {
+            var existingDonor = await _donorRepository.GetDonorByEmailAsync(email);
+            if (existingDonor == null)
+            {
+                return false;
+            }
+            else
+            {
+                existingDonor.FullName = dto.FullName;
+                existingDonor.Phone = dto.Phone;
+                existingDonor.Address = dto.Address;
+                return true;
+            }
+            return false;
+        }
     }
 }
 

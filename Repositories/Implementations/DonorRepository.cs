@@ -17,6 +17,14 @@ namespace DuyBranch.Repositories.Implementations
              await _context.Donors.AddAsync(donor);
         }
 
+        public async Task DeleteAsync(int id)
+        {
+            var donor = await _context.Donors.FindAsync(id);
+            if (donor != null) { 
+                 _context.Donors.Remove(donor);
+            }
+        }
+
         public async Task<Donor?> GetDonorByEmailAsync(string email)
         {
             return await _context.Donors
@@ -32,6 +40,15 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<bool> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync() >0;
+        }
+
+        public async Task UpdateAsync(Donor donor)
+        {
+             var _donor = await _context.Donors.FindAsync(donor.DonorId);
+            if (_donor != null)
+            {
+                _context.Donors.Update(donor);
+            }
         }
     }
 }
