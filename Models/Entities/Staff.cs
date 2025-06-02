@@ -23,6 +23,8 @@ public partial class Staff
 
     public string? Position { get; set; }
 
+    public string? Role { get; set; }
+
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
 
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
