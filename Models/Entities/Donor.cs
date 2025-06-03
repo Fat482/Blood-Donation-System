@@ -29,8 +29,6 @@ public partial class Donor
 
     public DateOnly? LastDonationDate { get; set; }
 
-    public string? PasswordHash { get; set; }
-
     public virtual ICollection<BloodUnit> BloodUnits { get; set; } = new List<BloodUnit>();
 
     public virtual ICollection<DonationProcess> DonationProcesses { get; set; } = new List<DonationProcess>();

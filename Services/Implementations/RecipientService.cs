@@ -39,8 +39,7 @@ namespace DuyBranch.Services.Implementations
                 Latitude = dto.Latitude,
                 BloodType = dto.BloodType,
                 MedicalCondition = dto.MedicalCondition,
-                Password = dto.Password,
-                PasswordHash = PasswordHelper.HashPassword(dto.Password),
+                Password = PasswordHelper.HashPassword(dto.Password),
             };
             await _recipientRepository.AddAsync(newRecipient);
             var saved = await _recipientRepository.SaveChangesAsync();

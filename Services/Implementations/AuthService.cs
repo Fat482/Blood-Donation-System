@@ -26,7 +26,7 @@ namespace DuyBranch.Services.Implementations
             }
 
             var donor = await _userRepository.GetDonorByEmailAsync(dto.Email);
-            if (donor != null && PasswordHelper.VerifyPassword(dto.Password, donor.PasswordHash))
+            if (donor != null && PasswordHelper.VerifyPassword(dto.Password, donor.Password))
             {
                 return new AuthResultDTO
                 {
@@ -38,7 +38,7 @@ namespace DuyBranch.Services.Implementations
 
 
             var recipient = await _userRepository.GetRecipientByEmailAsync(dto.Email);
-            if (recipient != null && PasswordHelper.VerifyPassword(dto.Password, recipient.PasswordHash))
+            if (recipient != null && PasswordHelper.VerifyPassword(dto.Password, recipient.Password))
             {
                 return new AuthResultDTO
                 {

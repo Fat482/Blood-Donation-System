@@ -29,8 +29,6 @@ public partial class Recipient
 
     public string? MedicalCondition { get; set; }
 
-    public string? PasswordHash { get; set; }
-
     public virtual ICollection<BloodRequest> BloodRequests { get; set; } = new List<BloodRequest>();
 
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();

@@ -44,12 +44,11 @@ namespace DuyBranch.Services.Implementations
                 Gender = dto.Gender,
                 DateOfBirth = dto.DateOfBirth,
                 Address = dto.Address,
-                Password = dto.Password,
+                Password = PasswordHelper.HashPassword(dto.Password),
                 Latitude = dto.Latitude,
                 Longitude = dto.Longitude,
                 BloodType = dto.BloodType,
                 LastDonationDate = dto.LastDonationDate,
-                PasswordHash = PasswordHelper.HashPassword(dto.Password),
             };
             await _donorRepository.AddAsync(newDonor);
             var saved = await _donorRepository.SaveChangesAsync();
