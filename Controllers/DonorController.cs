@@ -30,22 +30,6 @@ namespace DuyBranch.Controllers
                 return BadRequest(new { message = "Failed to register donor. Please try again." });
             }
         }
-        [HttpPost("update")]
-        public async Task<IActionResult> UpdateDonor([FromBody] DonorUpdateDTO dto, [FromQuery] string email)
-        {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-            var kq = await _donorService.UpdateDonorAsync(email, dto);
-            if (kq)
-            {
-                return Ok(new { message = "Donor updated successfully." });
-            }
-            else
-            {
-                return BadRequest(new { message = "Failed to update donor. Please try again." });
-            }
-        }
+        
     }
 }
