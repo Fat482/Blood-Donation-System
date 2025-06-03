@@ -15,7 +15,7 @@ namespace DuyBranch.Services.Implementations
         public async Task<AuthResultDTO>? ValidateUserAsync(LoginDTO dto)
         {
             var staff = await _userRepository.GetStaffByEmailAsync(dto.Email);
-            if (staff != null && PasswordHelper.VerifyPassword(dto.Password, staff.Password))
+            if (staff != null && dto.Password.Equals(staff.Password))
             {
                 return new AuthResultDTO
                 {
@@ -26,7 +26,7 @@ namespace DuyBranch.Services.Implementations
             }
 
             var donor = await _userRepository.GetDonorByEmailAsync(dto.Email);
-            if (donor != null && PasswordHelper.VerifyPassword(dto.Password, donor.Password))
+            if (donor != null && PasswordHelper.VerifyPassword(dto.Password, donor.PasswordHash))
             {
                 return new AuthResultDTO
                 {
@@ -38,7 +38,7 @@ namespace DuyBranch.Services.Implementations
 
 
             var recipient = await _userRepository.GetRecipientByEmailAsync(dto.Email);
-            if (recipient != null && PasswordHelper.VerifyPassword(dto.Password, recipient.Password))
+            if (recipient != null && PasswordHelper.VerifyPassword(dto.Password, recipient.PasswordHash))
             {
                 return new AuthResultDTO
                 {
