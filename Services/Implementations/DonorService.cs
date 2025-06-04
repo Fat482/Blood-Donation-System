@@ -60,8 +60,6 @@ namespace DuyBranch.Services.Implementations
                     DateOfBirth = dto.DateOfBirth,
                     Address = dto.Address,
                     Password = PasswordHelper.HashPassword(dto.Password),
-                    Latitude = dto.Latitude,
-                    Longitude = dto.Longitude
                 };
 
                 await _donorRepository.AddUserAsync(newUser);
