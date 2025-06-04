@@ -41,25 +41,22 @@ public partial class BloodDonationSystemContext : DbContext
     public virtual DbSet<Schedule> Schedules { get; set; }
 
     public virtual DbSet<Staff> Staffs { get; set; }
-    private string GetConnectionString()
-    {
-        IConfiguration config = new ConfigurationBuilder()
-             .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddJsonFile("appsettings.json", true, true)
-                    .Build();
-        var strConn = config["ConnectionStrings:DefaultConnection"];
 
-        return strConn;
-    }
+    public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<UserRole> UserRoles { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer(GetConnectionString());
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=(local);uid=sa;pwd=12345;database=BloodDonationSystem;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Article>(entity =>
         {
-            entity.HasKey(e => e.ArticleId).HasName("PK__Articles__9C6270C8C23CE983");
+            entity.HasKey(e => e.ArticleId).HasName("PK__Articles__9C6270C838CB0421");
+
+            entity.ToTable(tb => tb.HasTrigger("TRG_Articles_RoleCheck"));
 
             entity.Property(e => e.ArticleId).HasColumnName("ArticleID");
             entity.Property(e => e.Category).HasMaxLength(50);
@@ -94,9 +91,9 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<BloodRequest>(entity =>
         {
-            entity.HasKey(e => e.RequestId).HasName("PK__BloodReq__33A8519A8D5F4567");
+            entity.HasKey(e => e.RequestId).HasName("PK__BloodReq__33A8519A2746BEAF");
 
-            entity.ToTable("BloodRequest");
+            entity.ToTable("BloodRequest", tb => tb.HasTrigger("TRG_BloodRequest_RoleCheck"));
 
             entity.Property(e => e.RequestId).HasColumnName("RequestID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
@@ -111,9 +108,9 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<BloodTransfusion>(entity =>
         {
-            entity.HasKey(e => e.TransfusionId).HasName("PK__BloodTra__36A644DEE9468511");
+            entity.HasKey(e => e.TransfusionId).HasName("PK__BloodTra__36A644DE3D63AF11");
 
-            entity.ToTable("BloodTransfusion");
+            entity.ToTable("BloodTransfusion", tb => tb.HasTrigger("TRG_BloodTransfusion_RoleCheck"));
 
             entity.Property(e => e.TransfusionId).HasColumnName("TransfusionID");
             entity.Property(e => e.BloodUnitId).HasColumnName("BloodUnitID");
@@ -123,22 +120,24 @@ public partial class BloodDonationSystemContext : DbContext
 
             entity.HasOne(d => d.BloodUnit).WithMany(p => p.BloodTransfusions)
                 .HasForeignKey(d => d.BloodUnitId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BloodTransfusion_BloodUnit");
 
-            entity.HasOne(d => d.Recipient).WithMany(p => p.BloodTransfusions)
+            entity.HasOne(d => d.Recipient).WithMany(p => p.BloodTransfusionRecipients)
                 .HasForeignKey(d => d.RecipientId)
                 .HasConstraintName("FK_BloodTransfusion_Recipient");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.BloodTransfusions)
+            entity.HasOne(d => d.Staff).WithMany(p => p.BloodTransfusionStaffs)
                 .HasForeignKey(d => d.StaffId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BloodTransfusion_Staff");
         });
 
         modelBuilder.Entity<BloodUnit>(entity =>
         {
-            entity.HasKey(e => e.BloodUnitId).HasName("PK__BloodUni__AC1C2FAB05CC1299");
+            entity.HasKey(e => e.BloodUnitId).HasName("PK__BloodUni__AC1C2FABB99B050D");
 
-            entity.ToTable("BloodUnit");
+            entity.ToTable("BloodUnit", tb => tb.HasTrigger("TRG_BloodUnit_RoleCheck"));
 
             entity.Property(e => e.BloodUnitId).HasColumnName("BloodUnitID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
@@ -152,9 +151,9 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<DonationProcess>(entity =>
         {
-            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB94A9676F");
+            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDBA3247EEF");
 
-            entity.ToTable("DonationProcess");
+            entity.ToTable("DonationProcess", tb => tb.HasTrigger("TRG_DonationProcess_RoleCheck"));
 
             entity.Property(e => e.DonationId).HasColumnName("DonationID");
             entity.Property(e => e.DonorId).HasColumnName("DonorID");
@@ -162,7 +161,7 @@ public partial class BloodDonationSystemContext : DbContext
             entity.Property(e => e.ScheduleId).HasColumnName("ScheduleID");
             entity.Property(e => e.StaffId).HasColumnName("StaffID");
 
-            entity.HasOne(d => d.Donor).WithMany(p => p.DonationProcesses)
+            entity.HasOne(d => d.Donor).WithMany(p => p.DonationProcessDonors)
                 .HasForeignKey(d => d.DonorId)
                 .HasConstraintName("FK_DonationProcess_Donor");
 
@@ -170,7 +169,7 @@ public partial class BloodDonationSystemContext : DbContext
                 .HasForeignKey(d => d.ScheduleId)
                 .HasConstraintName("FK_DonationProcess_Schedule");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.DonationProcesses)
+            entity.HasOne(d => d.Staff).WithMany(p => p.DonationProcessStaffs)
                 .HasForeignKey(d => d.StaffId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_DonationProcess_Staff");
@@ -178,30 +177,25 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Donor>(entity =>
         {
-            entity.HasKey(e => e.DonorId).HasName("PK__Donors__052E3F9868CAF764");
+            entity.HasKey(e => e.UserId).HasName("PK__Donors__1788CCAC9252338C");
 
-            entity.Property(e => e.DonorId)
+            entity.ToTable(tb => tb.HasTrigger("TRG_Donors_RoleCheck"));
+
+            entity.Property(e => e.UserId)
                 .ValueGeneratedNever()
-                .HasColumnName("DonorID");
-            entity.Property(e => e.Address).HasMaxLength(255);
+                .HasColumnName("UserID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
-            entity.Property(e => e.Email).HasMaxLength(100);
-            entity.Property(e => e.FullName).HasMaxLength(100);
-            entity.Property(e => e.Gender)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .IsFixedLength();
-            entity.Property(e => e.Latitude).HasColumnType("decimal(10, 8)");
-            entity.Property(e => e.Longitude).HasColumnType("decimal(10, 8)");
-            entity.Property(e => e.Password).HasMaxLength(256);
-            entity.Property(e => e.Phone).HasMaxLength(20);
+
+            entity.HasOne(d => d.User).WithOne(p => p.Donor)
+                .HasForeignKey<Donor>(d => d.UserId)
+                .HasConstraintName("FK_Donors_Users");
         });
 
         modelBuilder.Entity<HealthScreening>(entity =>
         {
-            entity.HasKey(e => e.ScreeningId).HasName("PK__HealthSc__7734E46C9B931E6C");
+            entity.HasKey(e => e.ScreeningId).HasName("PK__HealthSc__7734E46CC0C3922E");
 
-            entity.ToTable("HealthScreening");
+            entity.ToTable("HealthScreening", tb => tb.HasTrigger("TRG_HealthScreening_RoleCheck"));
 
             entity.Property(e => e.ScreeningId).HasColumnName("ScreeningID");
             entity.Property(e => e.BloodPressure).HasMaxLength(20);
@@ -213,42 +207,38 @@ public partial class BloodDonationSystemContext : DbContext
             entity.Property(e => e.StaffId).HasColumnName("StaffID");
             entity.Property(e => e.Weight).HasColumnType("decimal(5, 2)");
 
-            entity.HasOne(d => d.Donor).WithMany(p => p.HealthScreenings)
+            entity.HasOne(d => d.Donor).WithMany(p => p.HealthScreeningDonors)
                 .HasForeignKey(d => d.DonorId)
                 .HasConstraintName("FK_HealthScreening_Donor");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.HealthScreenings)
+            entity.HasOne(d => d.Staff).WithMany(p => p.HealthScreeningStaffs)
                 .HasForeignKey(d => d.StaffId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_HealthScreening_Staff");
         });
 
         modelBuilder.Entity<Recipient>(entity =>
         {
-            entity.HasKey(e => e.RecipientId).HasName("PK__Recipien__F0A601AD75FC86A7");
+            entity.HasKey(e => e.UserId).HasName("PK__Recipien__1788CCACF3D3CA79");
 
-            entity.Property(e => e.RecipientId)
+            entity.ToTable(tb => tb.HasTrigger("TRG_Recipients_RoleCheck"));
+
+            entity.Property(e => e.UserId)
                 .ValueGeneratedNever()
-                .HasColumnName("RecipientID");
-            entity.Property(e => e.Address).HasMaxLength(255);
+                .HasColumnName("UserID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
-            entity.Property(e => e.Email).HasMaxLength(100);
-            entity.Property(e => e.FullName).HasMaxLength(100);
-            entity.Property(e => e.Gender)
-                .HasMaxLength(1)
-                .IsUnicode(false)
-                .IsFixedLength();
-            entity.Property(e => e.Latitude).HasColumnType("decimal(10, 8)");
-            entity.Property(e => e.Longitude).HasColumnType("decimal(10, 8)");
             entity.Property(e => e.MedicalCondition).HasMaxLength(255);
-            entity.Property(e => e.Password).HasMaxLength(256);
-            entity.Property(e => e.Phone).HasMaxLength(20);
+
+            entity.HasOne(d => d.User).WithOne(p => p.Recipient)
+                .HasForeignKey<Recipient>(d => d.UserId)
+                .HasConstraintName("FK_Recipients_Users");
         });
 
         modelBuilder.Entity<Reminder>(entity =>
         {
-            entity.HasKey(e => e.ReminderId).HasName("PK__Reminder__01A830A790FC83DF");
+            entity.HasKey(e => e.ReminderId).HasName("PK__Reminder__01A830A7F2AEBBB0");
 
-            entity.ToTable("Reminder");
+            entity.ToTable("Reminder", tb => tb.HasTrigger("TRG_Reminder_RoleCheck"));
 
             entity.Property(e => e.ReminderId).HasColumnName("ReminderID");
             entity.Property(e => e.DonorId).HasColumnName("DonorID");
@@ -262,9 +252,9 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Schedule>(entity =>
         {
-            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B69DDABD69B");
+            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B6910F29C81");
 
-            entity.ToTable("Schedule");
+            entity.ToTable("Schedule", tb => tb.HasTrigger("TRG_Schedule_RoleCheck"));
 
             entity.Property(e => e.ScheduleId).HasColumnName("ScheduleID");
             entity.Property(e => e.DonorId).HasColumnName("DonorID");
@@ -276,22 +266,39 @@ public partial class BloodDonationSystemContext : DbContext
                 .HasDefaultValue("Scheduled");
             entity.Property(e => e.Type).HasMaxLength(20);
 
-            entity.HasOne(d => d.Donor).WithMany(p => p.Schedules)
+            entity.HasOne(d => d.Donor).WithMany(p => p.ScheduleDonors)
                 .HasForeignKey(d => d.DonorId)
                 .HasConstraintName("FK_Schedule_Donor");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.Schedules)
+            entity.HasOne(d => d.Staff).WithMany(p => p.ScheduleStaffs)
                 .HasForeignKey(d => d.StaffId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Schedule_Staff");
         });
 
         modelBuilder.Entity<Staff>(entity =>
         {
-            entity.HasKey(e => e.StaffId).HasName("PK__Staff__96D4AAF764C42451");
+            entity.HasKey(e => e.UserId).HasName("PK__Staffs__1788CCAC91FB45E1");
 
-            entity.Property(e => e.StaffId)
+            entity.ToTable(tb => tb.HasTrigger("TRG_Staffs_RoleCheck"));
+
+            entity.Property(e => e.UserId)
                 .ValueGeneratedNever()
-                .HasColumnName("StaffID");
+                .HasColumnName("UserID");
+            entity.Property(e => e.Position).HasMaxLength(50);
+
+            entity.HasOne(d => d.User).WithOne(p => p.Staff)
+                .HasForeignKey<Staff>(d => d.UserId)
+                .HasConstraintName("FK_Staffs_Users");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CCAC8573B8D7");
+
+            entity.Property(e => e.UserId)
+                .ValueGeneratedNever()
+                .HasColumnName("UserID");
             entity.Property(e => e.Address).HasMaxLength(255);
             entity.Property(e => e.Email).HasMaxLength(100);
             entity.Property(e => e.FullName).HasMaxLength(100);
@@ -299,12 +306,23 @@ public partial class BloodDonationSystemContext : DbContext
                 .HasMaxLength(1)
                 .IsUnicode(false)
                 .IsFixedLength();
-            entity.Property(e => e.Password).HasMaxLength(256);
+            entity.Property(e => e.Latitude).HasColumnType("decimal(10, 8)");
+            entity.Property(e => e.Longitude).HasColumnType("decimal(10, 8)");
             entity.Property(e => e.Phone).HasMaxLength(20);
-            entity.Property(e => e.Position).HasMaxLength(50);
-            entity.Property(e => e.Role)
-                .HasMaxLength(50)
-                .HasDefaultValue("Staff");
+        });
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.HasKey(e => new { e.UserId, e.Role });
+
+            entity.HasIndex(e => new { e.UserId, e.Role }, "IX_UserRoles_UserID_Role");
+
+            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.Role).HasMaxLength(50);
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserRoles)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK_UserRoles_Users");
         });
 
         OnModelCreatingPartial(modelBuilder);

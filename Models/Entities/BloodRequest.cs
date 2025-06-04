@@ -18,5 +18,5 @@ public partial class BloodRequest
 
     public string? Status { get; set; }
 
-    public virtual Recipient Recipient { get; set; } = null!;
+    public virtual User Recipient { get; set; } = null!;
 }

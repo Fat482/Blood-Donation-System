@@ -24,7 +24,7 @@ public partial class HealthScreening
 
     public string? Notes { get; set; }
 
-    public virtual Donor Donor { get; set; } = null!;
+    public virtual User Donor { get; set; } = null!;
 
-    public virtual Staff Staff { get; set; } = null!;
+    public virtual User Staff { get; set; } = null!;
 }
