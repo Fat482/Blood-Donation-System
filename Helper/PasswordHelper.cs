@@ -1,6 +1,7 @@
 ﻿using BCrypt.Net;
 namespace DuyBranch.Helper
 {
+    //duy wibu
     public class PasswordHelper
     {
         public static string HashPassword (string password)
