@@ -34,16 +34,11 @@ namespace DuyBranch.Repositories.Implementations
 
         public UserRepository(BloodDonationSystemContext context)
         {
-            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _context = context;
         }
 
         public async Task<Donor?> GetDonorByEmailAsync(string email)
         {
-            if (string.IsNullOrEmpty(email))
-            {
-                throw new ArgumentException("Email cannot be null or empty.", nameof(email));
-            }
-
             var user = await _context.Users
                 .Include(u => u.Donor) // Include navigation property
                 .FirstOrDefaultAsync(u => u.Email == email);
@@ -53,25 +48,14 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<Recipient?> GetRecipientByEmailAsync(string email)
         {
-            if (string.IsNullOrEmpty(email))
-            {
-                throw new ArgumentException("Email cannot be null or empty.", nameof(email));
-            }
-
             var user = await _context.Users
                 .Include(u => u.Recipient) // Include navigation property
                 .FirstOrDefaultAsync(u => u.Email == email);
-
             return user?.Recipient;
         }
 
         public async Task<Staff?> GetStaffByEmailAsync(string email)
         {
-            if (string.IsNullOrEmpty(email))
-            {
-                throw new ArgumentException("Email cannot be null or empty.", nameof(email));
-            }
-
             var user = await _context.Users
                 .Include(u => u.Staff) // Include navigation property
                 .FirstOrDefaultAsync(u => u.Email == email);

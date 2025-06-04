@@ -20,8 +20,13 @@ namespace DuyBranch.Controllers
         {
             if (!ModelState.IsValid)
             {
+                foreach (var error in ModelState)
+                {
+                    Console.WriteLine($"{error.Key}: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
+                }
                 return BadRequest(ModelState);
             }
+
             var result = await _donorService.RegisterDonorAsync(dto);
             if (result)
             {

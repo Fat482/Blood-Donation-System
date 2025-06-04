@@ -60,19 +60,14 @@ namespace DuyBranch.Controllers
             }
 
             // Store user data in session
-            HttpContext.Session.SetInt32("UserID", result.UserID);
-            HttpContext.Session.SetString("FullName", result.FullName ?? string.Empty);
-            HttpContext.Session.SetString("Email", result.Email ?? string.Empty);
-            HttpContext.Session.SetString("IsAuthenticated", "true");
+            //HttpContext.Session.SetInt32("UserID", result.UserID);
+            //HttpContext.Session.SetString("FullName", result.FullName ?? string.Empty);
+            //HttpContext.Session.SetString("Email", result.Email ?? string.Empty);
+            //HttpContext.Session.SetString("IsAuthenticated", "true");
 
             return Ok(result);
         }
 
-        [HttpPost("logout")]
-        public IActionResult Logout()
-        {
-            HttpContext.Session.Clear();
-            return Ok(new { Message = "Logged out successfully." });
-        }
+        
     }
 }
