@@ -9,10 +9,12 @@ namespace DuyBranch.Controllers
     public class DonorController : ControllerBase
     {
         private readonly IDonorService _donorService;
+
         public DonorController(IDonorService donorService)
         {
             _donorService = donorService;
         }
+
         [HttpPost("register")]
         public async Task<IActionResult> RegisterDonor([FromBody] DonorRegisterDTO dto)
         {

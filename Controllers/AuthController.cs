@@ -6,9 +6,37 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace DuyBranch.Controllers
 {
-    [ApiController]
+    //[Route("api/[controller]")]
+    //[ApiController]
+    //public class AuthController : ControllerBase
+    //{
+    //    private readonly IAuthService _authService;
+
+    //    public AuthController(IAuthService authService)
+    //    {
+    //        _authService = authService;
+    //    }
+
+    //    [HttpPost("login")]
+    //    public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
+    //    {
+    //        if (!ModelState.IsValid)
+    //        {
+    //            return BadRequest(ModelState);
+    //        }
+
+    //        var result = await _authService.LoginAsync(loginDTO);
+    //        if (!result.Success)
+    //        {
+    //            return Unauthorized(result.Message);
+    //        }
+
+    //        return Ok(result);
+    //    }
+    //}
     [Route("api/[controller]")]
-    public class AuthController: ControllerBase
+    [ApiController]
+    public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
 
@@ -18,20 +46,33 @@ namespace DuyBranch.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginDTO dto)
+        public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
         {
-            var result = await _authService.ValidateUserAsync(dto);
-            if (result == null || !result.IsValid )
+            if (!ModelState.IsValid)
             {
-                return Unauthorized(new { message = "Invalid email or password." });
-
+                return BadRequest(ModelState);
             }
-            return Ok(new
+
+            var result = await _authService.LoginAsync(loginDTO);
+            if (!result.Success)
             {
-                message = "Login successful",
-                role = result.Role,
-                id = result.Id
-            });
+                return Unauthorized(result.Message);
+            }
+
+            // Store user data in session
+            HttpContext.Session.SetInt32("UserID", result.UserID);
+            HttpContext.Session.SetString("FullName", result.FullName ?? string.Empty);
+            HttpContext.Session.SetString("Email", result.Email ?? string.Empty);
+            HttpContext.Session.SetString("IsAuthenticated", "true");
+
+            return Ok(result);
+        }
+
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return Ok(new { Message = "Logged out successfully." });
         }
     }
 }
