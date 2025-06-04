@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using Org.BouncyCastle.Cms;
 
 namespace DuyBranch.Models.Entities;
 
@@ -21,7 +19,7 @@ public partial class BloodTransfusion
 
     public virtual BloodUnit BloodUnit { get; set; } = null!;
 
-    public virtual Recipient Recipient { get; set; } = null!;
+    public virtual User Recipient { get; set; } = null!;
 
-    public virtual Staff Staff { get; set; } = null!;
+    public virtual User Staff { get; set; } = null!;
 }

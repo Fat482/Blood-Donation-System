@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using DuyBranch.Entities;
+using DuyBranch.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Data;

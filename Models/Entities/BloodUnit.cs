@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
 
 namespace DuyBranch.Models.Entities;
 
@@ -20,5 +19,5 @@ public partial class BloodUnit
 
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
 
-    public virtual Donor Donor { get; set; } = null!;
+    public virtual User Donor { get; set; } = null!;
 }

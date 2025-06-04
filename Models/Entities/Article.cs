@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 
 namespace DuyBranch.Models.Entities;
@@ -20,5 +19,5 @@ public partial class Article
 
     public string? Category { get; set; }
 
-    public virtual Staff Staff { get; set; } = null!;
+    public virtual User Staff { get; set; } = null!;
 }

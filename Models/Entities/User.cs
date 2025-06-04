@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace DuyBranch.Entities;
+namespace DuyBranch.Models.Entities;
 
 public partial class User
 {
