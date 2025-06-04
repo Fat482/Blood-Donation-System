@@ -12,7 +12,7 @@ namespace DuyBranch.Models.DTO
         public string Content { get; set; }
 
         [Required(ErrorMessage = "AuthorId là bắt buộc.")]
-        public int StaffId { get; set; }
+        public int UserId { get; set; }
         public string? Category { get; set; }
     }
 }

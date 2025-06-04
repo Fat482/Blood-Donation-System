@@ -61,13 +61,14 @@ public partial class BloodDonationSystemContext : DbContext
             entity.Property(e => e.ArticleId).HasColumnName("ArticleID");
             entity.Property(e => e.Category).HasMaxLength(50);
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
-            entity.Property(e => e.StaffId).HasColumnName("StaffID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
             entity.Property(e => e.Title).HasMaxLength(255);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.Articles)
-                .HasForeignKey(d => d.StaffId)
-                .HasConstraintName("FK_Articles_Staff");
+            entity.HasOne(d => d.User)  // Navigation property
+            .WithMany(p => p.Articles)
+            .HasForeignKey(d => d.UserId)
+            .HasConstraintName("FK_Articles_Users");
         });
 
         modelBuilder.Entity<BloodCompatibility>(entity =>

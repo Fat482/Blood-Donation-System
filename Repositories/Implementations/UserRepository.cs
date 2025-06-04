@@ -26,7 +26,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<Recipient?> GetRecipientByEmailAsync(string email)
         {
             var user = await _context.Users
-                .Include(u => u.Recipient) // Include navigation property
+                .Include(u => u.Recipient) 
                 .FirstOrDefaultAsync(u => u.Email == email);
             return user?.Recipient;
         }
@@ -34,7 +34,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<Staff?> GetStaffByEmailAsync(string email)
         {
             var user = await _context.Users
-                .Include(u => u.Staff) // Include navigation property
+                .Include(u => u.Staff) 
                 .FirstOrDefaultAsync(u => u.Email == email);
 
             return user?.Staff;
