@@ -2,41 +2,6 @@
 
 namespace DuyBranch.Models.DTO
 {
-    //public class DonorRegisterDTO
-    //{
-    //    [Required]
-    //    [MinLength(6, ErrorMessage = "Password must be at least 6 characters long.")]
-    //    public string Password { get; set; } = string.Empty;
-
-    //    [Required]
-    //    public string Name { get; set; } = string.Empty;
-
-    //    [Required]
-    //    public DateOnly DateOfBirth { get; set; }
-
-    //    public string? Gender { get; set; }
-
-    //    [Required]
-    //    [EmailAddress(ErrorMessage = "Invalid email format.")]
-    //    public string Email { get; set; } = string.Empty;
-
-    //    [Required]
-    //    [Phone(ErrorMessage = "Invalid phone number.")]
-    //    public string Phone { get; set; } = string.Empty;
-
-    //    [Required]
-    //    public string Address { get; set; } = string.Empty;
-
-    //    public decimal? Longitude { get; set; }
-
-    //    public decimal? Latitude { get; set; }
-
-    //    [Required]
-    //    public string BloodType { get; set; } = string.Empty;
-
-    //    public DateOnly? LastDonationDate { get; set; }
-    //}
-
     public class DonorRegisterDTO
     {
         [Required]
@@ -49,7 +14,7 @@ namespace DuyBranch.Models.DTO
         public string FullName { get; set; } = null!;
 
         [Required]
-        public DateTime? DateOfBirth { get; set; } // Changed from DateOnly?
+        public DateTime? DateOfBirth { get; set; } 
 
         [StringLength(1, ErrorMessage = "Gender must be a single character.")]
         public string? Gender { get; set; }
@@ -76,6 +41,6 @@ namespace DuyBranch.Models.DTO
         [RegularExpression("^(A|B|AB|O)[+-]$", ErrorMessage = "Invalid BloodType. Must be one of: A+, A-, B+, B-, AB+, AB-, O+, O-.")]
         public string BloodType { get; set; } = null!;
 
-        public DateTime? LastDonationDate { get; set; } // Changed from DateOnly?
+        public DateTime? LastDonationDate { get; set; }
     }
 }
