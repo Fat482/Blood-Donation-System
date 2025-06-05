@@ -1,26 +1,31 @@
 ﻿using DuyBranch.Models;
 using DuyBranch.Services.Interfaces;
+using System.Net.Http.Headers;
 
 namespace DuyBranch.Services.Implementations
 {
     public class GeocodingService : IGeocodingService
     {
         private readonly HttpClient _httpClient;
-        private readonly string _apiKey;
-        public GeocodingService(HttpClient httpClient, IConfiguration configuration)
+        public GeocodingService(HttpClient httpClient)
         {
             _httpClient = httpClient;
-            _apiKey = configuration["GoogleMaps:ApiKey"];
         }
 
         public async Task<(double? lat, double? lng)> GetCoordinatesAsync(string address)
         {
-            var url = $"https://maps.googleapis.com/maps/api/geocode/json?address={Uri.EscapeDataString(address)}&key={_apiKey}";
-            var response = await _httpClient.GetFromJsonAsync<GoogleGeocodingResponse>(url);
-            if(response?.Results?.Any() == true)
+            var url = $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(address)}&format=json";
+            var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.UserAgent.Add(new ProductInfoHeaderValue("DuyBranchApp", "1.0"));
+            var response = await _httpClient.SendAsync(request);
+            if (response.IsSuccessStatusCode)
             {
-                var location = response.Results.First().Geometry.Location;
-                return (location.Lat, location.Lng);
+                var json = await response.Content.ReadFromJsonAsync<List<NominatimResponse>>();
+                if(json?.Any() == true)
+                {
+                    var result = json.First();
+                    return (double.Parse(result.Lat), double.Parse(result.Lon));
+                }
             }
             return (null, null);
         }

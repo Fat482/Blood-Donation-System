@@ -13,14 +13,14 @@ namespace DuyBranch.Services.Implementations
         private readonly IDonorRepository _donorRepository;
         private readonly IEmailService _emailService;
         private readonly BloodDonationSystemContext _context;
-        //private readonly IGeocodingService _geocodingService;
+        private readonly IGeocodingService _geocodingService;
 
-        public DonorService(IDonorRepository donorRepository, IEmailService emailService, BloodDonationSystemContext context)
+        public DonorService(IDonorRepository donorRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
         {
             _donorRepository = donorRepository;
             _emailService = emailService;
             _context = context;
-            
+            _geocodingService = geocodingService;
         }
         private int GenerateDonorID()
         {
@@ -48,7 +48,12 @@ namespace DuyBranch.Services.Implementations
                     return false;
                 }
 
-                //var (lat, lng) = await _geocodingService.GetCoordinatesAsync(dto.Address);
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(dto.Address);
+                if (lat == null || lng == null)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
 
                 var newUser = new User
                 {
@@ -59,6 +64,8 @@ namespace DuyBranch.Services.Implementations
                     Gender = dto.Gender,
                     DateOfBirth = dto.DateOfBirth,
                     Address = dto.Address,
+                    Longitude = (decimal) lng,
+                    Latitude = (decimal) lat,
                     Password = PasswordHelper.HashPassword(dto.Password),
                 };
 
