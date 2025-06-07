@@ -11,11 +11,7 @@ public partial class User
 
     public string FullName { get; set; } = null!;
 
-<<<<<<< HEAD
-    public DateOnly? DateOfBirth { get; set; }
-=======
     public DateTime? DateOfBirth { get; set; }
->>>>>>> giang
 
     public string? Gender { get; set; }
 
@@ -61,7 +57,3 @@ public partial class User
 
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 }
-<<<<<<< HEAD
-=======
-
->>>>>>> giang

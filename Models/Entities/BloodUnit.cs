@@ -20,8 +20,5 @@ public partial class BloodUnit
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
 
     public virtual User Donor { get; set; } = null!;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> giang
+
