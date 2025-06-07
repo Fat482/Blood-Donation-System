@@ -14,7 +14,7 @@ namespace DuyBranch.Models.DTO
         public string FullName { get; set; } = null!;
 
         [Required]
-        public DateOnly? DateOfBirth { get; set; } 
+        public DateTime? DateOfBirth { get; set; } 
 
         [StringLength(1, ErrorMessage = "Gender must be a single character.")]
         public string? Gender { get; set; }
@@ -41,6 +41,6 @@ namespace DuyBranch.Models.DTO
         [RegularExpression("^(A|B|AB|O)[+-]$", ErrorMessage = "Invalid BloodType. Must be one of: A+, A-, B+, B-, AB+, AB-, O+, O-.")]
         public string BloodType { get; set; } = null!;
 
-        public DateOnly? LastDonationDate { get; set; }
+        public DateTime? LastDonationDate { get; set; }
     }
 }
