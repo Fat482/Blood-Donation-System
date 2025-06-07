@@ -39,7 +39,7 @@ public class ArticleController : ControllerBase
         {
             Title = dto.Title,
             Content = dto.Content,
-            StaffId = dto.StaffId,
+            UserId = dto.UserId,
             Category = dto.Category,
             CreatedAt = DateTime.UtcNow
 
@@ -62,7 +62,7 @@ public class ArticleController : ControllerBase
         article.Title = dto.Title;
         article.Content = dto.Content;
         article.Category = dto.Category;
-        article.StaffId = dto.StaffId;
+        article.UserId = dto.UserId;
         article.UpdatedAt = DateTime.UtcNow;
 
         await _context.UpdateAsync(id, dto);

@@ -24,4 +24,8 @@ public partial class DonationProcess
     public virtual Schedule? Schedule { get; set; }
 
     public virtual User Staff { get; set; } = null!;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> giang

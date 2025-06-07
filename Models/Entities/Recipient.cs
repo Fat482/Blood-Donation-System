@@ -12,4 +12,8 @@ public partial class Recipient
     public string? MedicalCondition { get; set; }
 
     public virtual User User { get; set; } = null!;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> giang

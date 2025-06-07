@@ -20,13 +20,13 @@ namespace DuyBranch.Services.Implementations
         public Task<Article> CreateAsync(Article article) => _repository.AddAsync(article);
         public async Task UpdateAsync(int id, ArticleUpdateDto dto)
         {
-            var article = await _repository.GetByIdAsync(id); // ✅ dùng id từ URL
+            var article = await _repository.GetByIdAsync(id); //  dùng id từ URL
             if (article == null) return;
 
             article.Title = dto.Title;
             article.Content = dto.Content;
             article.Category = dto.Category;
-            article.StaffId = dto.StaffId;
+            article.UserId = dto.UserId;
             article.UpdatedAt = DateTime.UtcNow;
 
             await _repository.UpdateAsync(id, dto);

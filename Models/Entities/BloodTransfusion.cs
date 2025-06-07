@@ -22,4 +22,8 @@ public partial class BloodTransfusion
     public virtual User Recipient { get; set; } = null!;
 
     public virtual User Staff { get; set; } = null!;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> giang

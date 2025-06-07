@@ -16,15 +16,28 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<Donor?> GetDonorByEmailAsync(string email)
         {
-            return await _context.Donors.FirstOrDefaultAsync(d => d.Email == email);
+            var user = await _context.Users
+                .Include(u => u.Donor) 
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            return user?.Donor;
         }
+
         public async Task<Recipient?> GetRecipientByEmailAsync(string email)
         {
-            return await _context.Recipients.FirstOrDefaultAsync(r => r.Email == email);
+            var user = await _context.Users
+                .Include(u => u.Recipient) 
+                .FirstOrDefaultAsync(u => u.Email == email);
+            return user?.Recipient;
         }
+
         public async Task<Staff?> GetStaffByEmailAsync(string email)
         {
-            return await _context.Staffs.FirstOrDefaultAsync(s => s.Email == email);
+            var user = await _context.Users
+                .Include(u => u.Staff) 
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            return user?.Staff;
         }
     }
 }

@@ -11,7 +11,7 @@ public partial class Article
 
     public string Content { get; set; } = null!;
 
-    public int StaffId { get; set; }
+    public int UserId { get; set; }  
 
     public DateTime? CreatedAt { get; set; }
 
@@ -19,5 +19,9 @@ public partial class Article
 
     public string? Category { get; set; }
 
+<<<<<<< HEAD
     public virtual User Staff { get; set; } = null!;
+=======
+    public virtual User User { get; set; } = null!;
+>>>>>>> giang
 }

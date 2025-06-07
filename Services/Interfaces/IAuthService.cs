@@ -2,8 +2,8 @@
 
 namespace DuyBranch.Services.Interfaces
 {
-    public interface IAuthService
+      public interface IAuthService
     {
-        Task<AuthResultDTO>? ValidateUserAsync(LoginDTO dTO);
+        Task<AuthResultDTO> LoginAsync(LoginDTO loginDTO);
     }
 }

@@ -8,30 +8,36 @@ namespace DuyBranch.Repositories.Implementations
     public class DonorRepository : IDonorRepository
     {
         private readonly BloodDonationSystemContext _context;
+
         public DonorRepository(BloodDonationSystemContext context)
         {
             _context = context;
-        } 
-        public async Task AddAsync(Donor donor)
-        {
-             await _context.Donors.AddAsync(donor);
         }
 
-        public async Task<Donor?> GetDonorByEmailAsync(string email)
+        public async Task<User?> GetUserByEmailAsync(string email)
         {
-            return await _context.Donors
-                .FirstOrDefaultAsync(donor => donor.Email.Equals(email));
+            return await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public async Task<Donor?> GetDonorByIdAsync(int id)
+        public async Task AddUserAsync(User user)
         {
-            return await _context.Donors
-                .FirstOrDefaultAsync(d => d.DonorId == id);
+            await _context.Users.AddAsync(user);
+        }
+
+        public async Task AddUserRoleAsync(UserRole userRole)
+        {
+            await _context.UserRoles.AddAsync(userRole);
+        }
+
+        public async Task AddDonorAsync(Donor donor)
+        {
+            await _context.Donors.AddAsync(donor);
         }
 
         public async Task<bool> SaveChangesAsync()
         {
-            return await _context.SaveChangesAsync() >0;
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

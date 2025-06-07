@@ -30,4 +30,8 @@ public partial class Schedule
     public virtual User Donor { get; set; } = null!;
 
     public virtual User Staff { get; set; } = null!;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> giang

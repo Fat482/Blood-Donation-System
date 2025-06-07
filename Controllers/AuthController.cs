@@ -6,9 +6,9 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace DuyBranch.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
-    public class AuthController: ControllerBase
+    [ApiController]
+    public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
 
@@ -18,20 +18,22 @@ namespace DuyBranch.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginDTO dto)
+        public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
         {
-            var result = await _authService.ValidateUserAsync(dto);
-            if (result == null || !result.IsValid )
+            if (!ModelState.IsValid)
             {
-                return Unauthorized(new { message = "Invalid email or password." });
-
+                return BadRequest(ModelState);
             }
-            return Ok(new
+
+            var result = await _authService.LoginAsync(loginDTO);
+            if (!result.Success)
             {
-                message = "Login successful",
-                role = result.Role,
-                id = result.Id
-            });
+                return Unauthorized(result.Message);
+            }
+
+            return Ok(result);
         }
+
+        
     }
 }

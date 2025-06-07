@@ -9,17 +9,24 @@ namespace DuyBranch.Controllers
     public class DonorController : ControllerBase
     {
         private readonly IDonorService _donorService;
+
         public DonorController(IDonorService donorService)
         {
             _donorService = donorService;
         }
+
         [HttpPost("register")]
         public async Task<IActionResult> RegisterDonor([FromBody] DonorRegisterDTO dto)
         {
             if (!ModelState.IsValid)
             {
+                foreach (var error in ModelState)
+                {
+                    Console.WriteLine($"{error.Key}: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
+                }
                 return BadRequest(ModelState);
             }
+
             var result = await _donorService.RegisterDonorAsync(dto);
             if (result)
             {
