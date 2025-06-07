@@ -14,7 +14,7 @@ namespace DuyBranch.Models.DTO
         public string FullName { get; set; } = null!;
 
         [Required]
-        public DateTime? DateOfBirth { get; set; } 
+        public DateOnly? DateOfBirth { get; set; } 
 
         [StringLength(1, ErrorMessage = "Gender must be a single character.")]
         public string? Gender { get; set; }

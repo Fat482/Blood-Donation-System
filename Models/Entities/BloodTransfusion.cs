@@ -23,4 +23,3 @@ public partial class BloodTransfusion
 
     public virtual User Staff { get; set; } = null!;
 }
-

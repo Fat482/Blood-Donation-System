@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using DuyBranch.Models.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace DuyBranch.Data;
 
@@ -46,25 +45,20 @@ public partial class BloodDonationSystemContext : DbContext
     public virtual DbSet<User> Users { get; set; }
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
-
     private string GetConnectionString()
     {
         IConfiguration config = new ConfigurationBuilder()
              .SetBasePath(Directory.GetCurrentDirectory())
-             .AddJsonFile("appsettings.json", true, true)
-             .Build();
+                    .AddJsonFile("appsettings.json", true, true)
+                    .Build();
         var strConn = config["ConnectionStrings:DefaultConnection"];
+
         return strConn;
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (!optionsBuilder.IsConfigured)
-        {
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-            optionsBuilder.UseSqlServer(GetConnectionString());
-        }
-    }
+        => optionsBuilder.UseSqlServer(GetConnectionString());
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,14 +71,13 @@ public partial class BloodDonationSystemContext : DbContext
             entity.Property(e => e.ArticleId).HasColumnName("ArticleID");
             entity.Property(e => e.Category).HasMaxLength(50);
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
-            entity.Property(e => e.UserId).HasColumnName("UserID");
+            entity.Property(e => e.StaffId).HasColumnName("StaffID");
             entity.Property(e => e.Title).HasMaxLength(255);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
 
-            entity.HasOne(d => d.User)
-                .WithMany(p => p.Articles)
-                .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK_Articles_Users");
+            entity.HasOne(d => d.Staff).WithMany(p => p.Articles)
+                .HasForeignKey(d => d.StaffId)
+                .HasConstraintName("FK_Articles_Staff");
         });
 
         modelBuilder.Entity<BloodCompatibility>(entity =>
@@ -323,8 +316,8 @@ public partial class BloodDonationSystemContext : DbContext
                 .HasMaxLength(1)
                 .IsUnicode(false)
                 .IsFixedLength();
-            entity.Property(e => e.Latitude).HasColumnType("decimal(10, 8)");
-            entity.Property(e => e.Longitude).HasColumnType("decimal(10, 8)");
+            entity.Property(e => e.Latitude).HasColumnType("decimal(11, 8)");
+            entity.Property(e => e.Longitude).HasColumnType("decimal(11, 8)");
             entity.Property(e => e.Phone).HasMaxLength(20);
         });
 

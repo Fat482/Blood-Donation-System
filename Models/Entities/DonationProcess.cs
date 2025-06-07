@@ -25,4 +25,3 @@ public partial class DonationProcess
 
     public virtual User Staff { get; set; } = null!;
 }
-

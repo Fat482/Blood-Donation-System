@@ -15,11 +15,9 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
-        public async Task<User?> GetUserByEmailAsync(string email)
-        {
-            return await _context.Users
+        public async Task<User?> GetUserByEmailAsync(string email) => await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == email);
-        }
+        
 
         public async Task AddUserAsync(User user)
         {

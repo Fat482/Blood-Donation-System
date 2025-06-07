@@ -16,5 +16,4 @@ public partial class Reminder
     public bool? IsRead { get; set; }
 
     public virtual User Donor { get; set; } = null!;
-
 }

@@ -13,4 +13,3 @@ public partial class Recipient
 
     public virtual User User { get; set; } = null!;
 }
-

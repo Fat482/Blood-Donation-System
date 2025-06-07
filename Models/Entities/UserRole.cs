@@ -11,4 +11,3 @@ public partial class UserRole
 
     public virtual User User { get; set; } = null!;
 }
-

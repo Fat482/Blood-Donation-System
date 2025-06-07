@@ -21,4 +21,3 @@ public partial class BloodUnit
 
     public virtual User Donor { get; set; } = null!;
 }
-
