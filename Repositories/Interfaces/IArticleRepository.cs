@@ -11,7 +11,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task<Article> AddAsync(Article article);
         Task UpdateAsync(int id, ArticleUpdateDto dto);
         Task DeleteAsync(int id);
-        Task<Article?> GetEntityByIdAsync(int id); // 👈 thêm mới
+        Task<Article?> GetEntityByIdAsync(int id); // thêm mới
 
     }
 }
