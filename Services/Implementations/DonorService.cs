@@ -32,6 +32,10 @@ namespace DuyBranch.Services.Implementations
             }
             return lastID + 1;
         }
+        private string ComposeFullAddress(DonorRegisterDTO dto) {
+            return $"{dto.Address}, {dto.District}, TP Hồ Chí Minh";
+        }
+
         public async Task<bool> RegisterDonorAsync(DonorRegisterDTO dto)
         {
             if (dto == null)
@@ -63,7 +67,7 @@ namespace DuyBranch.Services.Implementations
                     Phone = dto.Phone,
                     Gender = dto.Gender,
                     DateOfBirth = dto.DateOfBirth,
-                    Address = dto.Address,
+                    Address = ComposeFullAddress(dto),
                     Longitude = (decimal) lng,
                     Latitude = (decimal) lat,
                     Password = PasswordHelper.HashPassword(dto.Password),
