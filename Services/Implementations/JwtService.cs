@@ -1,0 +1,68 @@
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using DuyBranch.Data;
+using DuyBranch.Helper;
+using DuyBranch.Models.DTO;
+using DuyBranch.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+namespace DuyBranch.Services.Implementations
+{
+    public class JwtService : IJwtService
+    {
+        private readonly BloodDonationSystemContext _context;
+        private readonly IConfiguration _configuration;
+
+        public JwtService(BloodDonationSystemContext context, IConfiguration configuration)
+        {
+            _context = context;
+            _configuration = configuration;
+        }
+
+        public async Task<LoginResponseDTO?> AuthenticateAsync(LoginDTO loginDTO)
+        {
+            if(string.IsNullOrWhiteSpace(loginDTO?.Email) || string.IsNullOrWhiteSpace(loginDTO.Password))
+            {
+                return null; 
+            }
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
+            if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password)){
+                return null; // Invalid email or password
+            } 
+            var issuer = _configuration["JwtConfig:Issuer"];
+            var audience = _configuration["JwtConfig:Audience"];
+            var key = _configuration["JwtConfig:Key"];
+            var tokenValidityInMinutes = _configuration.GetValue<int>("JwtConfig:TokenValidityInMinutes");
+            var tokenExpiration = DateTime.UtcNow.AddMinutes(tokenValidityInMinutes);
+
+            var tokenDescription = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(JwtRegisteredClaimNames.Name, user.FullName)
+                }),
+                Expires = tokenExpiration,
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+                    SecurityAlgorithms.HmacSha256)
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var securityToken = tokenHandler.CreateToken(tokenDescription);
+            var accessToken = tokenHandler.WriteToken(securityToken);
+
+            return new LoginResponseDTO
+            {
+                AccessToken = accessToken,
+                Email = loginDTO.Email,
+                ExpiresIn = (int)(tokenExpiration - DateTime.UtcNow).TotalSeconds
+            };
+        }
+
+    }
+}
