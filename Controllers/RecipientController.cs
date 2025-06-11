@@ -18,6 +18,12 @@ namespace DuyBranch.Controllers
         {
             if (!ModelState.IsValid)
             {
+                var errors = ModelState
+                            .Where(e => e.Value.Errors.Count > 0)
+                            .Select(e => new {
+                                Field = e.Key,
+                                Errors = e.Value.Errors.Select(err => err.ErrorMessage).ToList()
+                            });
                 return BadRequest(ModelState);
             }
             var result = await _recipientService.RegisterRecipientAsync(dto);

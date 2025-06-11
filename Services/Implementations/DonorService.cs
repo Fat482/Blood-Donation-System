@@ -52,7 +52,10 @@ namespace DuyBranch.Services.Implementations
                     return false;
                 }
 
-                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(dto.Address);
+                string fullAddress = ComposeFullAddress(dto);
+                if(fullAddress == null) return false; 
+
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
                 if (lat == null || lng == null)
                 {
                     await transaction.RollbackAsync();
@@ -67,7 +70,7 @@ namespace DuyBranch.Services.Implementations
                     Phone = dto.Phone,
                     Gender = dto.Gender,
                     DateOfBirth = dto.DateOfBirth,
-                    Address = ComposeFullAddress(dto),
+                    Address = fullAddress,
                     Longitude = (decimal) lng,
                     Latitude = (decimal) lat,
                     Password = PasswordHelper.HashPassword(dto.Password),
