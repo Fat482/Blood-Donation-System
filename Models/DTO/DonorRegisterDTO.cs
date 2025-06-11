@@ -33,6 +33,8 @@ namespace DuyBranch.Models.DTO
         [StringLength(255, ErrorMessage = "Address must not exceed 255 characters.")]
         public string Address { get; set; } = null!;
 
+        [Required]
+        public string District { get; set; } = null!;
         public decimal? Latitude { get; set; }
         public decimal? Longitude { get; set; }
 

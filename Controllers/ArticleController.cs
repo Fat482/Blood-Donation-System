@@ -39,7 +39,7 @@ public class ArticleController : ControllerBase
         {
             Title = dto.Title,
             Content = dto.Content,
-            UserId = dto.UserId,
+            StaffId = dto.UserId,
             Category = dto.Category,
             CreatedAt = DateTime.UtcNow
 

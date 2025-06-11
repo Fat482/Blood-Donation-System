@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 
 namespace DuyBranch.Models.Entities;
@@ -12,7 +11,7 @@ public partial class Article
 
     public string Content { get; set; } = null!;
 
-    public int UserId { get; set; }  
+    public int StaffId { get; set; }
 
     public DateTime? CreatedAt { get; set; }
 
@@ -20,5 +19,5 @@ public partial class Article
 
     public string? Category { get; set; }
 
-    public virtual User User { get; set; } = null!;
+    public virtual User Staff { get; set; } = null!;
 }

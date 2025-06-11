@@ -13,14 +13,16 @@ namespace DuyBranch.Services.Implementations
         private readonly IRecipientRepository _recipientRepository;
         private readonly IEmailService _emailService;
         private readonly BloodDonationSystemContext _context;
+        private readonly IGeocodingService _geocodingService;
 
-        public RecipientService(IRecipientRepository recipientRepository, IEmailService emailService, BloodDonationSystemContext context)
+        public RecipientService(IRecipientRepository recipientRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
         {
             _recipientRepository = recipientRepository;
             _emailService = emailService;
             _context = context;
+            _geocodingService = geocodingService;
         }
-        private int GenerateDonorID()
+        private int GenerateID()
         {
             var lastID = _context.Users.OrderByDescending(r => r.UserId).Select(r => r.UserId)
                 .FirstOrDefault();
@@ -30,6 +32,11 @@ namespace DuyBranch.Services.Implementations
             }
             return lastID + 1;
         }
+        private string ComposeFullAddress(RecipientRegisterDTO dto)
+        {
+            return $"{dto.Address}, {dto.District}, TP Hồ Chí Minh";
+        }
+
         public async Task<bool> RegisterRecipientAsync(RecipientRegisterDTO dto)
         {
             if (dto == null)
@@ -46,18 +53,24 @@ namespace DuyBranch.Services.Implementations
                     return false;
                 }
 
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(dto.Address);
+                if (lat == null || lng == null)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
                 var newUser = new User
                 {
-                    UserId = GenerateDonorID(),
+                    UserId = GenerateID(),
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
                     Gender = dto.Gender,
                     DateOfBirth = dto.DateOfBirth,
-                    Address = dto.Address,
+                    Address = ComposeFullAddress(dto),
                     Password = PasswordHelper.HashPassword(dto.Password),
-                    Latitude = dto.Latitude,
-                    Longitude = dto.Longitude
+                    Latitude = (decimal) lat,
+                    Longitude = (decimal) lng
                 };
 
                 await _recipientRepository.AddUserAsync(newUser);
