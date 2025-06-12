@@ -10,4 +10,6 @@ public partial class BloodCompatibility
     public string BloodTypeRecipient { get; set; } = null!;
 
     public bool IsCompatible { get; set; }
+    public bool IsPlasmaCompatible { get; set; }
+    public bool IsPlateletsCompatible { get; set; }
 }

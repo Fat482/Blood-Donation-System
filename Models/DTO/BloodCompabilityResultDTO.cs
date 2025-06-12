@@ -2,7 +2,7 @@
 {
     public class BloodCompabilityResultDTO
     {
-        public List<BloodCompatibilityDTO> DonorsPair { get; set; } = new();
-        public List<BloodCompatibilityDTO> RecipientPair { get; set; } = new();
+        public List<BloodCompatibilityDTO> CanDonateToList { get; set; } = new();
+        public List<BloodCompatibilityDTO> CanReceiveFromList { get; set; } = new();
     }
 }

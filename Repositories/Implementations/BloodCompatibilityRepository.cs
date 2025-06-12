@@ -15,26 +15,32 @@ namespace DuyBranch.Repositories.Implementations
         public BloodCompabilityResultDTO GetCompatibleBlood(string bloodType)
         {
            var donorCompatibleBlood = _context.BloodCompatibilities
-                .Where(dcb => dcb.BloodTypeDonor.ToUpper().Trim() == bloodType.ToUpper().Trim() && dcb.IsCompatible)
+                .Where(dcb => dcb.BloodTypeDonor.ToUpper().Trim() == bloodType.ToUpper().Trim() && (dcb.IsCompatible || dcb.IsPlasmaCompatible || dcb.IsPlateletsCompatible))
                 .Select(dcb => new BloodCompatibilityDTO
                 {
-                    BloodInput = dcb.BloodTypeDonor,
-                    BloodOutput = dcb.BloodTypeRecipient,
+                    MyBloodType = dcb.BloodTypeDonor,
+                    MatchWithBloodType = dcb.BloodTypeRecipient,
+                    IsRbcCompatible = dcb.IsCompatible,
+                    IsPLasmaCompatible = dcb.IsPlasmaCompatible,
+                    IsPlateletsCompatible = dcb.IsPlateletsCompatible
                 })
                 .ToList();
             var recipientCompatibleBlood =  _context.BloodCompatibilities
-                .Where(rcb => rcb.BloodTypeRecipient.ToUpper().Trim() == bloodType.ToUpper().Trim() && rcb.IsCompatible)
+                .Where(rcb => rcb.BloodTypeRecipient.ToUpper().Trim() == bloodType.ToUpper().Trim() && (rcb.IsCompatible || rcb.IsPlasmaCompatible || rcb.IsPlateletsCompatible))
                 .Select(rcb => new BloodCompatibilityDTO
                 {
-                    BloodInput = rcb.BloodTypeRecipient,
-                    BloodOutput = rcb.BloodTypeDonor,
+                    MyBloodType = rcb.BloodTypeRecipient,
+                    MatchWithBloodType = rcb.BloodTypeDonor,
+                    IsRbcCompatible = rcb.IsCompatible,
+                    IsPLasmaCompatible = rcb.IsPlasmaCompatible,
+                    IsPlateletsCompatible = rcb.IsPlateletsCompatible
                 })
                 .ToList();
-            Console.Write($"Found {donorCompatibleBlood.Count} donors, {recipientCompatibleBlood.Count} recipients for bloodtype: {bloodType}");
+            //Console.Write($"Found {donorCompatibleBlood.Count} donors, {recipientCompatibleBlood.Count} recipients for bloodtype: {bloodType}"); for debugging purposes
             return new BloodCompabilityResultDTO
             {
-                DonorsPair = donorCompatibleBlood,
-                RecipientPair = recipientCompatibleBlood
+                CanDonateToList = donorCompatibleBlood,
+                CanReceiveFromList = recipientCompatibleBlood
             };
         }
     }

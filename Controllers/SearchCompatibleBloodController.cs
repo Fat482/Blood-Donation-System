@@ -25,7 +25,7 @@ namespace DuyBranch.Controllers
                 return BadRequest("Blood type is required!!!");
             }
             var result = _bloodCompatibilityService.GetBloodCompatibility(bloodType);
-            if((result.DonorsPair == null || !result.DonorsPair.Any()) && (result.RecipientPair==null || !result.RecipientPair.Any()))
+            if((result.CanDonateToList == null || !result.CanDonateToList.Any()) && (result.CanReceiveFromList==null || !result.CanReceiveFromList.Any()))
             {
                 return NotFound("No compatible blood types found!!!");
             }

@@ -2,7 +2,11 @@
 {
     public class BloodCompatibilityDTO
     {
-        public string BloodInput {  get; set; } = string.Empty;
-        public string BloodOutput { get; set;} = string.Empty;
+        public string MyBloodType {  get; set; } = string.Empty;
+        public string MatchWithBloodType { get; set;} = string.Empty;
+
+        public bool IsRbcCompatible { get; set; } = false;
+        public bool IsPLasmaCompatible { get; set; } = false;
+        public bool IsPlateletsCompatible { get; set; } = false;
     }
 }
