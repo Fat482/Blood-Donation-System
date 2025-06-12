@@ -12,7 +12,7 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
-        public BloodCompabilityResultDTO GetCompatibleBlood(string bloodType)
+        public BloodCompatibilityResultDTO GetCompatibleBlood(string bloodType)
         {
            var donorCompatibleBlood = _context.BloodCompatibilities
                 .Where(dcb => dcb.BloodTypeDonor.ToUpper().Trim() == bloodType.ToUpper().Trim() && (dcb.IsCompatible || dcb.IsPlasmaCompatible || dcb.IsPlateletsCompatible))
@@ -37,7 +37,7 @@ namespace DuyBranch.Repositories.Implementations
                 })
                 .ToList();
             //Console.Write($"Found {donorCompatibleBlood.Count} donors, {recipientCompatibleBlood.Count} recipients for bloodtype: {bloodType}"); for debugging purposes
-            return new BloodCompabilityResultDTO
+            return new BloodCompatibilityResultDTO
             {
                 CanDonateToList = donorCompatibleBlood,
                 CanReceiveFromList = recipientCompatibleBlood

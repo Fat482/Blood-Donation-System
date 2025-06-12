@@ -12,7 +12,7 @@ namespace DuyBranch.Services.Implementations
             _repository = repository;
         }
 
-        public BloodCompabilityResultDTO GetBloodCompatibility(string bloodType)
+        public BloodCompatibilityResultDTO GetBloodCompatibility(string bloodType)
         {
             if (string.IsNullOrWhiteSpace(bloodType))
             {

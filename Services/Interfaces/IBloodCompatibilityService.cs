@@ -4,6 +4,6 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IBloodCompatibilityService
     {
-        BloodCompabilityResultDTO GetBloodCompatibility(string bloodType);
+        BloodCompatibilityResultDTO GetBloodCompatibility(string bloodType);
     }
 }
