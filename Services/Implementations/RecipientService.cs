@@ -106,5 +106,14 @@ namespace DuyBranch.Services.Implementations
                 return false;
             }
         }
+
+        public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("Invalid recipient ID", nameof(id));
+            }
+            return await _recipientRepository.GetRecipientByUserIdAsync(id);
+        }
     }
 }

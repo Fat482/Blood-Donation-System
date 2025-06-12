@@ -40,5 +40,13 @@ namespace DuyBranch.Repositories.Implementations
         {
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
+        {
+            return await _context.Recipients
+                                 .Include(r => r.User)
+                                 .FirstOrDefaultAsync(r => r.UserId == id);
+        }
+
     }
 }

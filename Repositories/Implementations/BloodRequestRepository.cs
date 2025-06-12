@@ -1,0 +1,83 @@
+﻿using DuyBranch.Data;
+using DuyBranch.Models.Entities;
+using DuyBranch.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace DuyBranch.Repositories.Implementations
+{
+    public class BloodRequestRepository : IBloodRequestRepository
+    {
+        private readonly BloodDonationSystemContext _context;
+
+        public BloodRequestRepository()
+        {
+            _context = new BloodDonationSystemContext();
+        }
+
+        public async Task<BloodRequest?> GetBloodRequestByIdAsync(int id)
+        {
+            return await _context.BloodRequests
+                .FirstOrDefaultAsync(x => x.RequestId == id);
+        }
+
+        public async Task<List<BloodRequest>> GetAllBloodRequestsAsync()
+        {
+            return await _context.BloodRequests
+                .Include(x => x.Recipient)
+                .ToListAsync();
+        }
+
+
+
+        public async Task<BloodRequest?> CreateBloodRequestAsync(BloodRequest bloodRequest)
+        {
+            await _context.BloodRequests.AddAsync(bloodRequest);
+            await _context.SaveChangesAsync();
+            return bloodRequest;
+        }
+
+        public async Task<BloodRequest> CreateBloodRequestForMember(int recipientId, int quantity)
+        {
+            var recipient = await _context.Recipients.FindAsync(recipientId);
+            if (recipient == null)
+            {
+                throw new ArgumentException("Recipient not found", nameof(recipientId));
+            }
+
+            var bloodRequest = new BloodRequest
+            {
+                RecipientId = recipient.UserId,
+                BloodType = recipient.BloodType,
+                Quantity = quantity,
+                RequestDate = DateTime.Now,
+                Status = "Pending"
+            };
+
+            await _context.BloodRequests.AddAsync(bloodRequest);
+            await _context.SaveChangesAsync();
+
+            return bloodRequest;
+        }
+     
+
+        public async Task DeleteBloodRequestAsync(int id)
+        {
+            var request = await _context.BloodRequests.FindAsync(id);
+            if (request != null)
+            {
+                _context.BloodRequests.Remove(request);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task UpdateBloodRequestAsync(int id, BloodRequest request)
+        {
+            var checkedRequest = await _context.BloodRequests.FindAsync(id);
+            if(checkedRequest != null)
+            {
+                _context.BloodRequests.Update(request);
+                await _context.SaveChangesAsync();
+            } 
+        }
+    }
+}
