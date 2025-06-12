@@ -15,11 +15,13 @@ namespace DuyBranch.Controllers
     {
         private readonly IBloodRequestService _bloodRequestService;
         private readonly IRecipientService _recipientService;
+        private  readonly IEmailService _emailService;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService,IRecipientService recipientService)
+        public BloodRequestController(IBloodRequestService bloodRequestService,IRecipientService recipientService, IEmailService emailService)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -50,18 +52,12 @@ namespace DuyBranch.Controllers
                 return BadRequest("Failed to create blood request.");
             return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
         }
+
+
+
         [HttpPost("member")]
-        //[Authorize(Roles = "Member")]
         public async Task<IActionResult> CreateBloodRequestForMember(int id, [FromBody] CreateBloodRequestForMemberDTO dto)
         {
-            // Lấy UserId từ token
-            //var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            //if (!int.TryParse(userIdString, out int userId))
-            //{
-            //    return Unauthorized("User ID is invalid.");
-            //}
-
             // Lấy Recipient tương ứng
             var recipient = await _recipientService.GetRecipientByUserIdAsync(id);
 
@@ -73,6 +69,25 @@ namespace DuyBranch.Controllers
 
             if (created == null)
                 return BadRequest("Failed to create blood request.");
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(created.RecipientEmail))
+                {
+                    var subject = "Xác nhận yêu cầu hiến máu";
+                    var body = $@"
+                <p>Xin chào {created.RecipientFullName},</p>
+                <p>Yêu cầu hiến máu của bạn đã được ghi nhận lúc {DateTime.Now:HH:mm dd/MM/yyyy}.</p>
+                <p>Chúng tôi sẽ xử lý và liên hệ sớm nhất.</p>
+                <p>Trân trọng,<br>Hệ thống quản lý hiến máu</p>";
+
+                    await _emailService.SendEmailAsync(created.RecipientEmail, subject, body);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Lỗi gửi email: {ex.Message}");
+            }
 
             return Ok(created);
         }

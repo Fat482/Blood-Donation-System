@@ -12,6 +12,7 @@ namespace DuyBranch.Models.DTO
         public DateTime? RequestDate { get; set; }
         public string? Status { get; set; }
         public string? RecipientFullName { get; set; }  // Nullable hoặc chỉ trong DTO trả về
+        public string? RecipientEmail { get; set; }
     }
 
 }

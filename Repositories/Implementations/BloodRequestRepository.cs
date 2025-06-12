@@ -38,7 +38,7 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<BloodRequest> CreateBloodRequestForMember(int recipientId, int quantity)
         {
-            var recipient = await _context.Recipients.FindAsync(recipientId);
+            var recipient = await _context.Recipients.Include(x => x.User).FirstOrDefaultAsync(x => x.UserId == recipientId);
             if (recipient == null)
             {
                 throw new ArgumentException("Recipient not found", nameof(recipientId));

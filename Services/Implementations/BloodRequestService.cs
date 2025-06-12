@@ -100,7 +100,8 @@ namespace DuyBranch.Services
                 Quantity = request.Quantity,
                 RequestDate = request.RequestDate,
                 Status = request.Status,
-                RecipientFullName = recipient.User.FullName
+                RecipientFullName = recipient.User.FullName,
+                RecipientEmail = request.Recipient?.Email ?? ""
             };
         }
 
