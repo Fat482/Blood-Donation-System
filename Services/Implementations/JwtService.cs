@@ -65,7 +65,7 @@ namespace DuyBranch.Services.Implementations
                 Email = loginDTO.Email,
                 UserID = user.UserId,
                 FullName = user.FullName,
-                Role = user.UserRoles,
+                Role = userRoleName,
                 ExpiresIn = (int)(tokenExpiration - DateTime.UtcNow).TotalSeconds
             };
         }
