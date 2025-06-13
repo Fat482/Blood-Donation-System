@@ -37,7 +37,10 @@ namespace DuyBranch.Services.Implementations
             var key = _configuration["JwtConfig:Key"];
             var tokenValidityInMinutes = _configuration.GetValue<int>("JwtConfig:TokenValidityInMinutes");
             var tokenExpiration = DateTime.UtcNow.AddMinutes(tokenValidityInMinutes);
-
+            var userRoleName = await _context.UserRoles
+                .Where(ur => ur.UserId == user.UserId)
+                .Select(ur => ur.Role)
+                .FirstOrDefaultAsync();
             var tokenDescription = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new[]
@@ -60,6 +63,9 @@ namespace DuyBranch.Services.Implementations
             {
                 AccessToken = accessToken,
                 Email = loginDTO.Email,
+                UserID = user.UserId,
+                FullName = user.FullName,
+                Role = user.UserRoles,
                 ExpiresIn = (int)(tokenExpiration - DateTime.UtcNow).TotalSeconds
             };
         }
