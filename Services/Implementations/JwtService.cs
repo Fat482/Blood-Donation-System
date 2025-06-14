@@ -27,11 +27,13 @@ namespace DuyBranch.Services.Implementations
             {
                 return null; 
             }
+
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
             if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password)){
-                return null; // Invalid email or password
+                return null; 
             } 
+
             var issuer = _configuration["JwtConfig:Issuer"];
             var audience = _configuration["JwtConfig:Audience"];
             var key = _configuration["JwtConfig:Key"];
@@ -45,7 +47,10 @@ namespace DuyBranch.Services.Implementations
             {
                 Subject = new ClaimsIdentity(new[]
                 {
-                    new Claim(JwtRegisteredClaimNames.Name, user.FullName)
+                    new Claim(JwtRegisteredClaimNames.Name, user.FullName),
+                    //new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                    //new Claim("UserId", user.UserId.ToString()),
+                    //new Claim("Role", userRoleName ?? string.Empty
                 }),
                 Expires = tokenExpiration,
                 Issuer = issuer,
