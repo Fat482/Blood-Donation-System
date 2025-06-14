@@ -23,16 +23,17 @@ namespace DuyBranch.Services.Implementations
 
         public async Task<LoginResponseDTO?> AuthenticateAsync(LoginDTO loginDTO)
         {
-            if(string.IsNullOrWhiteSpace(loginDTO?.Email) || string.IsNullOrWhiteSpace(loginDTO.Password))
+            if (string.IsNullOrWhiteSpace(loginDTO?.Email) || string.IsNullOrWhiteSpace(loginDTO.Password))
             {
-                return null; 
+                return null;
             }
 
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
-            if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password)){
-                return null; 
-            } 
+            if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password))
+            {
+                return null;
+            }
 
             var issuer = _configuration["JwtConfig:Issuer"];
             var audience = _configuration["JwtConfig:Audience"];
@@ -45,13 +46,12 @@ namespace DuyBranch.Services.Implementations
                 .FirstOrDefaultAsync();
             var tokenDescription = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new[]
-                {
+                Subject = new ClaimsIdentity(
+                [
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), // Add this line
                     new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-                    //new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                    //new Claim("UserId", user.UserId.ToString()),
-                    //new Claim("Role", userRoleName ?? string.Empty
-                }),
+                    new Claim(ClaimTypes.Role, userRoleName) // Add this if you want to access Role via ClaimTypes.Role
+                ]),
                 Expires = tokenExpiration,
                 Issuer = issuer,
                 Audience = audience,
