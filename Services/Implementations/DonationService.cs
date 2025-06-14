@@ -34,14 +34,14 @@ namespace DuyBranch.Services.Implementations
             }
 
             var lastDonationDate = donor.LastDonationDate;
-            var daysSinceLastDonation = lastDonationDate.HasValue ? (DateTime.UtcNow.AddHours(7) - lastDonationDate.Value).TotalDays : 0; // Thêm múi giờ +07
+            var daysSinceLastDonation = lastDonationDate.HasValue ? (DateTime.UtcNow.AddHours(7) - lastDonationDate.Value).TotalDays : 0; 
             var nextEligibleDate = lastDonationDate.HasValue ? lastDonationDate.Value.AddDays(84) : (DateTime?)null;
 
             var result = new DonationReminderDTO
             {
                 LastDonationDate = lastDonationDate,
                 NextEligibleDate = nextEligibleDate,
-                IsReminderSent = false // Giả sử không gửi nhắc nhở
+                IsReminderSent = false 
             };
 
             if (daysSinceLastDonation >= 84)
@@ -78,7 +78,7 @@ namespace DuyBranch.Services.Implementations
                 await _context.SaveChangesAsync();
                 return true;
             }
-            return false; // Reminder already exists and is unread  
+            return false; 
         }
     }
 }
