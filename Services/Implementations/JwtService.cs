@@ -48,9 +48,9 @@ namespace DuyBranch.Services.Implementations
             {
                 Subject = new ClaimsIdentity(
                 [
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), // Add this line
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), 
                     new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-                    new Claim(ClaimTypes.Role, userRoleName) // Add this if you want to access Role via ClaimTypes.Role
+                    new Claim(ClaimTypes.Role, userRoleName)  
                 ]),
                 Expires = tokenExpiration,
                 Issuer = issuer,

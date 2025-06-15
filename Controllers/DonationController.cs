@@ -17,7 +17,7 @@ namespace DuyBranch.Controllers
         }
 
         [Authorize]
-        [HttpGet("reminder")] // Removed unused route parameter 'userId'  
+        [HttpGet("reminder")]  
         public async Task<ActionResult<DonationReminderDTO>> CheckDonationReminder()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value; 
@@ -32,7 +32,6 @@ namespace DuyBranch.Controllers
             }
             catch (Exception ex)
             {
-                // Log the exception (not shown here)  
                 return StatusCode(500, "An error occurred while checking donation reminder.");
             }
         }
