@@ -1,6 +1,5 @@
-﻿using System;
-using System.Threading.Tasks;
-using DuyBranch.Data;
+﻿using DuyBranch.Data;
+using System.Drawing;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Services.Interfaces;
@@ -15,70 +14,43 @@ namespace DuyBranch.Services.Implementations
         {
             _context = context;
         }
-        public async Task<DonationReminderDTO> CheckDonationReminderAsync(int userId)
+
+        public async Task<DonationEligibilityDTO> GetDonationEligibilityAsync(int userId)
         {
-            if (userId <= 0) throw new ArgumentException("Invalid user ID.");
             var donor = await _context.Donors
                 .FirstOrDefaultAsync(d => d.UserId == userId);
-
-            if (donor == null)
+            // Xử lý trường hợp không tìm thấy donor hoặc chưa hiến máu lần nào
+            if (donor == null || donor.LastDonationDate == null)
             {
-                return new DonationReminderDTO
+                return new DonationEligibilityDTO
                 {
                     CanDonateAgain = true,
-                    Message = "Bạn chưa có lịch sử hiến máu. Có thể hiến máu ngay!",
+                    Message = "Bạn chưa có lịch sử hiến máu. Hãy tham gia hiến máu ngay!",
                     LastDonationDate = null,
-                    NextEligibleDate = null,
-                    IsReminderSent = false
+                    NextEligibleDate = null
                 };
             }
-
-            var lastDonationDate = donor.LastDonationDate;
-            var daysSinceLastDonation = lastDonationDate.HasValue ? (DateTime.UtcNow.AddHours(7) - lastDonationDate.Value).TotalDays : 0; 
+            var lastDonationDate = donor?.LastDonationDate;
+            var daysSinceLastDonation = lastDonationDate.HasValue ? (DateTime.UtcNow.AddHours(7) - lastDonationDate.Value).TotalDays : double.MaxValue;
             var nextEligibleDate = lastDonationDate.HasValue ? lastDonationDate.Value.AddDays(84) : (DateTime?)null;
 
-            var result = new DonationReminderDTO
+            var result = new DonationEligibilityDTO
             {
                 LastDonationDate = lastDonationDate,
-                NextEligibleDate = nextEligibleDate,
-                IsReminderSent = false 
+                NextEligibleDate = nextEligibleDate
             };
 
             if (daysSinceLastDonation >= 84)
             {
                 result.CanDonateAgain = true;
-                result.Message = "Bạn có thể hiến máu ngay!";
-                result.IsReminderSent = await SaveReminderAsync(userId, result.Message);
+                result.Message = "Bạn đã đủ điều kiện để hiến máu. Hãy đặt lịch ngay!";
             }
             else
             {
                 result.CanDonateAgain = false;
                 result.Message = $"Bạn cần đợi thêm {84 - (int)daysSinceLastDonation} ngày nữa để đủ điều kiện hiến máu.";
-                result.IsReminderSent = false;
-
             }
             return result;
-        }
-
-        private async Task<bool> SaveReminderAsync(int userId, string message)
-        {
-            var existingReminder = await _context.Reminders
-                                .FirstOrDefaultAsync(r => r.DonorId == userId && r.IsRead == false);
-
-            if (existingReminder == null)
-            {
-                var reminder = new Reminder
-                {
-                    DonorId = userId,
-                    Message = message,
-                    ReminderDate = DateTime.UtcNow.AddHours(7),
-                    IsRead = false
-                };
-                _context.Reminders.Add(reminder);
-                await _context.SaveChangesAsync();
-                return true;
-            }
-            return false; 
         }
     }
 }

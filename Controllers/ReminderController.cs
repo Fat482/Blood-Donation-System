@@ -8,17 +8,17 @@ namespace DuyBranch.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DonationController : ControllerBase
+    public class ReminderController : ControllerBase
     {
-        private readonly IDonationService _donationService;
-        public DonationController(IDonationService donationService)
+        private readonly IReminderService _reminderService;
+        public ReminderController(IReminderService reminderService)
         {
-            _donationService = donationService;
+            _reminderService = reminderService;
         }
 
         [Authorize]
         [HttpGet("reminder")]  
-        public async Task<ActionResult<DonationReminderDTO>> CheckDonationReminder()
+        public async Task<ActionResult<DonationEligibilityDTO>> CheckDonationReminder()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value; 
             if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int parsedUserId))
@@ -27,14 +27,13 @@ namespace DuyBranch.Controllers
             }
             try
             {
-                var reminder = await _donationService.CheckDonationReminderAsync(parsedUserId);
+                var reminder = await _reminderService.CheckDonationReminderAsync(parsedUserId);
                 return Ok(reminder);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, "An error occurred while checking donation reminder.");
             }
         }
     }
-
 }

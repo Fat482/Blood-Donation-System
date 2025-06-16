@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Repositories.Implementations
 {
-    public class DonorRepository : IDonorRepository
+    public class DonorRepository :  IDonorRepository
     {
         private readonly BloodDonationSystemContext _context;
 
