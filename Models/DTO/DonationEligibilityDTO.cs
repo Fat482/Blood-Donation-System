@@ -1,4 +1,6 @@
-﻿namespace DuyBranch.Models.DTO
+﻿using DuyBranch.Models.Entities;
+
+namespace DuyBranch.Models.DTO
 {
     public class DonationEligibilityDTO
 
@@ -8,7 +10,6 @@
         public DateTime? LastDonationDate { get; set; }
         public DateTime? NextEligibleDate { get; set; }
         public bool IsReminderSent { get; set; } 
-
 
     }
 }
