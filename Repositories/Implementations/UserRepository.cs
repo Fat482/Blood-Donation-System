@@ -14,6 +14,26 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
+        public async Task AddDonorAsync(Donor donor)
+        {
+            await _context.Donors.AddAsync(donor);
+        }
+
+        public async Task AddRecipientAsync(Recipient recipient)
+        {
+            await _context.Recipients.AddAsync(recipient);
+        }
+
+        public async Task AddUserAsync(User user)
+        {
+            await _context.Users.AddAsync(user);
+        }
+
+        public async Task AddUserRoleAsync(UserRole userRole)
+        {
+            await _context.UserRoles.AddAsync(userRole);
+        }
+
         public async Task<Donor?> GetDonorByEmailAsync(string email)
         {
             var user = await _context.Users
@@ -38,6 +58,11 @@ namespace DuyBranch.Repositories.Implementations
                 .FirstOrDefaultAsync(u => u.Email == email);
 
             return user?.Staff;
+        }
+
+        public async Task<bool> SaveChangesAsync()
+        {
+            return await _context.SaveChangesAsync() > 0;
         }
     }
 }

@@ -8,6 +8,10 @@ namespace DuyBranch.Repositories.Interfaces
         Task<Donor?> GetDonorByEmailAsync(string email);
         Task<Recipient?> GetRecipientByEmailAsync(string email);
         Task<Staff?> GetStaffByEmailAsync(string email);
-
+        Task AddUserAsync(User user);
+        Task AddUserRoleAsync(UserRole userRole);
+        Task AddRecipientAsync(Recipient recipient);
+        Task AddDonorAsync(Donor donor);
+        Task<bool> SaveChangesAsync();
     }
 }

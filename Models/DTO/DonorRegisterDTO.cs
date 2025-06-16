@@ -12,7 +12,6 @@ namespace DuyBranch.Models.DTO
         [Required]
         [StringLength(100, ErrorMessage = "FullName must not exceed 100 characters.")]
         public string FullName { get; set; } = null!;
-
         [Required]
         public DateTime? DateOfBirth { get; set; } 
 

@@ -10,14 +10,14 @@ namespace DuyBranch.Services.Implementations
 {
     public class DonorService : IDonorService
     {
-        private readonly IDonorRepository _donorRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IEmailService _emailService;
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
 
-        public DonorService(IDonorRepository donorRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
+        public DonorService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
         {
-            _donorRepository = donorRepository;
+            _userRepository = userRepository;
             _emailService = emailService;
             _context = context;
             _geocodingService = geocodingService;
@@ -46,7 +46,7 @@ namespace DuyBranch.Services.Implementations
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var existingUser = await _donorRepository.GetUserByEmailAsync(dto.Email);
+                var existingUser = await _userRepository.GetDonorByEmailAsync(dto.Email);
                 if (existingUser != null)
                 {
                     return false;
@@ -76,16 +76,16 @@ namespace DuyBranch.Services.Implementations
                     Password = PasswordHelper.HashPassword(dto.Password),
                 };
 
-                await _donorRepository.AddUserAsync(newUser);
-                await _donorRepository.SaveChangesAsync();
+                await _userRepository.AddUserAsync(newUser);
+                await _userRepository.SaveChangesAsync();
 
                 var userRole = new UserRole
                 {
                     UserId = newUser.UserId,
                     Role = "Donor"
                 };
-                await _donorRepository.AddUserRoleAsync(userRole);
-                await _donorRepository.SaveChangesAsync();
+                await _userRepository.AddUserRoleAsync(userRole);
+                await _userRepository.SaveChangesAsync();
 
                 var newDonor = new Donor
                 {
@@ -93,8 +93,8 @@ namespace DuyBranch.Services.Implementations
                     BloodType = dto.BloodType,
                     LastDonationDate = dto.LastDonationDate
                 };
-                await _donorRepository.AddDonorAsync(newDonor);
-                var saved = await _donorRepository.SaveChangesAsync();
+                await _userRepository.AddDonorAsync(newDonor);
+                var saved = await _userRepository.SaveChangesAsync();
                 
                 if (saved)
                 {

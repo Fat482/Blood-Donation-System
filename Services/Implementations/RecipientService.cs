@@ -10,14 +10,14 @@ namespace DuyBranch.Services.Implementations
 {
     public class RecipientService : IRecipientService
     {
-        private readonly IRecipientRepository _recipientRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IEmailService _emailService;
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
 
-        public RecipientService(IRecipientRepository recipientRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
+        public RecipientService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
         {
-            _recipientRepository = recipientRepository;
+            _userRepository = userRepository;
             _emailService = emailService;
             _context = context;
             _geocodingService = geocodingService;
@@ -47,7 +47,7 @@ namespace DuyBranch.Services.Implementations
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var existingUser = await _recipientRepository.GetUserByEmailAsync(dto.Email);
+                var existingUser = await _userRepository.GetRecipientByEmailAsync(dto.Email);
                 if (existingUser != null)
                 {
                     return false;
@@ -75,25 +75,25 @@ namespace DuyBranch.Services.Implementations
                     Longitude = (decimal) lng
                 };
 
-                await _recipientRepository.AddUserAsync(newUser);
-                await _recipientRepository.SaveChangesAsync();
+                await _userRepository.AddUserAsync(newUser);
+                await _userRepository.SaveChangesAsync();
 
                 var userRole = new UserRole
                 {
                     UserId = newUser.UserId,
                     Role = "Recipient"
                 };
-                await _recipientRepository.AddUserRoleAsync(userRole);
-                await _recipientRepository.SaveChangesAsync();
+                await _userRepository.AddUserRoleAsync(userRole);
+                await _userRepository.SaveChangesAsync();
                 var newRecipient = new Recipient
                 {
                     UserId = newUser.UserId,
                     BloodType = dto.BloodType,
                     MedicalCondition = dto.MedicalCondition
                 };
-                await _recipientRepository.AddRecipientAsync(newRecipient);
+                await _userRepository.AddRecipientAsync(newRecipient);
 
-                var saved = await _recipientRepository.SaveChangesAsync();
+                var saved = await _userRepository.SaveChangesAsync();
                 if (saved)
                 {
                     await transaction.CommitAsync();
