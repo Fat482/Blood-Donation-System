@@ -2,6 +2,7 @@
 using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Repositories.Implementations;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -114,6 +115,17 @@ namespace DuyBranch.Services.Implementations
                 throw new ArgumentException("Invalid recipient ID", nameof(id));
             }
             return await _recipientRepository.GetRecipientByUserIdAsync(id);
+        }
+
+        public async Task<List<SearchRecipientDTO>> GetRecipientAsyncByKeyword(string keyword)
+        {
+            var users = await _recipientRepository.GetRecipientAsyncByKeyword(keyword);
+            return users.Select(u => new SearchRecipientDTO
+            {
+                UserID = u.UserId,
+                FullName = u.User.FullName,
+                Email = u.User.Email,
+            }).ToList();
         }
     }
 }

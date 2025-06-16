@@ -1,4 +1,5 @@
 ﻿using DuyBranch.Models.DTO;
+using DuyBranch.Models.Enums;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 namespace DuyBranch.Controllers
 {
@@ -43,7 +45,7 @@ namespace DuyBranch.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateBloodRequest([FromBody] BloodRequestDTO dto)
+        public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -108,6 +110,44 @@ namespace DuyBranch.Controllers
             if (update == null)
                 return NotFound();
             return Ok(update);
+        }
+
+        [HttpGet("recipient")]
+        public async Task<IActionResult> GetRecipientAsyncByKeyword(string keyword)
+        {
+            var recipient = await _recipientService.GetRecipientAsyncByKeyword(keyword);
+            if (recipient == null)
+                return NotFound("Recipient not found.");
+            
+            return Ok(recipient);
+        }
+
+
+        [HttpGet("status-options")]
+        public IActionResult GetStatusOptions()
+        {
+            var statuses = Enum.GetValues(typeof(BloodRequestStatus))
+                .Cast<BloodRequestStatus>()
+                .Select(s => new
+                {
+                    Value = (int)s,
+                    Name = s.ToString()
+                });
+
+            return Ok(statuses);
+        }
+
+        [HttpGet("emergency-level-options")]
+        public IActionResult GetEmergencyLevelOptions()
+        {
+            var levels = Enum.GetValues(typeof(BloodRequestEmergencyLevel))
+                .Cast<BloodRequestEmergencyLevel>()
+                .Select(l => new {
+                    Value = (int)l,
+                    Name = l.ToString()
+                });
+
+            return Ok(levels);
         }
 
     }

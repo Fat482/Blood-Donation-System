@@ -10,5 +10,6 @@ namespace DuyBranch.Repositories.Interfaces
         Task AddRecipientAsync(Recipient recipient);
         Task<bool> SaveChangesAsync();
         Task<Recipient?> GetRecipientByUserIdAsync(int id);
+        Task<List<Recipient>> GetRecipientAsyncByKeyword(string keyword);
     }
 }

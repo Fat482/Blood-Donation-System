@@ -7,5 +7,6 @@ namespace DuyBranch.Services.Interfaces
     {
         Task<bool> RegisterRecipientAsync(RecipientRegisterDTO dto);
         Task<Recipient?> GetRecipientByUserIdAsync(int id);
+        Task<List<SearchRecipientDTO>> GetRecipientAsyncByKeyword(string keyword);
     }
 }

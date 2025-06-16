@@ -2,10 +2,7 @@
 {
     public enum BloodRequestStatus
     {
-        Emergency,
-        Pending,
-        Urgent,
-        LowStock,
-        Cancelled,
+        Pending = 0,
+        Cancelled = 1
     }
 }

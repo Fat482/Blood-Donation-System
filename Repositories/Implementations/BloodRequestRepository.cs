@@ -1,5 +1,6 @@
 ﻿using DuyBranch.Data;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,14 +17,14 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<BloodRequest?> GetBloodRequestByIdAsync(int id)
         {
-            return await _context.BloodRequests
+            return await _context.BloodRequests.Include(x => x.Recipient)
                 .FirstOrDefaultAsync(x => x.RequestId == id);
         }
 
         public async Task<List<BloodRequest>> GetAllBloodRequestsAsync()
         {
             return await _context.BloodRequests
-                .Include(x => x.Recipient)
+                .Include(x => x.Recipient) 
                 .ToListAsync();
         }
 
@@ -50,10 +51,12 @@ namespace DuyBranch.Repositories.Implementations
                 BloodType = recipient.BloodType,
                 Quantity = quantity,
                 RequestDate = DateTime.Now,
-                Status = "Pending"
+                EmergencyLevel = BloodRequestEmergencyLevel.Normal.ToString().Trim(),
+                Status = BloodRequestStatus.Pending.ToString().Trim()
             };
 
             await _context.BloodRequests.AddAsync(bloodRequest);
+            Console.WriteLine(">>> EmergencyLevel: '" + bloodRequest.EmergencyLevel + "'");
             await _context.SaveChangesAsync();
 
             return bloodRequest;

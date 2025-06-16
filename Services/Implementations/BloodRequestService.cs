@@ -36,12 +36,16 @@ namespace DuyBranch.Services
                 BloodType = request.BloodType,
                 Quantity = request.Quantity,
                 RequestDate = request.RequestDate,
-                Status = request.Status,
-                RecipientFullName = request.Recipient?.FullName ?? ""
+                //Status = request.Status,
+                RecipientFullName = request.Recipient?.FullName ?? "",
+                RecipientEmail = request.Recipient?.Email ?? "",
+                Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
+                EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal
+
             };
         }
 
-        public async Task<IEnumerable<BloodRequestDTO>> GetAllBloodRequestsAsync()
+        public async Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync()
         {
             var requests = await _repository.GetAllBloodRequestsAsync();
 
@@ -53,20 +57,29 @@ namespace DuyBranch.Services
                     BloodType = request.BloodType,
                     Quantity = request.Quantity,
                     RequestDate = request.RequestDate,
-                    Status = request.Status,
-                    RecipientFullName = request.Recipient?.FullName ?? ""
+                    //Status = request.Status,
+                    RecipientFullName = request.Recipient?.FullName ?? "",
+                    RecipientEmail = request.Recipient?.Email ?? "",
+                    Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
+                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal
+
                 }).ToList();
         }
 
-        public async Task<BloodRequestDTO?> CreateBloodRequestAsync(BloodRequestDTO dto)
+        public async Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto)
         {
             var request = new BloodRequest
             {
                 RecipientId = dto.RecipientID,
                 BloodType = dto.BloodType,
                 Quantity = dto.Quantity,
-                RequestDate = dto.RequestDate ?? DateTime.Now,
-                Status = dto.Status.ToString()
+                RequestDate = DateTime.Now,
+                EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
+            ? dto.EmergencyLevel.ToString()
+            : "Normal",
+                Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
+            ? dto.Status.ToString()
+            : "Pending"
             };
 
             var createdRequest = await _repository.CreateBloodRequestAsync(request);
@@ -80,8 +93,13 @@ namespace DuyBranch.Services
                 BloodType = createdRequest.BloodType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
-                Status = createdRequest.Status,
-                RecipientFullName = createdRequest.Recipient?.FullName ?? ""
+                RecipientFullName = createdRequest.Recipient?.FullName ?? "",
+                EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
+            ? dto.EmergencyLevel
+            : BloodRequestEmergencyLevel.Normal,
+                Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
+            ? dto.Status
+            : BloodRequestStatus.Pending
             };
         }
 
@@ -99,9 +117,10 @@ namespace DuyBranch.Services
                 BloodType = request.BloodType,
                 Quantity = request.Quantity,
                 RequestDate = request.RequestDate,
-                Status = request.Status,
                 RecipientFullName = recipient.User.FullName,
-                RecipientEmail = request.Recipient?.Email ?? ""
+                RecipientEmail = request.Recipient?.Email ?? "",
+                EmergencyLevel= BloodRequestEmergencyLevel.Normal,
+                Status = BloodRequestStatus.Pending
             };
         }
 
@@ -121,7 +140,12 @@ namespace DuyBranch.Services
 
             existingRequest.Quantity = dto.Quantity;
             existingRequest.RequestDate = dto.RequestDate;
-            existingRequest.Status = dto.Status.ToString();
+            existingRequest.Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
+            ? dto.Status.ToString()
+            : "Pending";
+            existingRequest.EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
+            ? dto.EmergencyLevel.ToString()
+            : "Normal";
             await _repository.UpdateBloodRequestAsync(id, existingRequest);
             return true;
         }

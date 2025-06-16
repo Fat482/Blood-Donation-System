@@ -48,5 +48,16 @@ namespace DuyBranch.Repositories.Implementations
                                  .FirstOrDefaultAsync(r => r.UserId == id);
         }
 
+    
+
+        public async Task<List<Recipient>> GetRecipientAsyncByKeyword(string keyword)
+        {
+          keyword = keyword?.Trim().ToLower() ?? string.Empty;
+            return await _context.Recipients
+                .Include(r => r.User)
+                .Where(r => r.User.FullName.ToLower().Contains(keyword) ||
+                            r.User.Email.ToLower().Contains(keyword)  )
+                .ToListAsync();
+        }
     }
 }
