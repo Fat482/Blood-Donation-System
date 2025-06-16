@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace DuyBranch.Models.Entities;
 
+
 public partial class Schedule
 {
     public int ScheduleId { get; set; }
@@ -16,6 +17,8 @@ public partial class Schedule
     public string Type { get; set; } = null!;
 
     public int DonorId { get; set; }
+
+    public int RecipientId { get; set; }
 
     public int StaffId { get; set; }
 

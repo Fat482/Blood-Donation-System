@@ -44,6 +44,10 @@ namespace DuyBranch.Services.Implementations
                 .Where(ur => ur.UserId == user.UserId)
                 .Select(ur => ur.Role)
                 .FirstOrDefaultAsync();
+            var staffPosition = await _context.Staffs
+                .Where(s => s.UserId == user.UserId)
+                .Select(s => s.Position)
+                .FirstOrDefaultAsync();
             var tokenDescription = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(
@@ -71,6 +75,7 @@ namespace DuyBranch.Services.Implementations
                 UserID = user.UserId,
                 FullName = user.FullName,
                 Role = userRoleName,
+                StaffPosition = staffPosition,
                 ExpiresIn = (int)(tokenExpiration - DateTime.UtcNow).TotalSeconds
             };
         }
