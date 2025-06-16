@@ -35,11 +35,22 @@ namespace DuyBranch.Services.Implementations
                 return new AuthResultDTO { Success = false, Message = "Invalid email or password." };
             }
 
+            var userRoleName = await _context.UserRoles
+                .Where(ur => ur.UserId == user.UserId)
+                .Select(ur => ur.Role) 
+                .FirstOrDefaultAsync();
+
+            if (string.IsNullOrEmpty(userRoleName)) 
+            {
+                return new AuthResultDTO { Success = false, Message = "User has no assigned role." };
+            }
+
             return new AuthResultDTO
             {
                 Success = true,
                 Message = "Login successful.",
                 UserID = user.UserId,
+                Role = userRoleName,
                 FullName = user.FullName,
                 Email = user.Email
             };
