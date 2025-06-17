@@ -26,6 +26,7 @@ namespace DuyBranch.Controllers
             _emailService = emailService;
         }
 
+        [Authorize(Roles = "Staff")]
         [HttpGet]
         public async Task<IActionResult> GetAllBloodRequests()
         {
@@ -33,6 +34,7 @@ namespace DuyBranch.Controllers
             return Ok(bloodRequests);
         }
 
+        [Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
@@ -44,6 +46,7 @@ namespace DuyBranch.Controllers
             return Ok(dto);
         }
 
+        //[Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
@@ -56,12 +59,19 @@ namespace DuyBranch.Controllers
         }
 
 
-
-        [HttpPost("member")]
-        public async Task<IActionResult> CreateBloodRequestForMember(int id, [FromBody] CreateBloodRequestForMemberDTO dto)
+        [Authorize(Roles = "Recipient")]
+        [HttpPost("Recipient")]
+        public async Task<IActionResult> CreateBloodRequestForMember( [FromBody] CreateBloodRequestForMemberDTO dto)
         {
+
+            // 1. Lấy userId từ claim (giả sử bạn lưu ở ClaimTypes.NameIdentifier):
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out var userId))
+                return Unauthorized("Invalid token");
+
+
             // Lấy Recipient tương ứng
-            var recipient = await _recipientService.GetRecipientByUserIdAsync(id);
+            var recipient = await _recipientService.GetRecipientByUserIdAsync(userId);
 
             if (recipient == null)
                 return NotFound("Recipient not found.");
@@ -95,6 +105,7 @@ namespace DuyBranch.Controllers
         }
 
 
+        [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBloodRequest(int id)
         {
@@ -102,7 +113,7 @@ namespace DuyBranch.Controllers
             return NoContent();
         }
 
-       
+        //[Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
         {

@@ -37,13 +37,15 @@ namespace DuyBranch.Services.Implementations
 
             var userRoleName = await _context.UserRoles
                 .Where(ur => ur.UserId == user.UserId)
-                .Select(ur => ur.Role) 
+                .Select(ur => ur.Role)
                 .FirstOrDefaultAsync();
 
-            if (string.IsNullOrEmpty(userRoleName)) 
+            if (string.IsNullOrEmpty(userRoleName))
             {
                 return new AuthResultDTO { Success = false, Message = "User has no assigned role." };
             }
+
+
 
             return new AuthResultDTO
             {
@@ -52,7 +54,8 @@ namespace DuyBranch.Services.Implementations
                 UserID = user.UserId,
                 Role = userRoleName,
                 FullName = user.FullName,
-                Email = user.Email
+                Email = user.Email,
+               
             };
         }
     }

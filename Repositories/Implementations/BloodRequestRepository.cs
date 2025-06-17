@@ -24,7 +24,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<BloodRequest>> GetAllBloodRequestsAsync()
         {
             return await _context.BloodRequests
-                .Include(x => x.Recipient) 
+                .Include(x => x.Recipient)
                 .ToListAsync();
         }
 
@@ -34,7 +34,9 @@ namespace DuyBranch.Repositories.Implementations
         {
             await _context.BloodRequests.AddAsync(bloodRequest);
             await _context.SaveChangesAsync();
-            return bloodRequest;
+            return await _context.BloodRequests
+               .Include(r => r.Recipient)
+               .FirstOrDefaultAsync(r => r.RequestId == bloodRequest.RequestId);
         }
 
         public async Task<BloodRequest> CreateBloodRequestForMember(int recipientId, int quantity)
@@ -61,7 +63,7 @@ namespace DuyBranch.Repositories.Implementations
 
             return bloodRequest;
         }
-     
+
 
         public async Task DeleteBloodRequestAsync(int id)
         {
@@ -76,11 +78,11 @@ namespace DuyBranch.Repositories.Implementations
         public async Task UpdateBloodRequestAsync(int id, BloodRequest request)
         {
             var checkedRequest = await _context.BloodRequests.FindAsync(id);
-            if(checkedRequest != null)
+            if (checkedRequest != null)
             {
                 _context.BloodRequests.Update(request);
                 await _context.SaveChangesAsync();
-            } 
+            }
         }
     }
 }

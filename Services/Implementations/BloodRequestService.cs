@@ -68,6 +68,9 @@ namespace DuyBranch.Services
 
         public async Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto)
         {
+            var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
+            if (recipient == null) return null;
+
             var request = new BloodRequest
             {
                 RecipientId = dto.RecipientID,
@@ -93,7 +96,9 @@ namespace DuyBranch.Services
                 BloodType = createdRequest.BloodType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
-                RecipientFullName = createdRequest.Recipient?.FullName ?? "",
+                //RecipientFullName = createdRequest.Recipient?.FullName ?? "",
+                RecipientFullName = createdRequest.Recipient?.FullName?? "", 
+                RecipientEmail = createdRequest.Recipient?.Email ?? "",
                 EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
             ? dto.EmergencyLevel
             : BloodRequestEmergencyLevel.Normal,

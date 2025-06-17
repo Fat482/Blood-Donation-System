@@ -45,7 +45,9 @@ namespace DuyBranch.Services.Implementations
             {
                 Subject = new ClaimsIdentity(new[]
                 {
-                    new Claim(JwtRegisteredClaimNames.Name, user.FullName)
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), //!
+                    new Claim(JwtRegisteredClaimNames.Name, user.FullName),
+                    new Claim(ClaimTypes.Role, userRoleName) // 👈 Dòng này rất quan trọng
                 }),
                 Expires = tokenExpiration,
                 Issuer = issuer,
