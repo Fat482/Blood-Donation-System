@@ -8,41 +8,55 @@ using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
+using DuyBranch.Repositories.Implementations;
 
 namespace DuyBranch.Services.Implementations
 {
     public class AuthService : IAuthService
     {
-        private readonly BloodDonationSystemContext _context;
+        private readonly IAuthRepository _authRepository;
 
-        public AuthService(BloodDonationSystemContext context)
+        public AuthService(IAuthRepository authRepository)
         {
-            _context = context;
+            _authRepository = authRepository;
         }
 
+        /**
+         * Handles user login by validating credentials and returning authentication result.
+         * @param loginDTO - Contains user email and password.
+         * @return AuthResultDTO - Contains success status, message, user details, and role.
+         */
         public async Task<AuthResultDTO> LoginAsync(LoginDTO loginDTO)
         {
             if (loginDTO == null)
             {
-                return new AuthResultDTO { Success = false, Message = "Login data is required." };
+                return new AuthResultDTO 
+                { 
+                    Success = false, 
+                    Message = "Login data is required." 
+                };
             }
 
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
+            var user = await _authRepository.GetUserByEmailAsync(loginDTO.Email);
 
             if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password))
             {
-                return new AuthResultDTO { Success = false, Message = "Invalid email or password." };
+                return new AuthResultDTO 
+                { 
+                    Success = false, 
+                    Message = "Invalid email or password." 
+                };
             }
 
-            var userRoleName = await _context.UserRoles
-                .Where(ur => ur.UserId == user.UserId)
-                .Select(ur => ur.Role) 
-                .FirstOrDefaultAsync();
+            var userRoleName = await _authRepository.GetUserRoleNameAsync(user.UserId);
 
             if (string.IsNullOrEmpty(userRoleName)) 
             {
-                return new AuthResultDTO { Success = false, Message = "User has no assigned role." };
+                return new AuthResultDTO 
+                { 
+                    Success = false, 
+                    Message = "User has no assigned role." 
+                };
             }
 
             return new AuthResultDTO
