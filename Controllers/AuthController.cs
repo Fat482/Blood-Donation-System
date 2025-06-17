@@ -11,31 +11,6 @@ namespace DuyBranch.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        //private readonly IAuthService _authService;
-
-        //public AuthController(IAuthService authService)
-        //{
-        //    _authService = authService;
-        //}
-
-        //[HttpPost("login")]
-        //public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
-        //{
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return BadRequest(ModelState);
-        //    }
-
-        //    var result = await _authService.LoginAsync(loginDTO);
-        //    if (!result.Success)
-        //    {
-        //        return Unauthorized(result.Message);
-        //    }
-
-        //    return Ok(result);
-        //}
-
-
         private readonly IJwtService _jwtService;
 
         public AuthController(IJwtService jwtService)
