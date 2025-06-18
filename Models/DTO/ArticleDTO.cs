@@ -9,6 +9,6 @@
         public DateTime? CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public string? Category { get; set; }
-        public string StaffFullName { get; set; } = null!; // Chỉ lấy tên Staff thay vì toàn bộ object
+        public string UserFullName { get; set; } = null!; 
     }
 }
