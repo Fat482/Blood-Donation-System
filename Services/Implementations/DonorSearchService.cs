@@ -25,7 +25,7 @@ namespace DuyBranch.Services.Implementations
             }
             //lấy danh sách người hiến máu tương thích với recipient
             var compatibleBloodType = await _context.BloodCompatibilities
-                .Where(bc => bc.BloodTypeRecipient == recipient.BloodType)
+                .Where(bc => bc.BloodTypeRecipient == recipient.BloodType && bc.IsCompatible)
                 .Select(bc => bc.BloodTypeDonor)
                 .ToListAsync();
             var now = DateTime.UtcNow;

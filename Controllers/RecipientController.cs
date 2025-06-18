@@ -22,13 +22,14 @@ namespace DuyBranch.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var errors = ModelState
-                            .Where(e => e.Value.Errors.Count > 0)
-                            .Select(e => new {
-                                Field = e.Key,
-                                Errors = e.Value.Errors.Select(err => err.ErrorMessage).ToList()
-                            });
-                return BadRequest(ModelState);
+                var errorDetails = ModelState
+                    .Where(e => e.Value.Errors.Any())
+                    .Select(e => new {
+                        Field = e.Key,
+                        Errors = e.Value.Errors.Select(err => err.ErrorMessage)
+                    });
+
+                return BadRequest(new { message = "Validation failed", errors = errorDetails });
             }
             var result = await _recipientService.RegisterRecipientAsync(dto);
             if (result)
