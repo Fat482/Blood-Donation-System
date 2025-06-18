@@ -46,19 +46,19 @@ public partial class BloodDonationSystemContext : DbContext
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
 
-    private string GetConnectionString()
-    {
-        IConfiguration config = new ConfigurationBuilder()
-             .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddJsonFile("appsettings.json", true, true)
-                    .Build();
-        var strConn = config["ConnectionStrings:DefaultConnection"];
+    //private string GetConnectionString()
+    //{
+    //    IConfiguration config = new ConfigurationBuilder()
+    //         .SetBasePath(Directory.GetCurrentDirectory())
+    //                .AddJsonFile("appsettings.json", true, true)
+    //                .Build();
+    //    var strConn = config["ConnectionStrings:DefaultConnection"];
 
-        return strConn;
-    }
+    //    return strConn;
+    //}
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer(GetConnectionString());
+    //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    //    => optionsBuilder.UseSqlServer(GetConnectionString());
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

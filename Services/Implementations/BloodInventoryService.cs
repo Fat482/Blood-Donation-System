@@ -1,0 +1,66 @@
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Models.Entities;
+using DuyBranch.Repositories.Implementations;
+using DuyBranch.Repositories.Interfaces;
+using DuyBranch.Services.Interfaces;
+
+namespace DuyBranch.Services.Implementations
+{
+    public class BloodInventoryService : IBloodInventoryService
+    {
+        private readonly IBloodUnitRepository _bloodUnitRepository;
+
+        public BloodInventoryService(IBloodUnitRepository bloodUnitRepository)
+        {
+            _bloodUnitRepository = bloodUnitRepository;
+        }
+
+        public async Task AddUnitAsync(BloodUnitCreateDTO dto)
+        {
+            var unit = new BloodUnit
+            {
+                BloodType = dto.BloodType,
+                DonationDate = dto.DonationDate,
+                ExpiryDate = dto.ExpiryDate,
+                DonorId = dto.DonorId,
+                Status = "Available",
+                ComponentType = dto.ComponentType
+            };
+
+            await _bloodUnitRepository.AddAsync(unit);
+        }
+
+        public async Task AutoExpireUnitsAsync()
+        {
+            var expiredUnits = await _bloodUnitRepository.GetUnitsToExpireAsync(34);
+            foreach (var unit in expiredUnits)
+            {
+                unit.Status = "Expired";
+            }
+
+            await _bloodUnitRepository.SaveChangesAsync();
+        }
+
+        public async Task<BloodUnit?> GetByIdAsync(int id)
+        {
+            return await _bloodUnitRepository.GetByIdAsync(id);
+        }
+
+        public async Task<List<BloodInventory>> GetInventoryAsync()
+        {
+            return await _bloodUnitRepository.GetInventoryAsync();
+        }
+
+        public async Task UpdateStatusAsync(int id, string status)
+        {
+            var unit = await _bloodUnitRepository.GetByIdAsync(id);
+            if (unit == null)
+            {
+                throw new KeyNotFoundException($"Blood unit with ID {id} not found.");
+            }
+
+            unit.Status = status;
+            await _bloodUnitRepository.SaveChangesAsync();
+        }
+    }
+}
