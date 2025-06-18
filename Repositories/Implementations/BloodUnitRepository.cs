@@ -43,13 +43,15 @@ namespace DuyBranch.Repositories.Implementations
                         DonorEmail = b.Donor.Email
                     })
                     .FirstOrDefaultAsync();
-                    }
+        }
 
-        public async Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType)
+        public async Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType, string method)
         {
             return await _context.BloodUnits
-                    .Include(b => b.Donor) 
-                    .Where(b => b.BloodType == bloodType && b.Status == "Available")
+                    .Include(b => b.Donor)
+                    .Where(b => b.BloodType == bloodType
+                                && b.ComponentType == method
+                                && b.Status == "Available")
                     .OrderBy(b => b.ExpiryDate)
                     .Select(b => new BloodUnitDTO
                     {
