@@ -65,7 +65,11 @@ namespace DuyBranch.Services.Implementations
                 .Where(u => u.UserId == user.UserId)
                 .Select(u => u.DateOfBirth)
                 .FirstOrDefaultAsync();
-            
+            var bloodType = await _context.Donors
+                .Where(d => d.UserId == user.UserId)
+                .Select(d => d.BloodType)
+                .FirstOrDefaultAsync();
+
             var tokenDescription = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(
@@ -92,6 +96,7 @@ namespace DuyBranch.Services.Implementations
                 Email = loginDTO.Email,
                 UserID = user.UserId,
                 FullName = user.FullName,
+                BloodType = bloodType,
                 DateOfBirth = dob,
                 Gender = gender,
                 Address = address,
