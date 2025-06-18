@@ -8,9 +8,9 @@ namespace DuyBranch.Controllers
     [Route("api/[controller]")]
     public class ScheduleController : ControllerBase
     {
-        private readonly IBloodScheduleService _bloodScheduleService;
+        private readonly IScheduleService _bloodScheduleService;
 
-        public ScheduleController(IBloodScheduleService bloodScheduleService)
+        public ScheduleController(IScheduleService bloodScheduleService)
         {
             _bloodScheduleService = bloodScheduleService;
         }
