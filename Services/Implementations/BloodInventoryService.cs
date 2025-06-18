@@ -41,11 +41,11 @@ namespace DuyBranch.Services.Implementations
             await _bloodUnitRepository.SaveChangesAsync();
         }
 
-        public async Task<BloodUnit?> GetByIdAsync(int id)
+        public async Task<BloodUnitDTO?> GetByIdAsync(int id)
         {
             return await _bloodUnitRepository.GetByIdAsync(id);
         }
-        public async Task<List<BloodUnit>> GetByBloodTypeAsync(string bloodType)
+        public async Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType)
         {
             return await _bloodUnitRepository.GetByBloodTypeAsync(bloodType);
         }
