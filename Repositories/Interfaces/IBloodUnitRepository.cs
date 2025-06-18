@@ -6,7 +6,7 @@ namespace DuyBranch.Repositories.Interfaces
     public interface IBloodUnitRepository
     {
         Task<BloodUnitDTO?> GetByIdAsync(int id);
-        Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType);
+        Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType, string method);
 
         Task AddAsync(BloodUnit unit);
         Task<List<BloodUnit>> GetUnitsToExpireAsync(int expiryDays);
