@@ -1,4 +1,5 @@
 ﻿using DuyBranch.Data;
+using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -21,17 +22,47 @@ namespace DuyBranch.Repositories.Implementations
             Console.WriteLine($"[SAVE] Rows affected: {affected}");
         }
 
-        public Task<BloodUnit?> GetByIdAsync(int id)
+        public async Task<BloodUnitDTO?> GetByIdAsync(int id)
         {
-            return _context.BloodUnits
-                .FirstOrDefaultAsync(u => u.BloodUnitId == id);
-        }
-        public async Task<List<BloodUnit>> GetByBloodTypeAsync(string bloodType)
+            //return _context.BloodUnits
+            //            //.Include(u => u.Donor)
+            //            .FirstOrDefaultAsync(u => u.BloodUnitId == id);
+
+            return await _context.BloodUnits
+                    .Where(b => b.BloodUnitId == id)
+                    .Include(b => b.Donor)
+                    .Select(b => new BloodUnitDTO
+                    {
+                        BloodUnitId = b.BloodUnitId,
+                        BloodType = b.BloodType,
+                        ComponentType = b.ComponentType,
+                        DonationDate = b.DonationDate,
+                        ExpiryDate = b.ExpiryDate,
+                        Status = b.Status,
+                        DonorFullName = b.Donor.FullName,
+                        DonorEmail = b.Donor.Email
+                    })
+                    .FirstOrDefaultAsync();
+                    }
+
+        public async Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType)
         {
             return await _context.BloodUnits
-                .Where(b => b.BloodType == bloodType && b.Status == "Available")
-                .OrderBy(b => b.ExpiryDate)
-                .ToListAsync();
+                    .Include(b => b.Donor) 
+                    .Where(b => b.BloodType == bloodType && b.Status == "Available")
+                    .OrderBy(b => b.ExpiryDate)
+                    .Select(b => new BloodUnitDTO
+                    {
+                        BloodUnitId = b.BloodUnitId,
+                        BloodType = b.BloodType,
+                        ComponentType = b.ComponentType,
+                        ExpiryDate = b.ExpiryDate,
+                        DonationDate = b.DonationDate,
+                        Status = b.Status,
+                        DonorFullName = b.Donor.FullName,
+                        DonorEmail = b.Donor.Email
+                    })
+                    .ToListAsync();
         }
 
 
