@@ -15,6 +15,11 @@ namespace DuyBranch.Controllers
             _changePasswordService = changePasswordService;
         }
 
+        /// <summary>
+        /// Sends a reset code to the user's email for changing their password.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("send-reset-code")]
         public async Task<IActionResult> SendResetCode([FromBody] ChangePasswordRequestDTO dto)
         {
@@ -25,6 +30,11 @@ namespace DuyBranch.Controllers
             });
         }
 
+        /// <summary>
+        /// Verifies the reset code sent to the user's email for changing their password.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("verify-code")]
         public async Task<IActionResult> VerifyCode([FromBody] VerifyResetCodeDTO dto)
         {
@@ -35,6 +45,11 @@ namespace DuyBranch.Controllers
             });
         }
 
+        /// <summary>
+        /// Resets the user's password using the provided reset code and new password.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO dto)
         {
