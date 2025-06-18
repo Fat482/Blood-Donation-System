@@ -30,11 +30,30 @@ namespace DuyBranch.Services.Implementations
             if (hasConflict)
                 return "Schedule conflict detected. Please choose a different time.";
 
+            var allStaff = await _scheduleRepository.GetAllStaffAsync();
+            int? selectedStaffId = null;
+
+            foreach (var staff in allStaff)
+            {
+                bool isBusy = await _scheduleRepository.IsStaffBusyAsync(
+                    staff.UserId,
+                    dto.Date,
+                    dto.StartTime,
+                    dto.EndTime);
+
+                if (!isBusy)
+                {
+                    selectedStaffId = staff.UserId;
+                    break;
+                }
+            }
+
             var schedule = new Schedule
             {
                 Date = dto.Date,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
+                StaffId = (int)selectedStaffId, 
                 Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
                 Location = dto.Location,
                 Notes = dto.Notes,
@@ -43,10 +62,19 @@ namespace DuyBranch.Services.Implementations
                 RecipientId = dto.Role == "Recipient" ? dto.UserId : null
             };
 
-
             await _scheduleRepository.AddScheduleAsync(schedule);
             bool success = await _scheduleRepository.SaveChangesAsync();
-            return success ? "Successful." : "Fail";
+
+            if (success)
+            {
+                if (selectedStaffId != null)
+                    return $"Successful. Staff {selectedStaffId} assigned.";
+                else
+                    return "Successful. No staff available at this time slot.";
+            }
+
+            return "Fail";
         }
+
     }
 }

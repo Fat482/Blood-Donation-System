@@ -14,7 +14,25 @@ namespace DuyBranch.Repositories.Implementations
         {
             _context = context;
         }
-        
+
+        public Task<List<Staff>> GetAllStaffAsync()
+        {
+            return _context.Staffs.ToListAsync();
+        }
+
+        public Task<bool> IsStaffBusyAsync(int staffId, DateOnly date, TimeOnly start, TimeOnly end)
+        {
+            return _context.Schedules.AnyAsync(s =>
+                s.StaffId == staffId &&
+                s.Date == date &&
+                (
+                    (start >= s.StartTime && start < s.EndTime) ||
+                    (end > s.StartTime && end <= s.EndTime) ||
+                    (start <= s.StartTime && end >= s.EndTime)
+                ));
+        }
+
+
         public async Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly start, TimeOnly end)
         {
             return await _context.Schedules.AnyAsync(s =>
