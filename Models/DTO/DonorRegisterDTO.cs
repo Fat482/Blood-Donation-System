@@ -34,8 +34,6 @@ namespace DuyBranch.Models.DTO
 
         [Required]
         public string District { get; set; } = null!;
-        public decimal? Latitude { get; set; }
-        public decimal? Longitude { get; set; }
 
         [Required]
         [StringLength(3, ErrorMessage = "BloodType must be 3 characters long (e.g., A+).")]

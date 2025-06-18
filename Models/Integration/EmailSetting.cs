@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Models.Email
+﻿namespace DuyBranch.Models.Integration
 {
     public class EmailSetting
     {

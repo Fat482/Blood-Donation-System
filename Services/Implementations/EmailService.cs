@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using System.Net.Mail;
 using System.Net;
-using DuyBranch.Models.Email;
+using DuyBranch.Models.Integration;
 
 namespace DuyBranch.Services.Implementations
 {
