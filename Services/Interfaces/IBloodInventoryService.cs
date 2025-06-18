@@ -7,7 +7,7 @@ namespace DuyBranch.Services.Interfaces
     {
         Task<List<BloodInventory>> GetInventoryAsync();
         Task<BloodUnitDTO?> GetByIdAsync(int id);
-        Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType);
+        Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType, string method);
         Task AddUnitAsync(BloodUnitCreateDTO dto);
         Task UpdateStatusAsync(int id, string status);
         Task AutoExpireUnitsAsync();
