@@ -13,7 +13,7 @@ namespace DuyBranch.Models.DTO
         [StringLength(100, ErrorMessage = "FullName must not exceed 100 characters.")]
         public string FullName { get; set; } = null!;
 
-        public DateTime? DateOfBirth { get; set; } 
+        public DateOnly? DateOfBirth { get; set; } 
 
         [StringLength(1, ErrorMessage = "Gender must be a single character.")]
         public string? Gender { get; set; }
