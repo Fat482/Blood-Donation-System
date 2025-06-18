@@ -51,6 +51,8 @@ public partial class User
 
     public virtual ICollection<Schedule> ScheduleDonors { get; set; } = new List<Schedule>();
 
+    public virtual ICollection<Schedule> ScheduleRecipients { get; set; } = new List<Schedule>();
+
     public virtual ICollection<Schedule> ScheduleStaffs { get; set; } = new List<Schedule>();
 
     public virtual Staff? Staff { get; set; }

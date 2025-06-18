@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace DuyBranch.Models.Entities;
 
-
 public partial class Schedule
 {
     public int ScheduleId { get; set; }
@@ -30,7 +29,9 @@ public partial class Schedule
 
     public virtual ICollection<DonationProcess> DonationProcesses { get; set; } = new List<DonationProcess>();
 
-    public virtual User Donor { get; set; } = null!;
+    public virtual User? Donor { get; set; }
+
+    public virtual User? Recipient { get; set; }
 
     public virtual User Staff { get; set; } = null!;
 }
