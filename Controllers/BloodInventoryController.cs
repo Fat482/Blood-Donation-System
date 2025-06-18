@@ -45,9 +45,9 @@ namespace DuyBranch.Controllers
         /// <param name="bloodType"></param>
         /// <returns></returns>
         [HttpGet("by-blood-type/{bloodType}")]
-        public async Task<IActionResult> GetByBloodType(string bloodType)
+        public async Task<IActionResult> GetByBloodType(string bloodType, string method)
         {
-            var units = await _bloodInventoryService.GetByBloodTypeAsync(bloodType);
+            var units = await _bloodInventoryService.GetByBloodTypeAsync(bloodType, method);
             return Ok(units);
         }
 
