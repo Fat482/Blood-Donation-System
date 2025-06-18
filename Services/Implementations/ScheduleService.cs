@@ -35,7 +35,6 @@ namespace DuyBranch.Services.Implementations
                 Date = dto.Date,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                StaffId = dto.StaffId,
                 Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
                 Location = dto.Location,
                 Notes = dto.Notes,
