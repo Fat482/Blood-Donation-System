@@ -1,11 +1,12 @@
-﻿using DuyBranch.Models.Entities;
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Models.Entities;
 
 namespace DuyBranch.Repositories.Interfaces
 {
     public interface IBloodUnitRepository
     {
-        Task<BloodUnit?> GetByIdAsync(int id);
-        Task<List<BloodUnit>> GetByBloodTypeAsync(string bloodType);
+        Task<BloodUnitDTO?> GetByIdAsync(int id);
+        Task<List<BloodUnitDTO>> GetByBloodTypeAsync(string bloodType);
 
         Task AddAsync(BloodUnit unit);
         Task<List<BloodUnit>> GetUnitsToExpireAsync(int expiryDays);
