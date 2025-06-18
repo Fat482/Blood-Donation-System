@@ -45,39 +45,29 @@ public partial class BloodDonationSystemContext : DbContext
     public virtual DbSet<User> Users { get; set; }
 
     public virtual DbSet<UserRole> UserRoles { get; set; }
-    private string GetConnectionString()
-    {
-        IConfiguration config = new ConfigurationBuilder()
-             .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddJsonFile("appsettings.json", true, true)
-                    .Build();
-        var strConn = config["ConnectionStrings:DefaultConnection"];
-
-        return strConn;
-    }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer(GetConnectionString());
+        => optionsBuilder.UseSqlServer("Server=(local);Database=BloodDonationSystem;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Article>(entity =>
         {
-            entity.HasKey(e => e.ArticleId).HasName("PK__Articles__9C6270C82716C216");
+            entity.HasKey(e => e.ArticleId).HasName("PK__Articles__9C6270C82803C477");
 
             entity.ToTable(tb => tb.HasTrigger("TRG_Articles_RoleCheck"));
 
             entity.Property(e => e.ArticleId).HasColumnName("ArticleID");
             entity.Property(e => e.Category).HasMaxLength(50);
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
-            entity.Property(e => e.StaffId).HasColumnName("StaffID");
             entity.Property(e => e.Title).HasMaxLength(255);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
 
-            entity.HasOne(d => d.Staff).WithMany(p => p.Articles)
-                .HasForeignKey(d => d.StaffId)
-                .HasConstraintName("FK_Articles_Staff");
+            entity.HasOne(d => d.User).WithMany(p => p.Articles)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK_Articles_Users");
         });
 
         modelBuilder.Entity<BloodCompatibility>(entity =>
@@ -88,6 +78,8 @@ public partial class BloodDonationSystemContext : DbContext
 
             entity.Property(e => e.BloodTypeDonor).HasMaxLength(3);
             entity.Property(e => e.BloodTypeRecipient).HasMaxLength(3);
+            entity.Property(e => e.IsPlasmaCompatible).HasColumnName("isPlasmaCompatible");
+            entity.Property(e => e.IsPlateletsCompatible).HasColumnName("isPlateletsCompatible");
         });
 
         modelBuilder.Entity<BloodInventory>(entity =>
@@ -97,16 +89,20 @@ public partial class BloodDonationSystemContext : DbContext
                 .ToView("BloodInventory");
 
             entity.Property(e => e.BloodType).HasMaxLength(3);
+            entity.Property(e => e.ComponentType).HasMaxLength(50);
         });
 
         modelBuilder.Entity<BloodRequest>(entity =>
         {
-            entity.HasKey(e => e.RequestId).HasName("PK__BloodReq__33A8519A7D0CC730");
+            entity.HasKey(e => e.RequestId).HasName("PK__BloodReq__33A8519ACECCE403");
 
             entity.ToTable("BloodRequest", tb => tb.HasTrigger("TRG_BloodRequest_RoleCheck"));
 
             entity.Property(e => e.RequestId).HasColumnName("RequestID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
+            entity.Property(e => e.EmergencyLevel)
+                .HasMaxLength(20)
+                .HasDefaultValue("Normal");
             entity.Property(e => e.RecipientId).HasColumnName("RecipientID");
             entity.Property(e => e.RequestDate).HasColumnType("datetime");
             entity.Property(e => e.Status).HasMaxLength(20);
@@ -118,7 +114,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<BloodTransfusion>(entity =>
         {
-            entity.HasKey(e => e.TransfusionId).HasName("PK__BloodTra__36A644DE7351C163");
+            entity.HasKey(e => e.TransfusionId).HasName("PK__BloodTra__36A644DE2F4A6B85");
 
             entity.ToTable("BloodTransfusion", tb => tb.HasTrigger("TRG_BloodTransfusion_RoleCheck"));
 
@@ -145,12 +141,15 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<BloodUnit>(entity =>
         {
-            entity.HasKey(e => e.BloodUnitId).HasName("PK__BloodUni__AC1C2FAB28E0C381");
+            entity.HasKey(e => e.BloodUnitId).HasName("PK__BloodUni__AC1C2FAB6220C501");
 
             entity.ToTable("BloodUnit", tb => tb.HasTrigger("TRG_BloodUnit_RoleCheck"));
 
             entity.Property(e => e.BloodUnitId).HasColumnName("BloodUnitID");
             entity.Property(e => e.BloodType).HasMaxLength(3);
+            entity.Property(e => e.ComponentType)
+                .HasMaxLength(50)
+                .HasDefaultValue("Whole Blood");
             entity.Property(e => e.DonorId).HasColumnName("DonorID");
             entity.Property(e => e.Status).HasMaxLength(20);
 
@@ -161,7 +160,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<DonationProcess>(entity =>
         {
-            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB3F35D2BB");
+            entity.HasKey(e => e.DonationId).HasName("PK__Donation__C5082EDB676BC15E");
 
             entity.ToTable("DonationProcess", tb => tb.HasTrigger("TRG_DonationProcess_RoleCheck"));
 
@@ -187,7 +186,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Donor>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Donors__1788CCACF899F081");
+            entity.HasKey(e => e.UserId).HasName("PK__Donors__1788CCAC46E4686B");
 
             entity.ToTable(tb => tb.HasTrigger("TRG_Donors_RoleCheck"));
 
@@ -203,7 +202,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<HealthScreening>(entity =>
         {
-            entity.HasKey(e => e.ScreeningId).HasName("PK__HealthSc__7734E46C10352FF3");
+            entity.HasKey(e => e.ScreeningId).HasName("PK__HealthSc__7734E46C8D4C6A72");
 
             entity.ToTable("HealthScreening", tb => tb.HasTrigger("TRG_HealthScreening_RoleCheck"));
 
@@ -229,7 +228,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Recipient>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Recipien__1788CCAC2797B8F9");
+            entity.HasKey(e => e.UserId).HasName("PK__Recipien__1788CCAC546DF8B9");
 
             entity.ToTable(tb => tb.HasTrigger("TRG_Recipients_RoleCheck"));
 
@@ -246,7 +245,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Reminder>(entity =>
         {
-            entity.HasKey(e => e.ReminderId).HasName("PK__Reminder__01A830A712C7611C");
+            entity.HasKey(e => e.ReminderId).HasName("PK__Reminder__01A830A77BE81AFC");
 
             entity.ToTable("Reminder", tb => tb.HasTrigger("TRG_Reminder_RoleCheck"));
 
@@ -262,7 +261,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Schedule>(entity =>
         {
-            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B6918CCDF7C");
+            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B69AA846E9F");
 
             entity.ToTable("Schedule", tb => tb.HasTrigger("TRG_Schedule_RoleCheck"));
 
@@ -270,6 +269,7 @@ public partial class BloodDonationSystemContext : DbContext
             entity.Property(e => e.DonorId).HasColumnName("DonorID");
             entity.Property(e => e.Location).HasMaxLength(100);
             entity.Property(e => e.Notes).HasMaxLength(255);
+            entity.Property(e => e.RecipientId).HasColumnName("RecipientID");
             entity.Property(e => e.StaffId).HasColumnName("StaffID");
             entity.Property(e => e.Status)
                 .HasMaxLength(20)
@@ -278,7 +278,12 @@ public partial class BloodDonationSystemContext : DbContext
 
             entity.HasOne(d => d.Donor).WithMany(p => p.ScheduleDonors)
                 .HasForeignKey(d => d.DonorId)
+                .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_Schedule_Donor");
+
+            entity.HasOne(d => d.Recipient).WithMany(p => p.ScheduleRecipients)
+                .HasForeignKey(d => d.RecipientId)
+                .HasConstraintName("FK_Schedule_Recipient");
 
             entity.HasOne(d => d.Staff).WithMany(p => p.ScheduleStaffs)
                 .HasForeignKey(d => d.StaffId)
@@ -288,7 +293,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<Staff>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Staffs__1788CCACD4675C39");
+            entity.HasKey(e => e.UserId).HasName("PK__Staffs__1788CCAC01528C9B");
 
             entity.ToTable(tb => tb.HasTrigger("TRG_Staffs_RoleCheck"));
 
@@ -304,7 +309,7 @@ public partial class BloodDonationSystemContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CCAC16319BDA");
+            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CCAC8047E5A9");
 
             entity.Property(e => e.UserId)
                 .ValueGeneratedNever()

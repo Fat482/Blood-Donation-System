@@ -7,5 +7,9 @@ public partial class BloodInventory
 {
     public string BloodType { get; set; } = null!;
 
+    public string ComponentType { get; set; } = null!;
+
     public int? UnitsAvailable { get; set; }
+
+    public DateOnly? NearestExpiryDate { get; set; }
 }

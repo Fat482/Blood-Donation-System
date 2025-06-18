@@ -17,6 +17,8 @@ public partial class BloodUnit
 
     public string? Status { get; set; }
 
+    public string ComponentType { get; set; } = null!;
+
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
 
     public virtual User Donor { get; set; } = null!;

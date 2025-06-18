@@ -1,5 +1,4 @@
-﻿using System.Web.Http.ModelBinding;
-using DuyBranch.Models.DTO;
+﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
