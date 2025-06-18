@@ -31,13 +31,26 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpGet("{id}")]
+        [HttpGet("by-blood-unit/{id}")]
         public async Task<IActionResult> GetUnit(int id)
         {
             var unit = await _bloodInventoryService.GetByIdAsync(id);
             if (unit == null) return NotFound();
             return Ok(unit);
         }
+
+        /// <summary>
+        /// Retrieves all blood units of a specific blood type.
+        /// </summary>
+        /// <param name="bloodType"></param>
+        /// <returns></returns>
+        [HttpGet("by-blood-type/{bloodType}")]
+        public async Task<IActionResult> GetByBloodType(string bloodType)
+        {
+            var units = await _bloodInventoryService.GetByBloodTypeAsync(bloodType);
+            return Ok(units);
+        }
+
 
         /// <summary>
         /// Adds a new blood unit to the inventory.

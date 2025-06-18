@@ -26,6 +26,14 @@ namespace DuyBranch.Repositories.Implementations
             return _context.BloodUnits
                 .FirstOrDefaultAsync(u => u.BloodUnitId == id);
         }
+        public async Task<List<BloodUnit>> GetByBloodTypeAsync(string bloodType)
+        {
+            return await _context.BloodUnits
+                .Where(b => b.BloodType == bloodType && b.Status == "Available")
+                .OrderBy(b => b.ExpiryDate)
+                .ToListAsync();
+        }
+
 
         public async Task<List<BloodInventory>> GetInventoryAsync()
         {

@@ -45,6 +45,11 @@ namespace DuyBranch.Services.Implementations
         {
             return await _bloodUnitRepository.GetByIdAsync(id);
         }
+        public async Task<List<BloodUnit>> GetByBloodTypeAsync(string bloodType)
+        {
+            return await _bloodUnitRepository.GetByBloodTypeAsync(bloodType);
+        }
+
 
         public async Task<List<BloodInventory>> GetInventoryAsync()
         {
