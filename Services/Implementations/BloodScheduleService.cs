@@ -15,16 +15,16 @@ namespace DuyBranch.Services.Implementations
         {
             _scheduleRepository = scheduleRepository;
         }
-        public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO bloodScheduleRegistrationDTO)
+        public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO dto)
         {
-            if (bloodScheduleRegistrationDTO.Role != "Donor" && bloodScheduleRegistrationDTO.Role != "Recipient")
+            if (dto.Role != "Donor" && dto.Role != "Recipient")
                 return "Invalid role";
 
             bool hasConflict = await _scheduleRepository.IsScheduleConflictAsync(
-                bloodScheduleRegistrationDTO.UserId,
-                bloodScheduleRegistrationDTO.Date,
-                bloodScheduleRegistrationDTO.StartTime,
-                bloodScheduleRegistrationDTO.EndTime
+                dto.UserId,
+                dto.Date,
+                dto.StartTime,
+                dto.EndTime
             );
 
             if (hasConflict)
@@ -32,16 +32,16 @@ namespace DuyBranch.Services.Implementations
 
             var schedule = new Schedule
             {
-                Date = bloodScheduleRegistrationDTO.Date,
-                StartTime = bloodScheduleRegistrationDTO.StartTime,
-                EndTime = bloodScheduleRegistrationDTO.EndTime,
-                StaffId = bloodScheduleRegistrationDTO.StaffId,
-                Type = bloodScheduleRegistrationDTO.Role == "Donor" ? "Donation" : "Transfusion",
-                Location = bloodScheduleRegistrationDTO.Location,
-                Notes = bloodScheduleRegistrationDTO.Notes,
+                Date = dto.Date,
+                StartTime = dto.StartTime,
+                EndTime = dto.EndTime,
+                StaffId = dto.StaffId,
+                Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
+                Location = dto.Location,
+                Notes = dto.Notes,
                 Status = "Scheduled",
-                DonorId = bloodScheduleRegistrationDTO.Role == "Donor" ? bloodScheduleRegistrationDTO.UserId : null,
-                RecipientId = bloodScheduleRegistrationDTO.Role == "Recipient" ? bloodScheduleRegistrationDTO.UserId : null
+                DonorId = dto.Role == "Donor" ? dto.UserId : null,
+                RecipientId = dto.Role == "Recipient" ? dto.UserId : null
             };
 
 

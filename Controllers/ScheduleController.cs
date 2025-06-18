@@ -15,8 +15,12 @@ namespace DuyBranch.Controllers
         {
             _bloodScheduleService = bloodScheduleService;
         }
-
-        [HttpPost("Schedule")]
+        /// <summary>
+        /// Registers a blood donation or transfusion schedule for a user (donor or recipient).
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("schedule")]
         public async Task<IActionResult> RegisterSchedule([FromBody] BloodScheduleRegistrationDTO dto)
         {
             if (!ModelState.IsValid)

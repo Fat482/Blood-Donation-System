@@ -17,7 +17,11 @@ namespace DuyBranch.Controllers
         {
             _jwtService = jwtService;
         }
-
+        /// <summary>
+        /// Handles user login and returns a JWT token if successful.
+        /// </summary>
+        /// <param name="loginDTO"></param>
+        /// <returns></returns>
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDTO>> Login(LoginDTO loginDTO)
