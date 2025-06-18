@@ -26,7 +26,7 @@ namespace DuyBranch.Services.Implementations
 
             var donor = await _reminderRepository.GetDonorByUserIdAsync(userId);
 
-            if(donor == null)
+            if(donor == null || donor.LastDonationDate == null )
             {
                 return new DonationEligibilityDTO
                 {
