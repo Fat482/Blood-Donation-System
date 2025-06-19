@@ -50,6 +50,12 @@ namespace DuyBranch.Repositories.Implementations
             return await _context.SaveChangesAsync() > 0;
         }
 
-        
+        public async Task<List<Schedule>> GetAllSchedulesAsync()
+        {
+            return await _context.Schedules
+                .Include(s => s.Donor)
+                .Include(s => s.Recipient)
+                .ToListAsync();
+        }
     }
 }
