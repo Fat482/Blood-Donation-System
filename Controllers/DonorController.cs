@@ -15,6 +15,11 @@ namespace DuyBranch.Controllers
             _donorService = donorService;
         }
 
+        /// <summary>
+        /// Registers a new donor in the system.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("register")]
         public async Task<IActionResult> RegisterDonor([FromBody] DonorRegisterDTO dto)
         {

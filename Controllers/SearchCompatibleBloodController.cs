@@ -13,6 +13,12 @@ namespace DuyBranch.Controllers
             _bloodCompatibilityService = bloodCompatibilityService;
         }
 
+
+        /// <summary>
+        /// Searches for compatible blood types based on the provided blood type.
+        /// </summary>
+        /// <param name="bloodType"></param>
+        /// <returns></returns>
         [HttpGet("search-comblood")]
         public IActionResult Search([FromQuery] string bloodType)
         {

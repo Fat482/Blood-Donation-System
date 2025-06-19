@@ -6,6 +6,8 @@ namespace DuyBranch.Repositories.Interfaces
     {
         Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly startTime, TimeOnly endTime);
         Task AddScheduleAsync(Schedule schedule);
+        Task<List<Staff>> GetAllStaffAsync();
+        Task<bool> IsStaffBusyAsync(int staffId, DateOnly date, TimeOnly start, TimeOnly end);
         Task<bool> SaveChangesAsync();
     }
 }

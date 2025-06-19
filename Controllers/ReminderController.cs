@@ -16,6 +16,10 @@ namespace DuyBranch.Controllers
             _reminderService = reminderService;
         }
 
+        /// <summary>
+        /// Checks if the user is eligible to donate blood and returns a reminder if applicable.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("reminder")]  
         public async Task<ActionResult<DonationEligibilityDTO>> CheckDonationReminder()

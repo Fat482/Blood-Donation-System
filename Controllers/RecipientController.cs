@@ -17,6 +17,11 @@ namespace DuyBranch.Controllers
             _recipientService = recipientService;
             _donorSearchService = donorSearchService;
         }
+        /// <summary>
+        /// Registers a new recipient in the system.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("register")]
         public async Task<IActionResult> RegisterRecipient([FromBody] RecipientRegisterDTO dto)
         {
@@ -43,6 +48,11 @@ namespace DuyBranch.Controllers
 
         }
 
+        /// <summary>
+        /// Finds matching donors within a specified range for the authenticated recipient.
+        /// </summary>
+        /// <param name="rangeInKm"></param>
+        /// <returns></returns>
         [HttpGet("find-matching-donors")]
         [Authorize(Roles = "Recipient")]
         public async Task<IActionResult> FindMatchingDonors([FromQuery] decimal rangeInKm)

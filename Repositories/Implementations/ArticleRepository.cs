@@ -16,17 +16,17 @@ public class ArticleRepository : IArticleRepository
     public async Task<IEnumerable<ArticleDto>> GetAllAsync()
     {
         return await _context.Articles
-            .Include(a => a.Staff)
+            .Include(a => a.User)
             .Select(a => new ArticleDto
             {
                 ArticleId = a.ArticleId,
                 Title = a.Title,
                 Content = a.Content,
-                UserId = a.StaffId,
+                UserId = a.UserId,
                 CreatedAt = a.CreatedAt,
                 UpdatedAt = a.UpdatedAt,
                 Category = a.Category,
-                StaffFullName = a.Staff.FullName
+                UserFullName = a.User.FullName
             })
             .ToListAsync();
     }
@@ -40,11 +40,11 @@ public class ArticleRepository : IArticleRepository
                 ArticleId = a.ArticleId,
                 Title = a.Title,
                 Content = a.Content,
-                UserId = a.StaffId,
+                UserId = a.UserId,
                 CreatedAt = a.CreatedAt,
                 UpdatedAt = a.UpdatedAt,
                 Category = a.Category,
-                StaffFullName = a.Staff != null ? a.Staff.FullName : ""
+                UserFullName = a.User != null ? a.User.FullName : ""
             })
             .FirstOrDefaultAsync();
     }
@@ -67,7 +67,7 @@ public class ArticleRepository : IArticleRepository
         article.Title = dto.Title;
         article.Content = dto.Content;
         article.Category = dto.Category;
-        article.StaffId = dto.UserId;
+        article.UserId = dto.UserId;
         article.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

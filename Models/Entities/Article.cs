@@ -11,13 +11,11 @@ public partial class Article
 
     public string Content { get; set; } = null!;
 
-    public int StaffId { get; set; }
+    public int UserId { get; set; }
 
     public DateTime? CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
-
     public string? Category { get; set; }
-
-    public virtual User Staff { get; set; } = null!;
+    public virtual User User { get; set; } = null!;
 }

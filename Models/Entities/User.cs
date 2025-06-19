@@ -11,7 +11,7 @@ public partial class User
 
     public string FullName { get; set; } = null!;
 
-    public DateTime? DateOfBirth { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
 
     public string? Gender { get; set; }
 
@@ -50,6 +50,8 @@ public partial class User
     public virtual ICollection<Reminder> Reminders { get; set; } = new List<Reminder>();
 
     public virtual ICollection<Schedule> ScheduleDonors { get; set; } = new List<Schedule>();
+
+    public virtual ICollection<Schedule> ScheduleRecipients { get; set; } = new List<Schedule>();
 
     public virtual ICollection<Schedule> ScheduleStaffs { get; set; } = new List<Schedule>();
 

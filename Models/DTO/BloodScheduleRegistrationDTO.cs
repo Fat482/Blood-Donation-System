@@ -4,7 +4,6 @@
     {
         public int UserId { get; set; }         
         public string? Role { get; set; }       
-        public int StaffId { get; set; }        
         public DateOnly Date { get; set; }
         public TimeOnly StartTime { get; set; }
         public TimeOnly EndTime { get; set; }

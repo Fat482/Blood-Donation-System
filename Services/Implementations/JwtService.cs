@@ -1,4 +1,5 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Net.WebSockets;
 using System.Security.Claims;
 using System.Text;
 using DuyBranch.Data;
@@ -48,6 +49,27 @@ namespace DuyBranch.Services.Implementations
                 .Where(s => s.UserId == user.UserId)
                 .Select(s => s.Position)
                 .FirstOrDefaultAsync();
+            var address = await _context.Users
+                .Where(u => u.UserId == user.UserId)
+                .Select(u => u.Address)
+                .FirstOrDefaultAsync();
+            var phone = await _context.Users
+                .Where(u => u.UserId == user.UserId)
+                .Select(u => u.Phone)
+                .FirstOrDefaultAsync();
+            var gender = await _context.Users
+                .Where(u => u.UserId == user.UserId)
+                .Select(u => u.Gender)
+                .FirstOrDefaultAsync();
+            var dob = await _context.Users
+                .Where(u => u.UserId == user.UserId)
+                .Select(u => u.DateOfBirth)
+                .FirstOrDefaultAsync();
+            var bloodType = await _context.Donors
+                .Where(d => d.UserId == user.UserId)
+                .Select(d => d.BloodType)
+                .FirstOrDefaultAsync();
+
             var tokenDescription = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(
@@ -74,6 +96,11 @@ namespace DuyBranch.Services.Implementations
                 Email = loginDTO.Email,
                 UserID = user.UserId,
                 FullName = user.FullName,
+                BloodType = bloodType,
+                DateOfBirth = dob,
+                Gender = gender,
+                Address = address,
+                Phone = phone,
                 Role = userRoleName,
                 StaffPosition = staffPosition,
                 ExpiresIn = (int)(tokenExpiration - DateTime.UtcNow).TotalSeconds

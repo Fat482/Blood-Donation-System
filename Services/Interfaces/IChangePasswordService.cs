@@ -1,0 +1,11 @@
+﻿using DuyBranch.Models.DTO;
+
+namespace DuyBranch.Services.Interfaces
+{
+    public interface IChangePasswordService
+    {
+        Task SendResetCodeAsync(ChangePasswordRequestDTO dto);
+        Task<bool> VerifyCodeAsync(VerifyResetCodeDTO dto);
+        Task ResetPasswordAsync(ResetPasswordDTO dto);
+    }
+}

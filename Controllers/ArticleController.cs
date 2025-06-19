@@ -15,6 +15,10 @@ public class ArticleController : ControllerBase
         _context = context;
     }
 
+    /// <summary>
+    /// Get all articles.
+    /// </summary>
+    /// <returns></returns>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -22,6 +26,11 @@ public class ArticleController : ControllerBase
         return Ok(articles);
     }
 
+    /// <summary>
+    /// Gets an article by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -29,6 +38,11 @@ public class ArticleController : ControllerBase
         return article == null ? NotFound() : Ok(article);
     }
 
+    /// <summary>
+    /// Creates a new article.
+    /// </summary>
+    /// <param name="dto"></param>
+    /// <returns></returns>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateArticleDto dto)
     {
@@ -39,7 +53,7 @@ public class ArticleController : ControllerBase
         {
             Title = dto.Title,
             Content = dto.Content,
-            StaffId = dto.UserId,
+            UserId = dto.UserId,
             Category = dto.Category,
             CreatedAt = DateTime.UtcNow
 
@@ -50,6 +64,12 @@ public class ArticleController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = created.ArticleId }, created);
     }
 
+    /// <summary>
+    /// Updates an existing article by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="dto"></param>
+    /// <returns></returns>
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateArticle(int id, [FromBody] ArticleUpdateDto dto)
     {
@@ -70,6 +90,11 @@ public class ArticleController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Deletes an article by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
