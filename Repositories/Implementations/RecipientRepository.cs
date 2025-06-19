@@ -38,5 +38,24 @@ namespace DuyBranch.Repositories.Implementations
         {
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
+        {
+            return await _context.Recipients
+                                 .Include(r => r.User)
+                                 .FirstOrDefaultAsync(r => r.UserId == id);
+        }
+
+    
+
+        public async Task<List<Recipient>> GetRecipientAsyncByKeyword(string keyword)
+        {
+          keyword = keyword?.Trim().ToLower() ?? string.Empty;
+            return await _context.Recipients
+                .Include(r => r.User)
+                .Where(r => r.User.FullName.ToLower().Contains(keyword) ||
+                            r.User.Email.ToLower().Contains(keyword)  )
+                .ToListAsync();
+        }
     }
 }
