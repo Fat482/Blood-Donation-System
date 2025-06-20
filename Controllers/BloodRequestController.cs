@@ -26,6 +26,10 @@ namespace DuyBranch.Controllers
             _emailService = emailService;
         }
 
+        /// <summary>
+        /// Get all blood requests for staff
+        /// </summary>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpGet]
         public async Task<IActionResult> GetAllBloodRequests()
@@ -34,6 +38,11 @@ namespace DuyBranch.Controllers
             return Ok(bloodRequests);
         }
 
+        /// <summary>
+        /// Get a specific blood request by ID for staff
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
@@ -46,6 +55,11 @@ namespace DuyBranch.Controllers
             return Ok(dto);
         }
 
+        /// <summary>
+        /// Create a new blood request for staff
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
@@ -58,7 +72,11 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
         }
 
-
+        /// <summary>
+        /// Create a new blood request for a recipient member
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Recipient")]
         [HttpPost("Recipient")]
         public async Task<IActionResult> CreateBloodRequestForMember( [FromBody] CreateBloodRequestForMemberDTO dto)
@@ -105,6 +123,11 @@ namespace DuyBranch.Controllers
         }
 
 
+        /// <summary>
+        /// Delete a blood request by ID for staff
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBloodRequest(int id)
@@ -113,6 +136,12 @@ namespace DuyBranch.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Update a blood request by ID for staff
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
@@ -123,6 +152,11 @@ namespace DuyBranch.Controllers
             return Ok(update);
         }
 
+        /// <summary>
+        /// Get recipient information by keyword for staff
+        /// </summary>
+        /// <param name="keyword"></param>
+        /// <returns></returns>
         [HttpGet("recipient")]
         public async Task<IActionResult> GetRecipientAsyncByKeyword(string keyword)
         {
@@ -134,6 +168,10 @@ namespace DuyBranch.Controllers
         }
 
 
+        /// <summary>
+        /// Get all status options for blood requests
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("status-options")]
         public IActionResult GetStatusOptions()
         {
@@ -148,6 +186,10 @@ namespace DuyBranch.Controllers
             return Ok(statuses);
         }
 
+        /// <summary>
+        /// Get all emergency level options for blood requests
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("emergency-level-options")]
         public IActionResult GetEmergencyLevelOptions()
         {
