@@ -72,12 +72,13 @@ namespace DuyBranch.Services.Implementations
 
             var tokenDescription = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(
-                [
-                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()), 
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                     new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-                    new Claim(ClaimTypes.Role, userRoleName)  
-                ]),
+                    new Claim(ClaimTypes.Role, userRoleName),
+                    new Claim("Position", staffPosition)
+                }),
                 Expires = tokenExpiration,
                 Issuer = issuer,
                 Audience = audience,

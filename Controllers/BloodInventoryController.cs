@@ -1,11 +1,13 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Staff")]
     public class BloodInventoryController : ControllerBase
     {
         private readonly IBloodInventoryService _bloodInventoryService;
@@ -18,6 +20,7 @@ namespace DuyBranch.Controllers
         /// Retrieves the current blood inventory, including all blood units and their statuses.
         /// </summary>
         /// <returns></returns>
+
         [HttpGet("inventory")]
         public async Task<IActionResult> GetBloodInventory()
         {

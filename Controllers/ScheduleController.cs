@@ -1,5 +1,6 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DuyBranch.Controllers
@@ -19,6 +20,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
+        [Authorize(Roles = "Donor,Recipient,Staff" )]
         [HttpPost("schedule")]
         public async Task<IActionResult> RegisterSchedule([FromBody] BloodScheduleRegistrationDTO dto)
         {
@@ -28,6 +30,14 @@ namespace DuyBranch.Controllers
             }
             var result = await _bloodScheduleService.RegisterScheduleAsync(dto);
             return Ok(new { message = result });
+        }
+        [Authorize(Roles = "Staff")]
+        [Authorize(Policy = "AdminOnly")]
+        [HttpGet("get-all/schedule")]
+        public async Task<IActionResult> GetAllSchedules()
+        {
+            var schedules = await _bloodScheduleService.GetAllSchedulesAsync();
+            return Ok(schedules);
         }
     }
 }

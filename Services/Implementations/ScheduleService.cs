@@ -15,6 +15,12 @@ namespace DuyBranch.Services.Implementations
         {
             _scheduleRepository = scheduleRepository;
         }
+
+        public Task<List<ScheduleDTO>> GetAllSchedulesAsync()
+        {
+            return _scheduleRepository.GetAllSchedulesAsync();
+        }
+
         public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO dto)
         {
             if (dto.Role != "Donor" && dto.Role != "Recipient")
@@ -47,6 +53,8 @@ namespace DuyBranch.Services.Implementations
                     break;
                 }
             }
+
+
 
             var schedule = new Schedule
             {
