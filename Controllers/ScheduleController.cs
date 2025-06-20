@@ -29,5 +29,12 @@ namespace DuyBranch.Controllers
             var result = await _bloodScheduleService.RegisterScheduleAsync(dto);
             return Ok(new { message = result });
         }
+
+        [HttpGet("get-all/schedule")]
+        public async Task<IActionResult> GetAllSchedules()
+        {
+            var schedules = await _bloodScheduleService.GetAllSchedulesAsync();
+            return Ok(schedules);
+        }
     }
 }

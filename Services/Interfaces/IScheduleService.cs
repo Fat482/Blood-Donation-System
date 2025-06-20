@@ -7,7 +7,7 @@ namespace DuyBranch.Services.Interfaces
     {
         Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO bloodScheduleRegistrationDTO );
 
-        Task<List<Schedule>> GetAllSchedulesAsync();
+        Task<List<ScheduleDTO>> GetAllSchedulesAsync();
 
     }
 }

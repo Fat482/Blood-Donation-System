@@ -16,9 +16,9 @@ namespace DuyBranch.Services.Implementations
             _scheduleRepository = scheduleRepository;
         }
 
-        public Task<List<Schedule>> GetAllSchedulesAsync()
+        public Task<List<ScheduleDTO>> GetAllSchedulesAsync()
         {
-            throw new NotImplementedException();
+            return _scheduleRepository.GetAllSchedulesAsync();
         }
 
         public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO dto)

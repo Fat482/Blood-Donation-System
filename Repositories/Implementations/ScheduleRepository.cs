@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using DuyBranch.Data;
+using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -50,11 +51,17 @@ namespace DuyBranch.Repositories.Implementations
             return await _context.SaveChangesAsync() > 0;
         }
 
-        public async Task<List<Schedule>> GetAllSchedulesAsync()
+        public async Task<List<ScheduleDTO>> GetAllSchedulesAsync()
         {
             return await _context.Schedules
                 .Include(s => s.Donor)
                 .Include(s => s.Recipient)
+                .Select(s => new ScheduleDTO
+                {
+                    DonorName = s.Donor.FullName,     // hoặc s.Donor.Name
+                    RecipientName = s.Recipient.FullName,
+                    Date = s.Date
+                })
                 .ToListAsync();
         }
     }
