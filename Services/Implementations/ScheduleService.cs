@@ -15,6 +15,12 @@ namespace DuyBranch.Services.Implementations
         {
             _scheduleRepository = scheduleRepository;
         }
+
+        public Task<List<Schedule>> GetAllSchedulesAsync()
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO dto)
         {
             if (dto.Role != "Donor" && dto.Role != "Recipient")
