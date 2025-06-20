@@ -76,7 +76,8 @@ namespace DuyBranch.Services.Implementations
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                     new Claim(JwtRegisteredClaimNames.Name, user.FullName),
-                    new Claim(ClaimTypes.Role, userRoleName) 
+                    new Claim(ClaimTypes.Role, userRoleName),
+                    new Claim("Position", staffPosition)
                 }),
                 Expires = tokenExpiration,
                 Issuer = issuer,
