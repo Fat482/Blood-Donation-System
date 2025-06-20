@@ -35,5 +35,24 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Logs out the user by invalidating the JWT token.
+        /// </summary>
+        /// <param name="logoutService"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromServices] ILogoutService logoutService)
+        {
+            var token = HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+
+            if (string.IsNullOrEmpty(token))
+                return BadRequest("No token provided");
+
+            await logoutService.InvalidateTokenAsync(token);
+            return Ok(new { message = "Logged out successfully" });
+        }
+
+
     }
 }

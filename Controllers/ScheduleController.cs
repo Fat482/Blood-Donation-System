@@ -32,6 +32,7 @@ namespace DuyBranch.Controllers
             return Ok(new { message = result });
         }
         [Authorize(Roles = "Staff")]
+        [Authorize(Policy = "AdminOnly")]
         [HttpGet("get-all/schedule")]
         public async Task<IActionResult> GetAllSchedules()
         {
