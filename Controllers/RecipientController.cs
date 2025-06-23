@@ -27,14 +27,7 @@ namespace DuyBranch.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var errorDetails = ModelState
-                    .Where(e => e.Value.Errors.Any())
-                    .Select(e => new {
-                        Field = e.Key,
-                        Errors = e.Value.Errors.Select(err => err.ErrorMessage)
-                    });
-
-                return BadRequest(new { message = "Validation failed", errors = errorDetails });
+                return BadRequest(ModelState);
             }
             var result = await _recipientService.RegisterRecipientAsync(dto);
             if (result)

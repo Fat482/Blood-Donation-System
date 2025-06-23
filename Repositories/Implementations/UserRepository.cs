@@ -24,6 +24,11 @@ namespace DuyBranch.Repositories.Implementations
             await _context.Recipients.AddAsync(recipient);
         }
 
+        public async Task AddStaffAsync(Staff staff)
+        {
+            await _context.Staffs.AddAsync(staff);
+        }
+
         public async Task AddUserAsync(User user)
         {
             await _context.Users.AddAsync(user);

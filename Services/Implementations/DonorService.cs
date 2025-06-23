@@ -12,28 +12,16 @@ namespace DuyBranch.Services.Implementations
     {
         private readonly IUserRepository _userRepository;
         private readonly IEmailService _emailService;
-        private readonly BloodDonationSystemContext _context;
+        private readonly CommonMethod _commonMethod;
         private readonly IGeocodingService _geocodingService;
-
-        public DonorService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService)
+        private readonly BloodDonationSystemContext _context;
+        public DonorService(IUserRepository userRepository, IEmailService emailService, CommonMethod commonMethod, IGeocodingService geocodingService, BloodDonationSystemContext context)
         {
             _userRepository = userRepository;
             _emailService = emailService;
-            _context = context;
+            _commonMethod = commonMethod;
             _geocodingService = geocodingService;
-        }
-        private int GenerateDonorID()
-        {
-            var lastID = _context.Users.OrderByDescending(d => d.UserId).Select(d => d.UserId)
-                .FirstOrDefault();
-            if (lastID == 0)
-            {
-                return 1;
-            }
-            return lastID + 1;
-        }
-        private string ComposeFullAddress(DonorRegisterDTO dto) {
-            return $"{dto.Address}, {dto.District}, TP Hồ Chí Minh";
+            _context = context;
         }
 
         public async Task<bool> RegisterDonorAsync(DonorRegisterDTO dto)
@@ -52,7 +40,7 @@ namespace DuyBranch.Services.Implementations
                     return false;
                 }
 
-                string fullAddress = ComposeFullAddress(dto);
+                string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
                 if(fullAddress == null) return false; 
 
                 var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
@@ -64,7 +52,7 @@ namespace DuyBranch.Services.Implementations
 
                 var newUser = new User
                 {
-                    UserId = GenerateDonorID(),
+                    UserId = _commonMethod.GenerateID(),
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
