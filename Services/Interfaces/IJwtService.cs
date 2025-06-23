@@ -4,6 +4,6 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IJwtService
     {
-        Task<LoginResponseDTO?> AuthenticateAsync(LoginDTO loginDTO);
+        Task<BaseLoginResponseDTO?> AuthenticateAsync(LoginDTO loginDTO);
     }
 }
