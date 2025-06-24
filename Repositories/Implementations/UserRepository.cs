@@ -14,6 +14,45 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
+        public async Task<User?> GetByEmailAsync(string email)
+        {
+            return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        }
+
+        public async Task<User> CreateGoogleUserAsync(string email, string fullName)
+        {
+            var newUser = new User
+            {
+                Email = email,
+                FullName = fullName,
+                Password = string.Empty,
+            };
+
+            await _context.Users.AddAsync(newUser);
+            await _context.SaveChangesAsync();
+            return newUser;
+        }
+
+        public async Task<string?> GetRoleByUserIdAsync(int userId)
+        {
+            return await _context.UserRoles
+                .Where(r => r.UserId == userId)
+                .Select(r => r.Role)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task AddDefaultRoleAsync(int userId, string role)
+        {
+            var userRole = new UserRole
+            {
+                UserId = userId,
+                Role = role
+            };
+
+            await _context.UserRoles.AddAsync(userRole);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task AddDonorAsync(Donor donor)
         {
             await _context.Donors.AddAsync(donor);
@@ -37,7 +76,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<Donor?> GetDonorByEmailAsync(string email)
         {
             var user = await _context.Users
-                .Include(u => u.Donor) 
+                .Include(u => u.Donor)
                 .FirstOrDefaultAsync(u => u.Email == email);
 
             return user?.Donor;
@@ -46,15 +85,16 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<Recipient?> GetRecipientByEmailAsync(string email)
         {
             var user = await _context.Users
-                .Include(u => u.Recipient) 
+                .Include(u => u.Recipient)
                 .FirstOrDefaultAsync(u => u.Email == email);
+
             return user?.Recipient;
         }
 
         public async Task<Staff?> GetStaffByEmailAsync(string email)
         {
             var user = await _context.Users
-                .Include(u => u.Staff) 
+                .Include(u => u.Staff)
                 .FirstOrDefaultAsync(u => u.Email == email);
 
             return user?.Staff;
