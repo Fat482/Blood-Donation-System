@@ -12,6 +12,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task AddUserRoleAsync(UserRole userRole);
         Task AddRecipientAsync(Recipient recipient);
         Task AddDonorAsync(Donor donor);
+        Task AddStaffAsync(Staff staff);
         Task<bool> SaveChangesAsync();
     }
 }
