@@ -5,9 +5,11 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IScheduleService
     {
-        Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO bloodScheduleRegistrationDTO );
+        Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO scheduleRegistrationDTO );
 
         Task<List<ScheduleDTO>> GetAllSchedulesAsync();
+
+        Task<List<ScheduleDTO>> GetAllScheduleByUserIdAsync(int userId);
 
     }
 }

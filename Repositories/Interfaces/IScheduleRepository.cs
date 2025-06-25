@@ -5,11 +5,13 @@ namespace DuyBranch.Repositories.Interfaces
 {
     public interface IScheduleRepository
     {
-        Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly startTime, TimeOnly endTime);
-        Task AddScheduleAsync(Schedule schedule);
-        Task<List<Staff>> GetAllStaffAsync();
-        Task<bool> IsStaffBusyAsync(int staffId, DateOnly date, TimeOnly start, TimeOnly end);
         Task<List<ScheduleDTO>> GetAllSchedulesAsync();
+        Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly start, TimeOnly end);
+        Task AddScheduleAsync(Schedule schedule);
+        Task<List<Schedule>> GetWorkshiftsByTimeAndLocationAsync(DateOnly date, TimeOnly start, TimeOnly end, string location);
+        Task<Schedule?> GetLastDonationByDonorIdAsync(int donorId);
         Task<bool> SaveChangesAsync();
     }
+
+
 }

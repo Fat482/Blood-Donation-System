@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using DuyBranch.Data;
+﻿using DuyBranch.Data;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
@@ -11,20 +9,74 @@ namespace DuyBranch.Repositories.Implementations
     public class ScheduleRepository : IScheduleRepository
     {
         private readonly BloodDonationSystemContext _context;
+
         public ScheduleRepository(BloodDonationSystemContext context)
         {
             _context = context;
         }
 
-        public Task<List<Staff>> GetAllStaffAsync()
+        /// <summary>
+        /// Retrieves all schedules from the database, including related entities like Donor, Recipient, and Staff.
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<ScheduleDTO>> GetAllSchedulesAsync()
         {
-            return _context.Staffs.ToListAsync();
+            return await _context.Schedules
+                .Include(s => s.Donor)
+                .Include(s => s.Recipient)
+                .Include(s => s.Staff)
+                .Select(s  => new ScheduleDTO
+                {
+                    ScheduleId = s.ScheduleId,
+                    Date = s.Date,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Type = s.Type,
+                    Location = s.Location,
+                    Status = s.Status,
+                    StaffId = s.StaffId,
+                    DonorId = s.DonorId,
+                    RecipientId = s.RecipientId,
+                    StaffName = s.Staff != null ? s.Staff.FullName : null,
+                    DonorName = s.Donor != null ? s.Donor.FullName : null,
+                    RecipientName = s.Recipient != null ? s.Recipient.FullName : null,
+                    Notes = s.Notes
+                })
+                .ToListAsync();
+        }
+        /// <summary>
+        /// Retrieves workshifts by date, start time, end time, and location.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="start"></param>
+        /// <param name="end"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
+        public async Task<List<Schedule>> GetWorkshiftsByTimeAndLocationAsync(DateOnly date, TimeOnly start, TimeOnly end, string location)
+        {
+            return await _context.Schedules
+                .Include(s => s.Staff)
+                .Where(s =>
+                    s.Date == date &&
+                    s.StartTime == start &&
+                    s.EndTime == end &&
+                    s.Location == location &&
+                    s.Type == "Workshift")
+                .ToListAsync();
         }
 
-        public Task<bool> IsStaffBusyAsync(int staffId, DateOnly date, TimeOnly start, TimeOnly end)
+        /// <summary>
+        /// Checks if there is a schedule conflict for a user on a specific date and time range.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="date"></param>
+        /// <param name="start"></param>
+        /// <param name="end"></param>
+        /// <returns></returns>
+        public async Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly start, TimeOnly end)
         {
-            return _context.Schedules.AnyAsync(s =>
-                s.StaffId == staffId &&
+            return await _context.Schedules.AnyAsync(s =>
+                (s.DonorId == userId || s.StaffId == userId) &&
                 s.Date == date &&
                 (
                     (start >= s.StartTime && start < s.EndTime) ||
@@ -33,36 +85,37 @@ namespace DuyBranch.Repositories.Implementations
                 ));
         }
 
-
-        public async Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly start, TimeOnly end)
-        {
-            return await _context.Schedules.AnyAsync(s =>
-                        (s.DonorId == userId || s.RecipientId == userId) &&
-                        s.Date == date &&
-                        ((s.StartTime <= start && start < s.EndTime) || (s.StartTime < end && end <= s.EndTime))
-             );
-        }
+        /// <summary>
+        /// Adds a new schedule to the database.
+        /// </summary>
+        /// <param name="schedule"></param>
+        /// <returns></returns>
         public async Task AddScheduleAsync(Schedule schedule)
         {
             await _context.Schedules.AddAsync(schedule);
         }
+
+        /// <summary>
+        /// Retrieves all schedules for a specific user by their ID, including related entities like Donor, Recipient, and Staff.
+        /// </summary>
+        /// <param name="donorId"></param>
+        /// <returns></returns>
+        public async Task<Schedule?> GetLastDonationByDonorIdAsync(int donorId)
+        {
+            return await _context.Schedules
+                .Where(s => s.DonorId == donorId && s.Type == "Donation")
+                .OrderByDescending(s => s.Date)
+                .FirstOrDefaultAsync();
+        }
+
+        /// <summary>
+        /// Saves all changes made in the context to the database.
+        /// </summary>
+        /// <returns></returns>
         public async Task<bool> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync() > 0;
         }
 
-        public async Task<List<ScheduleDTO>> GetAllSchedulesAsync()
-        {
-            return await _context.Schedules
-                .Include(s => s.Donor)
-                .Include(s => s.Recipient)
-                .Select(s => new ScheduleDTO
-                {
-                    DonorName = s.Donor.FullName,     // hoặc s.Donor.Name
-                    RecipientName = s.Recipient.FullName,
-                    Date = s.Date
-                })
-                .ToListAsync();
-        }
     }
 }

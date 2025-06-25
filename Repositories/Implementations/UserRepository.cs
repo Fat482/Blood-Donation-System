@@ -105,6 +105,19 @@ namespace DuyBranch.Repositories.Implementations
             return user?.Staff;
         }
 
+        public async Task<Staff?> GetStaffByIdAsync(int userId)
+        {
+            return await _context.Staffs
+                .FirstOrDefaultAsync(s => s.UserId == userId);
+        }
+        public async Task<List<Staff>> GetStaffsByIdsAsync(List<int> ids)
+        {
+            return await _context.Staffs
+                .Where(s => ids.Contains(s.UserId))
+                .ToListAsync();
+        }
+
+
         public async Task<bool> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync() > 0;
