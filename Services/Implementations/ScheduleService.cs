@@ -2,8 +2,6 @@
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
-using Microsoft.AspNetCore.Identity;
-using MimeKit.Cryptography;
 
 namespace DuyBranch.Services.Implementations
 {
@@ -21,68 +19,67 @@ namespace DuyBranch.Services.Implementations
             return _scheduleRepository.GetAllSchedulesAsync();
         }
 
-        public async Task<string> RegisterScheduleAsync(BloodScheduleRegistrationDTO dto)
+        public async Task<List<ScheduleDTO>> GetAllScheduleByUserIdAsync(int userId)
         {
-            if (dto.Role != "Donor" && dto.Role != "Recipient")
-                return "Invalid role";
+            var allSchedules = await _scheduleRepository.GetAllSchedulesAsync();
 
-            bool hasConflict = await _scheduleRepository.IsScheduleConflictAsync(
-                dto.UserId,
-                dto.Date,
-                dto.StartTime,
-                dto.EndTime
-            );
+            var filtered = allSchedules
+                .Where(s =>
+                    s.StaffId == userId ||
+                    s.DonorId == userId ||
+                    s.RecipientId == userId)
+                .ToList();
+
+            return filtered;
+        }
+
+
+        public async Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO dto)
+        {
+            bool hasConflict = await _scheduleRepository.IsScheduleConflictAsync(dto.UserId, dto.Date, dto.StartTime, dto.EndTime);
 
             if (hasConflict)
-                return "Schedule conflict detected. Please choose a different time.";
-
-            var allStaff = await _scheduleRepository.GetAllStaffAsync();
-            int? selectedStaffId = null;
-
-            foreach (var staff in allStaff)
             {
-                bool isBusy = await _scheduleRepository.IsStaffBusyAsync(
-                    staff.UserId,
-                    dto.Date,
-                    dto.StartTime,
-                    dto.EndTime);
-
-                if (!isBusy)
+                return "Schedule conflict detected. Please choose a different time.";
+            }
+            if (dto.Role == "Donor")
+            {
+                var lastDonation = await _scheduleRepository.GetLastDonationByDonorIdAsync(dto.UserId);
+                if (lastDonation != null)
                 {
-                    selectedStaffId = staff.UserId;
-                    break;
+                    var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) - lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
+                    if (daysSinceLast < 84)
+                    {
+                        return $"You must wait at least 84 days between donations. Last donation was on {lastDonation.Date}.";
+                    }
                 }
             }
+            var availableStaff = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, dto.StartTime, dto.EndTime, dto.Location);
+            var selectedStaff = availableStaff.FirstOrDefault();
 
-
+            if (selectedStaff == null)
+            {
+                return "No staff is on duty for this timeslot and location.";
+            }
 
             var schedule = new Schedule
             {
                 Date = dto.Date,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                StaffId = (int)selectedStaffId, 
-                Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
                 Location = dto.Location,
-                Notes = dto.Notes,
-                Status = "Scheduled",
+                StaffId = selectedStaff.StaffId,
+                Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
                 DonorId = dto.Role == "Donor" ? dto.UserId : null,
-                RecipientId = dto.Role == "Recipient" ? dto.UserId : null
+                RecipientId = dto.Role == "Recipient" ? dto.UserId : null,
+                Status = "Scheduled",
+                Notes = dto.Notes
             };
 
             await _scheduleRepository.AddScheduleAsync(schedule);
             bool success = await _scheduleRepository.SaveChangesAsync();
 
-            if (success)
-            {
-                if (selectedStaffId != null)
-                    return $"Successful. Staff {selectedStaffId} assigned.";
-                else
-                    return "Successful. No staff available at this time slot.";
-            }
-
-            return "Fail";
+            return success ? "Schedule successfully created." : "Failed to save schedule.";
         }
-
     }
 }

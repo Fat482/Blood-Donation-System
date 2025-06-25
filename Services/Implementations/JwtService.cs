@@ -55,7 +55,7 @@ namespace DuyBranch.Services.Implementations
             var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-                    new Claim(JwtRegisteredClaimNames.Name, user.FullName ?? string.Empty)
+                    new Claim(JwtRegisteredClaimNames.Name, user.FullName ?? string.Empty),
                 };
 
             if (!string.IsNullOrEmpty(userRoleName))
