@@ -32,6 +32,10 @@ namespace DuyBranch.Controllers
             var result = await _scheduleService.RegisterScheduleAsync(dto);
             return Ok(new { message = result });
         }
+        /// <summary>
+        /// Retrieves all schedules for staff members, including donors and recipients.
+        /// </summary>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [Authorize(Policy = "AdminOnly")]
         [HttpGet("get-all-schedule")]
@@ -40,6 +44,11 @@ namespace DuyBranch.Controllers
             var schedules = await _scheduleService.GetAllSchedulesAsync();
             return Ok(schedules);
         }
+
+        /// <summary>
+        /// Retrieves all schedules for the currently authenticated user, including their roles as donor, recipient, or staff.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-schedule")]
         public async Task<IActionResult> GetAllSchedulesByUserId()
