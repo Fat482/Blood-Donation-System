@@ -8,7 +8,8 @@ namespace DuyBranch.Services.Interfaces
         Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO scheduleRegistrationDTO );
 
         Task<List<ScheduleDTO>> GetAllSchedulesAsync();
-
+        Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate);
+        Task<List<ScheduleDTO>> GetSchedulesByMonthAsync(int year, int month);
         Task<List<ScheduleDTO>> GetAllScheduleByUserIdAsync(int userId);
 
     }

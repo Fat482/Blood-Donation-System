@@ -54,6 +54,20 @@ namespace DuyBranch.Controllers
             return Ok(schedules);
         }
 
+        [HttpGet("week")]
+        public async Task<IActionResult> GetSchedulesByWeek([FromQuery] DateOnly date)
+        {
+            var result = await _scheduleService.GetSchedulesByWeekAsync(date);
+            return Ok(result);
+        }
+
+        [HttpGet("month")]
+        public async Task<IActionResult> GetSchedulesByMonth([FromQuery] int year, [FromQuery] int month)
+        {
+            var result = await _scheduleService.GetSchedulesByMonthAsync(year, month);
+            return Ok(result);
+        }
+
         /// <summary>
         /// Retrieves all schedules for the currently authenticated user, including their roles as donor, recipient, or staff.
         /// </summary>
