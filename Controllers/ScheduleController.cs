@@ -8,6 +8,7 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+
     public class ScheduleController : ControllerBase
     {
         private readonly IScheduleService _scheduleService;
@@ -33,12 +34,20 @@ namespace DuyBranch.Controllers
             return Ok(new { message = result });
         }
         /// <summary>
+
+        /// Retrieves all blood donation or transfusion schedules.
+        /// </summary>
+        /// <returns></returns>
+        [Authorize(Roles = "Staff")]
+        [HttpGet("get-all/schedule")]
+
         /// Retrieves all schedules for staff members, including donors and recipients.
         /// </summary>
         /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [Authorize(Policy = "AdminOnly")]
         [HttpGet("get-all-schedule")]
+
         public async Task<IActionResult> GetAllSchedules()
         {
             var schedules = await _scheduleService.GetAllSchedulesAsync();
