@@ -59,53 +59,6 @@ namespace DuyBranch.Controllers
         }
 
 
-        [Authorize(Roles = "Recipient")]
-        [HttpPost("Recipient")]
-        public async Task<IActionResult> CreateBloodRequestForMember( [FromBody] CreateBloodRequestForMemberDTO dto)
-        {
-
-            // 1. Lấy userId từ claim (giả sử bạn lưu ở ClaimTypes.NameIdentifier):
-            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdStr, out var userId))
-                return Unauthorized("Invalid token");
-
-
-            // Lấy Recipient tương ứng
-            var recipient = await _recipientService.GetRecipientByUserIdAsync(userId);
-
-            if (recipient == null)
-                return NotFound("Recipient not found.");
-
-            // Tạo yêu cầu
-            var created = await _bloodRequestService.CreateBloodRequestForMemberAsync(recipient.UserId, dto);
-
-            if (created == null)
-                return BadRequest("Failed to create blood request.");
-
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(created.RecipientEmail))
-                {
-                    var subject = "Xác nhận yêu cầu hiến máu";
-                    var body = $@"
-                <p>Xin chào {created.RecipientFullName},</p>
-                <p>Yêu cầu hiến máu của bạn đã được ghi nhận lúc {DateTime.Now:HH:mm dd/MM/yyyy}.</p>
-                <p>Chúng tôi sẽ xử lý và liên hệ sớm nhất.</p>
-                <p>Trân trọng,<br>Hệ thống quản lý hiến máu</p>";
-
-                    await _emailService.SendEmailAsync(created.RecipientEmail, subject, body);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Lỗi gửi email: {ex.Message}");
-            }
-
-            return Ok(created);
-        }
-
-
-        [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBloodRequest(int id)
         {
@@ -133,31 +86,19 @@ namespace DuyBranch.Controllers
             return Ok(recipient);
         }
 
-
         [HttpGet("status-options")]
         public IActionResult GetStatusOptions()
         {
-            var statuses = Enum.GetValues(typeof(BloodRequestStatus))
-                .Cast<BloodRequestStatus>()
-                .Select(s => new
-                {
-                    Value = (int)s,
-                    Name = s.ToString()
-                });
-
+            var statuses = Enum.GetNames(typeof(BloodRequestStatus));
             return Ok(statuses);
         }
+
+
 
         [HttpGet("emergency-level-options")]
         public IActionResult GetEmergencyLevelOptions()
         {
-            var levels = Enum.GetValues(typeof(BloodRequestEmergencyLevel))
-                .Cast<BloodRequestEmergencyLevel>()
-                .Select(l => new {
-                    Value = (int)l,
-                    Name = l.ToString()
-                });
-
+            var levels = Enum.GetNames(typeof(BloodRequestEmergencyLevel));
             return Ok(levels);
         }
 

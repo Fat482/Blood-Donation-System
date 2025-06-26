@@ -12,5 +12,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task<List<BloodUnit>> GetUnitsToExpireAsync(int expiryDays);
         Task<List<BloodInventory>> GetInventoryAsync();
         Task SaveChangesAsync();
+        Task<int> GetAvailableBloodUnitCountAsync(string bloodType);
+        Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity);
     }
 }

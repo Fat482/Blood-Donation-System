@@ -9,18 +9,15 @@ namespace DuyBranch.Models.Entities
     public class BloodRequest
     {
         public int RequestId { get; set; }
-
         public int RecipientId { get; set; }
         public string BloodType { get; set; } = null!;
-
         public int Quantity { get; set; }
-
         public DateTime? RequestDate { get; set; }
         public string? Status { get; set; }
-
-     
         public string EmergencyLevel { get; set; } = null!;
-
+        public string Description { get; set; } = null!;
+        public Boolean isAvailable { get; set; } = true;
         public virtual User? Recipient { get; set; }
+
     }
 }
