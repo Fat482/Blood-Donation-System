@@ -84,7 +84,8 @@ namespace DuyBranch.Services
             var request = new BloodRequest
             {
                 RecipientId = dto.RecipientID,
-                BloodType = dto.BloodType,
+                //BloodType = dto.BloodType,
+                BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType),
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.Now,
                 EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
@@ -97,15 +98,15 @@ namespace DuyBranch.Services
             var createdRequest = await _repository.CreateBloodRequestAsync(request);
             if (createdRequest == null) return null;
 
-            var availableCount = await _bloodUnitRepository.GetAvailableBloodUnitCountAsync(dto.BloodType);
-            bool isAvailable = await _bloodUnitRepository.GetAvailableBloodUnitCountAsync(dto.BloodType) >= dto.Quantity;
+            var availableCount = await _bloodUnitRepository.GetAvailableBloodUnitCountAsync(dto.BloodType.ToString());
+            bool isAvailable = await _bloodUnitRepository.GetAvailableBloodUnitCountAsync(dto.BloodType.ToString()) >= dto.Quantity;
 
             createdRequest.isAvailable = isAvailable; // Cập nhật trạng thái có sẵn
             await _repository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
 
             if (isAvailable)
             {
-                await _bloodUnitRepository.MarkBloodUnitsAsUsedAsync(dto.BloodType, dto.Quantity);
+                await _bloodUnitRepository.MarkBloodUnitsAsUsedAsync(dto.BloodType.ToString(), dto.Quantity);
             }
 
             return new BloodRequestDTO
@@ -115,14 +116,11 @@ namespace DuyBranch.Services
                 BloodType = createdRequest.BloodType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
-                RecipientFullName = createdRequest.Recipient?.FullName?? "", 
+                RecipientFullName = createdRequest.Recipient?.FullName ?? "",
                 RecipientEmail = createdRequest.Recipient?.Email ?? "",
                 EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
             ? dto.EmergencyLevel
             : BloodRequestEmergencyLevel.Normal,
-            ////    Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
-            ////? dto.Status
-            //: BloodRequestStatus.Pending,
                 Status = BloodRequestStatus.Pending,
                 Description = createdRequest.Description,
                 IsAvailable = isAvailable,
@@ -142,7 +140,7 @@ namespace DuyBranch.Services
             if (existingRequest == null) return false;
 
             existingRequest.RecipientId = dto.RecipientID;
-            existingRequest.BloodType = dto.BloodType;
+            existingRequest.BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType);
 
             existingRequest.Quantity = dto.Quantity;
             existingRequest.RequestDate = dto.RequestDate;
@@ -155,6 +153,6 @@ namespace DuyBranch.Services
             existingRequest.Description = dto.Description ?? string.Empty;
             await _repository.UpdateBloodRequestAsync(id, existingRequest);
             return true;
-        }    
+        }
     }
 }

@@ -9,8 +9,8 @@ namespace DuyBranch.Models.DTO
         public int RecipientID { get; set; }
 
         [Required]
-        [StringLength(3, ErrorMessage = "BloodType must be 1-3 characters.")]
-        public string BloodType { get; set; }
+        [EnumDataType(typeof(BloodTypeEnum))]
+        public BloodTypeEnum BloodType { get; set; }
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]
         public int Quantity { get; set; }

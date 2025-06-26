@@ -1,4 +1,5 @@
-﻿using DuyBranch.Models.DTO;
+﻿using DuyBranch.Helper;
+using DuyBranch.Models.DTO;
 using DuyBranch.Models.Enums;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
@@ -26,7 +27,7 @@ namespace DuyBranch.Controllers
             _emailService = emailService;
         }
 
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpGet]
         public async Task<IActionResult> GetAllBloodRequests()
         {
@@ -34,7 +35,7 @@ namespace DuyBranch.Controllers
             return Ok(bloodRequests);
         }
 
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
@@ -46,7 +47,7 @@ namespace DuyBranch.Controllers
             return Ok(dto);
         }
 
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
@@ -66,7 +67,7 @@ namespace DuyBranch.Controllers
             return NoContent();
         }
 
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
         {
@@ -100,6 +101,20 @@ namespace DuyBranch.Controllers
         {
             var levels = Enum.GetNames(typeof(BloodRequestEmergencyLevel));
             return Ok(levels);
+        }
+
+        [HttpGet("blood-type-options")]
+        public IActionResult GetBloodTypeOptions()
+        {
+            var types = Enum.GetValues(typeof(BloodTypeEnum))
+                .Cast<BloodTypeEnum>()
+                .Select(e => new
+                {
+                    Key = e.ToString(), // Ví dụ: "A_Positive"
+                    Value = EnumHelper.GetEnumMemberValue(e) // Ví dụ: "A+"
+                });
+
+            return Ok(types);
         }
 
     }
