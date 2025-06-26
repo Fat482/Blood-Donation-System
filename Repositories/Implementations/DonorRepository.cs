@@ -14,30 +14,30 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
-        public async Task<User?> GetUserByEmailAsync(string email)
-        {
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == email);
-        }
+        //public async Task<User?> GetUserByEmailAsync(string email)
+        //{
+        //    return await _context.Users
+        //        .FirstOrDefaultAsync(u => u.Email == email);
+        //}
 
-        public async Task AddUserAsync(User user)
-        {
-            await _context.Users.AddAsync(user);
-        }
+        //public async Task AddUserAsync(User user)
+        //{
+        //    await _context.Users.AddAsync(user);
+        //}
 
-        public async Task AddUserRoleAsync(UserRole userRole)
-        {
-            await _context.UserRoles.AddAsync(userRole);
-        }
+        //public async Task AddUserRoleAsync(UserRole userRole)
+        //{
+        //    await _context.UserRoles.AddAsync(userRole);
+        //}
 
-        public async Task AddDonorAsync(Donor donor)
-        {
-            await _context.Donors.AddAsync(donor);
-        }
+        //public async Task AddDonorAsync(Donor donor)
+        //{
+        //    await _context.Donors.AddAsync(donor);
+        //}
 
-        public async Task<bool> SaveChangesAsync()
-        {
-            return await _context.SaveChangesAsync() > 0;
-        }
+        //public async Task<bool> SaveChangesAsync()
+        //{
+        //    return await _context.SaveChangesAsync() > 0;
+        //}
     }
 }
