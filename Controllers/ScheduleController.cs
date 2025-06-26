@@ -35,12 +35,6 @@ namespace DuyBranch.Controllers
         }
         /// <summary>
 
-        /// Retrieves all blood donation or transfusion schedules.
-        /// </summary>
-        /// <returns></returns>
-        [Authorize(Roles = "Staff")]
-        [HttpGet("get-all/schedule")]
-
         /// Retrieves all schedules for staff members, including donors and recipients.
         /// </summary>
         /// <returns></returns>
