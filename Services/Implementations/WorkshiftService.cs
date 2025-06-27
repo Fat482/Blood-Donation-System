@@ -52,6 +52,30 @@ namespace DuyBranch.Services.Implementations
             return await _scheduleRepository.SaveChangesAsync();
         }
 
+        public async Task<List<ScheduleDTO>> GetWorkshiftByWeekAsync(DateOnly referenceDate)
+        {
+            var allSchedules = await _scheduleRepository.GetAllSchedulesAsync();
+
+            // Tính thứ trong tuần (Monday = 1, Sunday = 7)
+            int dayOfWeek = (int)referenceDate.DayOfWeek;
+            dayOfWeek = dayOfWeek == 0 ? 7 : dayOfWeek;
+
+            // Tính ngày đầu tuần và cuối tuần
+            var startOfWeek = referenceDate.AddDays(-(dayOfWeek - 1));
+            var endOfWeek = referenceDate.AddDays(7 - dayOfWeek);
+
+            // Lọc các lịch là Workshift trong tuần
+            var workshifts = allSchedules
+                .Where(s =>
+                    s.Type == "Workshift" &&
+                    s.Date >= startOfWeek &&
+                    s.Date <= endOfWeek)
+                .ToList();
+
+            return workshifts;
+        }
+
+
         public async Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date, string? location = null)
         {
             var workshifts = await _scheduleRepository.GetAllSchedulesAsync();

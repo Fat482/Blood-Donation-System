@@ -8,8 +8,8 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/workshifts")]
-    [Authorize(Roles = "Staff")]
-    [Authorize(Policy = "AdminOnly")]
+    //[Authorize(Roles = "Staff")]
+    //[Authorize(Policy = "AdminOnly")]
     public class WorkshiftController : ControllerBase
     {
         private readonly IWorkshiftService _workshiftService;
@@ -29,6 +29,13 @@ namespace DuyBranch.Controllers
             return success
                 ? Ok("Workshift assigned successfully.")
                 : BadRequest("Failed to assign workshift.");
+        }
+
+        [HttpGet("week")]
+        public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
+        {
+            var result = await _workshiftService.GetWorkshiftByWeekAsync(date);
+            return Ok(result);
         }
 
         [HttpGet("get-all-workshifts")]
