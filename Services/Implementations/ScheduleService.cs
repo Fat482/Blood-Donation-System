@@ -81,5 +81,38 @@ namespace DuyBranch.Services.Implementations
 
             return success ? "Schedule successfully created." : "Failed to save schedule.";
         }
+
+        public async Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate)
+        {
+            // Lấy tất cả lịch
+            var allSchedules = await _scheduleRepository.GetAllSchedulesAsync();
+
+            // Tìm thứ mấy trong tuần (Monday = 1, Sunday = 7)
+            int dayOfWeek = (int)referenceDate.DayOfWeek;
+            dayOfWeek = dayOfWeek == 0 ? 7 : dayOfWeek; // Nếu là Chủ nhật thì thành 7
+
+            // Tính ngày bắt đầu (thứ 2) và ngày kết thúc (chủ nhật) của tuần đó
+            var startOfWeek = referenceDate.AddDays(-(dayOfWeek - 1));
+            var endOfWeek = referenceDate.AddDays(7 - dayOfWeek);
+
+            // Lọc lịch nằm trong tuần
+            return allSchedules
+                .Where(s => s.Date >= startOfWeek && s.Date <= endOfWeek)
+                .ToList();
+        }
+
+        public async Task<List<ScheduleDTO>> GetSchedulesByMonthAsync(int year, int month)
+        {
+            // Lấy tất cả lịch
+            var allSchedules = await _scheduleRepository.GetAllSchedulesAsync();
+
+            var startOfMonth = new DateOnly(year, month, 1);
+            var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
+
+            // Lọc lịch nằm trong tháng
+            return allSchedules
+                .Where(s => s.Date >= startOfMonth && s.Date <= endOfMonth)
+                .ToList();
+        }
     }
 }

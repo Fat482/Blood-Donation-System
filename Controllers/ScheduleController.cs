@@ -8,6 +8,7 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+
     public class ScheduleController : ControllerBase
     {
         private readonly IScheduleService _scheduleService;
@@ -32,14 +33,39 @@ namespace DuyBranch.Controllers
             var result = await _scheduleService.RegisterScheduleAsync(dto);
             return Ok(new { message = result });
         }
+        /// <summary>
+
+        /// Retrieves all schedules for staff members, including donors and recipients.
+        /// </summary>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [Authorize(Policy = "AdminOnly")]
         [HttpGet("get-all-schedule")]
+
         public async Task<IActionResult> GetAllSchedules()
         {
             var schedules = await _scheduleService.GetAllSchedulesAsync();
             return Ok(schedules);
         }
+
+        [HttpGet("week")]
+        public async Task<IActionResult> GetSchedulesByWeek([FromQuery] DateOnly date)
+        {
+            var result = await _scheduleService.GetSchedulesByWeekAsync(date);
+            return Ok(result);
+        }
+
+        [HttpGet("month")]
+        public async Task<IActionResult> GetSchedulesByMonth([FromQuery] int year, [FromQuery] int month)
+        {
+            var result = await _scheduleService.GetSchedulesByMonthAsync(year, month);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Retrieves all schedules for the currently authenticated user, including their roles as donor, recipient, or staff.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-schedule")]
         public async Task<IActionResult> GetAllSchedulesByUserId()

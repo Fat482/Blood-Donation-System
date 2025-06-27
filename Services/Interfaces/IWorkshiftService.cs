@@ -6,6 +6,8 @@ namespace DuyBranch.Services.Interfaces
     {
         Task<bool> AssignWorkshiftAsync(AssignWorkshiftDTO dto);
         Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date, string? location = null);
+        Task<List<ScheduleDTO>> GetWorkshiftByWeekAsync(DateOnly referenceDate);
+
     }
 
 

@@ -20,23 +20,23 @@ namespace DuyBranch.Services.Implementations
         {
             _context = context;
         }
-        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int recipientUserId, decimal rangeInKm)
+        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int UserId, decimal rangeInKm)
         {
             // lấy thông tin recipient 
             var recipient = await _context.Recipients
                 .Include(r => r.User)
-                .FirstOrDefaultAsync(r => r.UserId == recipientUserId);
+                .FirstOrDefaultAsync(r => r.UserId == UserId);
             if (recipient == null || recipient.User.Latitude == null || recipient.User.Longitude == null)
             {
                 return []; // Trả về danh sách rỗng nếu không tìm thấy recipient hoặc thông tin vị trí không đầy đủ
             }
-            // lấy danh sách người hiến máu tương thích với recipient
+            // lấy danh sách nhóm máu tương thích với recipient
             var compatibleBloodType = await _context.BloodCompatibilities
                 .Where(bc => bc.BloodTypeRecipient == recipient.BloodType && bc.IsCompatible)
                 .Select(bc => bc.BloodTypeDonor)
                 .ToListAsync();
             var now = DateTime.UtcNow;
-            // lấy danh sách người hiến máu tương thích với recipient trong phạm vi rangeInKm
+            // lấy danh sách người hiến có nhóm máu trong danh sách trên trong phạm vi rangeInKm
             var donors = await _context.Donors
                 .Include(d => d.User)
                 .Where(d => compatibleBloodType.Contains(d.BloodType)
@@ -59,6 +59,7 @@ namespace DuyBranch.Services.Implementations
                     {
                         UserID = donor.User.UserId,
                         FullName = donor.User.FullName,
+                        Phone = donor.User.Phone,
                         BloodType = donor.BloodType,
                         LastDonationDate = donor.LastDonationDate,
                         DistanceInKm = distance
