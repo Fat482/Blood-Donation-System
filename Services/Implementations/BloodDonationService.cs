@@ -1,0 +1,114 @@
+﻿namespace DuyBranch.Services.Implementations
+{
+    using DuyBranch.Data;
+    using DuyBranch.Models.DTO;
+    using DuyBranch.Models.Entities;
+    using DuyBranch.Models.Enums;
+    using DuyBranch.Repositories.Interfaces;
+    using DuyBranch.Services.Interfaces;
+
+    public class BloodDonationService : IBloodDonationService
+    {
+        private readonly IRepository<BloodRequest> _bloodReqRepo;
+        private readonly IRepository<Schedule> _scheduleRepo;
+        private readonly IRepository<DonationProcess> _donationRepo;
+        private readonly IRepository<BloodUnit> _bloodUnitRepo;
+        private readonly IRepository<Donor> _donorRepo;
+
+        public BloodDonationService(IRepository<BloodRequest> br,
+                                     IRepository<Schedule> sch,
+                                     IRepository<DonationProcess> dr,
+                                     IRepository<BloodUnit> bu,
+                                     IRepository<Donor> donorRepo)
+        {
+            _bloodReqRepo = br;
+            _scheduleRepo = sch;
+            _donationRepo = dr;
+            _bloodUnitRepo = bu;
+            _donorRepo = donorRepo;
+        }
+
+        public async Task<int> CreateBloodRequestAsync(BloodRequestDTO dto)
+        {
+            var req = new BloodRequest
+            {
+                RecipientId = dto.RecipientID,
+                BloodType = dto.BloodType,
+                Quantity = dto.Quantity,
+                RequestDate = DateTime.UtcNow,
+                EmergencyLevel = dto.EmergencyLevel.ToString(),
+                Status = BloodRequestStatus.Pending.ToString()
+            };
+            await _bloodReqRepo.AddAsync(req);
+            await _bloodReqRepo.SaveChangesAsync();
+            return req.RequestId;
+        }
+
+        public async Task<int> ScheduleDonationAsync(ScheduleDonationDTO dto)
+        {
+            var schedule = new Schedule
+            {
+                Date = dto.Date,
+                StartTime = dto.StartTime,
+                EndTime = dto.EndTime,
+                Type = "Donation",
+                DonorId = dto.DonorId,
+                StaffId = dto.StaffId,
+                Location = dto.Location,
+                Status = "Scheduled",
+                Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes
+            };
+            await _scheduleRepo.AddAsync(schedule);
+            await _scheduleRepo.SaveChangesAsync();
+            return schedule.ScheduleId;
+        }
+
+        public async Task<int> RecordDonationAsync(RecordDonationDTO dto)
+        {
+            // 1. Kiểm tra schedule
+            var schedule = await _scheduleRepo.GetAsync(dto.ScheduleId);
+            if (schedule == null || schedule.DonorId != dto.DonorId || schedule.Status != "Scheduled")
+                throw new InvalidOperationException("Invalid or already processed schedule.");
+
+            // 2. Lấy nhóm máu của donor
+            var donor = await _donorRepo.GetAsync(dto.DonorId);
+            if (donor == null)
+                throw new KeyNotFoundException("Donor not found.");
+
+            if (string.IsNullOrWhiteSpace(donor.BloodType))
+                throw new InvalidOperationException("Donor must have a valid BloodType before recording donation.");
+
+            // 3. Tạo BloodUnit
+            var bloodUnit = new BloodUnit
+            {
+                BloodType = donor.BloodType,            // <-- dùng BloodType của donor
+                DonationDate = DateTime.UtcNow,
+                ExpiryDate = DateTime.UtcNow.AddDays(42),
+                DonorId = dto.DonorId,
+                Status = "Available",
+                ComponentType = dto.ComponentType
+            };
+            await _bloodUnitRepo.AddAsync(bloodUnit);
+
+            // 4. Ghi DonationProcess
+            var donation = new DonationProcess
+            {
+                DonorId = dto.DonorId,
+                ScheduleId = dto.ScheduleId,
+                DonationDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                Volume = dto.Volume,
+                StaffId = dto.StaffId
+            };
+            await _donationRepo.AddAsync(donation);
+
+            // 5. Cập nhật schedule
+            schedule.Status = "Completed";
+            _scheduleRepo.Update(schedule);
+
+            // 6. Lưu thay đổi
+            await _bloodUnitRepo.SaveChangesAsync();
+
+            return donation.DonationId;
+        }
+    }
+}

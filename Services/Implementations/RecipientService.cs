@@ -54,18 +54,17 @@ namespace DuyBranch.Services.Implementations
                 var existingUser = await _userRepository.GetRecipientByEmailAsync(dto.Email);
                 if (existingUser != null)
                 {
-                    Console.WriteLine("❌ Email already exists.");
+                   
                     return false;
                 }
                 string fullAddress = ComposeFullAddress(dto);
-                Console.WriteLine("📌 FullAddress: " + fullAddress);
+                
                 if (fullAddress == null) return false;
   
                 var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress); //Hay lỗi
-                Console.WriteLine($"📍 Coordinates: lat = {lat}, lng = {lng}");
+               
                 if (lat == null || lng == null)
                 {
-                    Console.WriteLine("❌ Could not resolve address to coordinates.");
                     await transaction.RollbackAsync();
                     return false;
                 }

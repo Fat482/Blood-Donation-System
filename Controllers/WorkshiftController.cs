@@ -1,0 +1,55 @@
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Repositories.Interfaces;
+using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DuyBranch.Controllers
+{
+    [ApiController]
+    [Route("api/workshifts")]
+    //[Authorize(Roles = "Staff")]
+    //[Authorize(Policy = "AdminOnly")]
+    public class WorkshiftController : ControllerBase
+    {
+        private readonly IWorkshiftService _workshiftService;
+        private readonly IScheduleRepository _scheduleRepository;
+
+        public WorkshiftController(IWorkshiftService workshiftService, IScheduleRepository scheduleRepository)
+        {
+            _workshiftService = workshiftService;
+            _scheduleRepository = scheduleRepository;
+        }
+
+        [HttpPost("assign-workshift")]
+        public async Task<IActionResult> AssignWorkshift([FromBody] AssignWorkshiftDTO dto)
+        {
+            bool success = await _workshiftService.AssignWorkshiftAsync(dto);
+
+            return success
+                ? Ok("Workshift assigned successfully.")
+                : BadRequest("Failed to assign workshift.");
+        }
+
+        [HttpGet("week")]
+        public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
+        {
+            var result = await _workshiftService.GetWorkshiftByWeekAsync(date);
+            return Ok(result);
+        }
+
+        [HttpGet("get-all-workshifts")]
+        public async Task<IActionResult> GetWorkshifts([FromQuery] DateOnly date, [FromQuery] string? location = null)
+        {
+            var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
+
+            var filtered = workshifts
+                .Where(w => w.Type == "Workshift" && w.Date == date);
+
+            if (!string.IsNullOrEmpty(location))
+                filtered = filtered.Where(w => w.Location == location);
+
+            return Ok(filtered);
+        }
+    }
+}

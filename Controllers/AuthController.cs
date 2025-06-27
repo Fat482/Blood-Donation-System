@@ -1,8 +1,9 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc; 
 using Microsoft.IdentityModel.Tokens;
 
 namespace DuyBranch.Controllers
