@@ -122,5 +122,33 @@ namespace DuyBranch.Repositories.Implementations
         {
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<User?> GetByIdWithDetailsAsync(int userId)
+        {
+            return await _context.Users.Include(u => u.Donor).Include(u => u.Recipient).FirstOrDefaultAsync(u => u.UserId == userId);
+        }
+
+        public async Task<bool> UpdateAsync(User user)
+        {
+            _context.Users.Update(user);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> DeleteUserAsync(int userId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null) return false;
+            _context.Users.Remove(user);
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<List<User>> GetAllUsersWithDetailsAsync()
+        {
+            return await _context.Users
+                        .Include(u => u.Donor)
+                        .Include(u => u.Recipient)
+                        .Include(u => u.UserRoles)
+                        .ToListAsync();
+        }
     }
 }

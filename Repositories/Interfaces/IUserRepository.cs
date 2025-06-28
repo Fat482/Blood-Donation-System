@@ -15,6 +15,10 @@ namespace DuyBranch.Repositories.Interfaces
         Task AddRecipientAsync(Recipient recipient);
         Task AddDonorAsync(Donor donor);
         Task AddStaffAsync(Staff staff);
+        Task<User?> GetByIdWithDetailsAsync(int userId);
+        Task<List<User>> GetAllUsersWithDetailsAsync();
+        Task<bool> UpdateAsync(User user);
+        Task<bool> DeleteUserAsync(int userId);
         Task<bool> SaveChangesAsync();
     }
 }
