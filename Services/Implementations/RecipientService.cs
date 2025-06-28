@@ -12,16 +12,16 @@ namespace DuyBranch.Services.Implementations
     public class RecipientService : IRecipientService
     {
         private readonly IUserRepository _userRepository;
-        private readonly IEmailService _emailService;
+        private readonly IEmailTempRenderer _emailTempRenderer;
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
         private readonly IRecipientRepository _recipientRepository;
 
-        public RecipientService(IUserRepository userRepository, IEmailService emailService, 
+        public RecipientService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer, 
             BloodDonationSystemContext context, IGeocodingService geocodingService, IRecipientRepository recipientRepository)
         {
             _userRepository = userRepository;
-            _emailService = emailService;
+            _emailTempRenderer = emailTempRenderer;
             _context = context;
             _geocodingService = geocodingService;
             _recipientRepository = recipientRepository;
@@ -104,11 +104,13 @@ namespace DuyBranch.Services.Implementations
                 if (saved)
                 {
                     await transaction.CommitAsync();
-                    await _emailService.SendEmailAsync(
-                        toEmail: dto.Email,
-                        subject: "Welcome to Recipient Community!",
-                        body: $"Dear {dto.FullName},\n\nThank you for registering as a recipient with Blood Donation System. We are here to support you.\n\nBest regards,\nTeam Leader"
-                    );
+                    var model = new
+                    {
+                        FullName = newUser.FullName,
+                        Email = newUser.Email,
+                        BloodType = dto.BloodType,
+                    };
+                    await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
                     return true;
                 }
 

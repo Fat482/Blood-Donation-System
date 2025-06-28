@@ -11,14 +11,14 @@ namespace DuyBranch.Services.Implementations
     public class DonorService : IDonorService
     {
         private readonly IUserRepository _userRepository;
-        private readonly IEmailService _emailService;
+        private readonly IEmailTempRenderer _emailTempRenderer;
         private readonly CommonMethod _commonMethod;
         private readonly IGeocodingService _geocodingService;
         private readonly BloodDonationSystemContext _context;
-        public DonorService(IUserRepository userRepository, IEmailService emailService, CommonMethod commonMethod, IGeocodingService geocodingService, BloodDonationSystemContext context)
+        public DonorService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer , CommonMethod commonMethod, IGeocodingService geocodingService, BloodDonationSystemContext context)
         {
             _userRepository = userRepository;
-            _emailService = emailService;
+            _emailTempRenderer = emailTempRenderer;
             _commonMethod = commonMethod;
             _geocodingService = geocodingService;
             _context = context;
@@ -87,11 +87,13 @@ namespace DuyBranch.Services.Implementations
                 if (saved)
                 {
                     await transaction.CommitAsync();
-                    await _emailService.SendEmailAsync(
-                        toEmail: dto.Email,
-                        subject: "Welcome to Donor Community!",
-                        body: $"Dear {dto.FullName},\n\nThank you for registering as a donor with Blood Donation System. Your support is invaluable to us and the community.\n\nBest regards,\nTeam Leader"
-                    );
+                    var model = new
+                    {
+                        FullName = newUser.FullName,
+                        Email = newUser.Email,
+                        BloodType = dto.BloodType,
+                    };
+                    await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
                     return true;
                 }
 
