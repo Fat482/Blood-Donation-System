@@ -16,6 +16,8 @@ public partial class Article
     public DateTime? CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+
     public string? Category { get; set; }
+
     public virtual User User { get; set; } = null!;
 }

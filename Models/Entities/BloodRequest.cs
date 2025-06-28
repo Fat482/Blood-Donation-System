@@ -1,26 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace DuyBranch.Models.Entities
+namespace DuyBranch.Models.Entities;
+
+public partial class BloodRequest
 {
-    [Table("BloodRequest")]
-    public class BloodRequest
-    {
-        public int RequestId { get; set; }
+    public int RequestId { get; set; }
 
-        public int RecipientId { get; set; }
-        public string BloodType { get; set; } = null!;
+    public int RecipientId { get; set; }
 
-        public int Quantity { get; set; }
+    public string BloodType { get; set; } = null!;
 
-        public DateTime? RequestDate { get; set; }
-        public string? Status { get; set; }
+    public int Quantity { get; set; }
 
-     
-        public string EmergencyLevel { get; set; } = null!;
+    public DateTime? RequestDate { get; set; }
 
-        public virtual User? Recipient { get; set; }
-    }
+    public string? Status { get; set; }
+
+    public string EmergencyLevel { get; set; } = null!;
+
+    public string Description { get; set; } = null!;
+
+    public bool IsAvailable { get; set; }
+
+    public virtual User Recipient { get; set; } = null!;
 }

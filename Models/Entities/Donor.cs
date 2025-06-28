@@ -9,7 +9,7 @@ public partial class Donor
 
     public string BloodType { get; set; } = null!;
 
-    public DateTime? LastDonationDate { get; set; }
+    public DateOnly? LastDonationDate { get; set; }
 
     public virtual User User { get; set; } = null!;
 }
