@@ -9,9 +9,9 @@ public partial class BloodUnit
 
     public string BloodType { get; set; } = null!;
 
-    public DateOnly DonationDate { get; set; }
+    public DateTime DonationDate { get; set; }
 
-    public DateOnly ExpiryDate { get; set; }
+    public DateTime ExpiryDate { get; set; }
 
     public int DonorId { get; set; }
 
