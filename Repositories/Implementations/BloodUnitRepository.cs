@@ -121,5 +121,16 @@ namespace DuyBranch.Repositories.Implementations
             await _context.SaveChangesAsync();
         }
 
+
+        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes)
+        {
+            return await _context.BloodUnits
+                .Where(b => compatibleBloodTypes.Contains(b.BloodType)
+                         && b.Status == "Available"
+                         && b.ExpiryDate >= DateTime.Now)
+                .OrderBy(b => b.ExpiryDate)
+                .ToListAsync();
+        }
+
     }
 }

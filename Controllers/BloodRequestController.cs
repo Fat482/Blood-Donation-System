@@ -61,10 +61,13 @@ namespace DuyBranch.Controllers
 
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteBloodRequest(int id)
+        public async Task<IActionResult> CancelBloodRequest(int id)
         {
-            await _bloodRequestService.DeleteBloodRequestAsync(id);
-            return NoContent();
+            var result = await _bloodRequestService.CancelBloodRequestAsync(id);
+            if (!result)
+                return NotFound(new { message = "Blood request not found or already cancelled." });
+
+            return Ok(new { message = "Blood request cancelled successfully." });
         }
 
         //[Authorize(Roles = "Staff")]
@@ -76,6 +79,19 @@ namespace DuyBranch.Controllers
                 return NotFound();
             return Ok(update);
         }
+
+        [Authorize(Roles = "Staff")]
+        [HttpPost("approve/{id}")]
+        public async Task<IActionResult> ApproveBloodRequest(int id, [FromBody] ApproveBloodRequestDTO dto)
+        {
+            var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Notes);
+            if (!result) return BadRequest("Approval failed");
+
+            return Ok("Request approved and transfusion recorded successfully");
+        }
+
 
         [HttpGet("recipient")]
         public async Task<IActionResult> GetRecipientAsyncByKeyword(string keyword)

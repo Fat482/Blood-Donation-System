@@ -3,6 +3,7 @@
     public enum BloodRequestStatus
     {
         Pending,
+        Approved,
         Cancelled
     }
 }

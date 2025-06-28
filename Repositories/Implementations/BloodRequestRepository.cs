@@ -32,21 +32,29 @@ namespace DuyBranch.Repositories.Implementations
                .Include(r => r.Recipient)
                .FirstOrDefaultAsync(r => r.RequestId == bloodRequest.RequestId);
         }
-        public async Task DeleteBloodRequestAsync(int id)
+        public async Task CancelBloodRequestAsync(int id)
         {
             var request = await _context.BloodRequests.FindAsync(id);
             if (request != null)
             {
-                _context.BloodRequests.Remove(request);
+                request.Status = BloodRequestStatus.Cancelled.ToString();
+                _context.BloodRequests.Update(request);
                 await _context.SaveChangesAsync();
             }
         }
         public async Task UpdateBloodRequestAsync(int id, BloodRequest request)
         {
-            var checkedRequest = await _context.BloodRequests.FindAsync(id);
-            if (checkedRequest != null)
+            var existing = await _context.BloodRequests.FindAsync(id);
+            if (existing != null)
             {
-                _context.BloodRequests.Update(request);
+                existing.Status = request.Status;
+                existing.Description = request.Description;
+                existing.Quantity = request.Quantity;
+                existing.EmergencyLevel = request.EmergencyLevel;
+                existing.BloodType = request.BloodType;
+                existing.isAvailable = request.isAvailable;
+                existing.RequestDate = request.RequestDate;
+
                 await _context.SaveChangesAsync();
             }
         }
