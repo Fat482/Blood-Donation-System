@@ -76,14 +76,24 @@ namespace DuyBranch.Services.Implementations
         }
 
 
-        public async Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date, string? location = null)
+        public async Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date)
         {
             var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
             var filtered = workshifts
                 .Where(w => w.Type == "Workshift" && w.Date == date);
-            if (!string.IsNullOrEmpty(location))
-                filtered = filtered.Where(w => w.Location == location);
             return filtered.ToList();
+        }
+
+        
+
+        public async Task<List<ScheduleDTO>> GetAllWorkshiftByUserId(int userId)
+        {
+            var allworkshifts = await _scheduleRepository.GetAllWorkshiftByUserIdAsync(userId);
+
+            //var filtered = allworkshifts
+            //    .Where(s => s.StaffId == userId)
+            //    .ToList();
+            return allworkshifts;
         }
     }
 }

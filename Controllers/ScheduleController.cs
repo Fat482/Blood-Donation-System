@@ -68,7 +68,7 @@ namespace DuyBranch.Controllers
         /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-schedule")]
-        public async Task<IActionResult> GetAllSchedulesByUserId()
+        public async Task<IActionResult> GetMySchedule()
         {
             int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
             var schedules = await _scheduleService.GetAllScheduleByUserIdAsync(userId);

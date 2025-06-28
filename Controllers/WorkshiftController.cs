@@ -1,4 +1,6 @@
-﻿using DuyBranch.Models.DTO;
+﻿using System.Security.Claims;
+using DocumentFormat.OpenXml.Wordprocessing;
+using DuyBranch.Models.DTO;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -50,6 +52,15 @@ namespace DuyBranch.Controllers
                 filtered = filtered.Where(w => w.Location == location);
 
             return Ok(filtered);
+        }
+
+        [Authorize]
+        [HttpGet("get-my-workshift")]
+        public async Task<IActionResult> GetMyWorkshift()
+        {
+            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var workshifts = await _workshiftService.GetAllWorkshiftByUserId(userId);
+            return Ok(workshifts);
         }
     }
 }

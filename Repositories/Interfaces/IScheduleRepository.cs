@@ -10,6 +10,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task AddScheduleAsync(Schedule schedule);
         Task<List<Schedule>> GetWorkshiftsByTimeAndLocationAsync(DateOnly date, TimeOnly start, TimeOnly end, string location);
         Task<Schedule?> GetLastDonationByDonorIdAsync(int donorId);
+        Task<List<ScheduleDTO>> GetAllWorkshiftByUserIdAsync(int userId);
         Task<bool> SaveChangesAsync();
     }
 

@@ -117,5 +117,25 @@ namespace DuyBranch.Repositories.Implementations
             return await _context.SaveChangesAsync() > 0;
         }
 
+        public async Task<List<ScheduleDTO>> GetAllWorkshiftByUserIdAsync(int userId)
+        {
+            return await _context.Schedules
+                .Where(s =>
+                    s.StaffId == userId &&
+                    s.Type == "Workshift")
+                .Select(s => new ScheduleDTO
+                {
+                    ScheduleId = s.ScheduleId,
+                    Date = s.Date,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Type = s.Type,
+                    Location = s.Location,
+                    Status = s.Status,
+                    StaffName = s.Staff != null ? s.Staff.FullName : null,
+                    Notes = s.Notes
+                })
+                .ToListAsync();
+        }
     }
 }
