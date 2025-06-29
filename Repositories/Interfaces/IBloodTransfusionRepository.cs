@@ -1,4 +1,5 @@
-﻿using DuyBranch.Models.Entities;
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Models.Entities;
 
 namespace DuyBranch.Repositories.Interfaces
 {

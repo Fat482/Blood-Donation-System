@@ -18,16 +18,16 @@ namespace DuyBranch.Controllers
     {
         private readonly IBloodRequestService _bloodRequestService;
         private readonly IRecipientService _recipientService;
-        private  readonly IEmailService _emailService;
+        private readonly IEmailService _emailService;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService,IRecipientService recipientService, IEmailService emailService)
+        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;
             _emailService = emailService;
         }
 
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpGet]
         public async Task<IActionResult> GetAllBloodRequests()
         {
@@ -35,7 +35,7 @@ namespace DuyBranch.Controllers
             return Ok(bloodRequests);
         }
 
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
@@ -47,7 +47,7 @@ namespace DuyBranch.Controllers
             return Ok(dto);
         }
 
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
@@ -56,6 +56,27 @@ namespace DuyBranch.Controllers
             var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto);
             if (createdRequest == null)
                 return BadRequest("Failed to create blood request.");
+
+            string subject = "Blood Request Confirmation";
+            string body = $@"
+                <p>Dear {createdRequest.RecipientFullName},</p>
+
+                <p>Your blood request has been successfully submitted.</p>
+
+                <p><strong>Details:</strong><br/>
+                - Blood Type: {createdRequest.BloodType}<br/>
+                - Quantity: {createdRequest.Quantity}<br/>
+                - Emergency Level: {createdRequest.EmergencyLevel}<br/>
+                - Status: {createdRequest.Status}<br/>
+                - Request Date: {createdRequest.RequestDate:yyyy-MM-dd}</p>
+
+                <p>Thank you.</p>
+            ";
+            await _emailService.SendEmailAsync(
+                   createdRequest.RecipientEmail,
+                   subject,
+                   body
+               );
             return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
         }
 
@@ -70,7 +91,7 @@ namespace DuyBranch.Controllers
             return Ok(new { message = "Blood request cancelled successfully." });
         }
 
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
         {
@@ -99,7 +120,7 @@ namespace DuyBranch.Controllers
             var recipient = await _recipientService.GetRecipientAsyncByKeyword(keyword);
             if (recipient == null)
                 return NotFound("Recipient not found.");
-            
+
             return Ok(recipient);
         }
 
@@ -126,8 +147,8 @@ namespace DuyBranch.Controllers
                 .Cast<BloodTypeEnum>()
                 .Select(e => new
                 {
-                    Key = e.ToString(), // Ví dụ: "A_Positive"
-                    Value = EnumHelper.GetEnumMemberValue(e) // Ví dụ: "A+"
+                    Key = e.ToString(),
+                    Value = EnumHelper.GetEnumMemberValue(e)
                 });
 
             return Ok(types);
