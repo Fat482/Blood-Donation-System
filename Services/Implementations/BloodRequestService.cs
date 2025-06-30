@@ -88,7 +88,7 @@ namespace DuyBranch.Services
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
             var compatibleTypes = compatibility.CanReceiveFromList
-                .Where(x => x.IsRbcCompatible) 
+                .Where(x => x.IsRbcCompatible || x.IsPLasmaCompatible || x.IsPlateletsCompatible)
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
 
@@ -169,25 +169,42 @@ namespace DuyBranch.Services
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
             if (request == null || request.Status != BloodRequestStatus.Pending.ToString())
+            {
+                Console.WriteLine("Request null hoặc không ở trạng thái Pending");
                 return false;
+            }
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(request.RecipientId);
             if (recipient == null)
+            {
+                Console.WriteLine("Recipient không tồn tại");
                 return false;
+            }
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
+            //var compatibleTypes = compatibility.CanReceiveFromList
+            //    .Where(x => x.IsRbcCompatible)
+            //    .Select(x => x.MatchWithBloodType)
+            //    .ToList();
+
             var compatibleTypes = compatibility.CanReceiveFromList
-                .Where(x => x.IsRbcCompatible)
-                .Select(x => x.MatchWithBloodType)
-                .ToList();
+            .Where(x => x.IsRbcCompatible || x.IsPLasmaCompatible || x.IsPlateletsCompatible)
+            .Select(x => x.MatchWithBloodType)
+            .ToList();
+
 
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes);
-            var selectedUnits = compatibleUnits.Where(x => x.Status != "Used")
-                                               .Take(request.Quantity)
-                                               .ToList();
+            var selectedUnits = compatibleUnits
+                .Where(x => x.Status != "Used")
+                .Take(request.Quantity)
+                .ToList();
 
-            if (compatibleUnits.Count < request.Quantity)
+            if (selectedUnits.Count < request.Quantity)
+            {
+                Console.WriteLine($"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}");
                 return false;
+            }
+
 
             // Đánh dấu Used
             foreach (var unit in selectedUnits)
@@ -212,7 +229,7 @@ namespace DuyBranch.Services
 
             await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
 
-            return true;          
+            return true;
         }
 
     }

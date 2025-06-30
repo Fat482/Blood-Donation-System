@@ -31,7 +31,7 @@ namespace DuyBranch.Controllers
         /// Get all blood requests for staff
         /// </summary>
         /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpGet]
         public async Task<IActionResult> GetAllBloodRequests()
         {
@@ -44,7 +44,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
@@ -61,7 +61,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
@@ -101,7 +101,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> CancelBloodRequest(int id)
         {
@@ -118,7 +118,7 @@ namespace DuyBranch.Controllers
         /// <param name="id"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        //[Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
         {
@@ -128,6 +128,11 @@ namespace DuyBranch.Controllers
             return Ok(update);
         }
 
+        ///   /// <summary>
+        /// Approve a blood request and record the transfusion for staff
+        /// </summary>
+        /// <param name="keyword"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPost("approve/{id}")]
         public async Task<IActionResult> ApproveBloodRequest(int id, [FromBody] ApproveBloodRequestDTO dto)
@@ -179,6 +184,10 @@ namespace DuyBranch.Controllers
             return Ok(levels);
         }
 
+        /// <summary>
+        /// Get all blood type options for blood requests
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("blood-type-options")]
         public IActionResult GetBloodTypeOptions()
         {
