@@ -8,9 +8,11 @@ namespace DuyBranch.Services.Implementations
     public class MemProfileService : IMemProfileService
     {
         private readonly IUserRepository _userRepository;
-        public MemProfileService(IUserRepository userRepository)
+        private readonly IGeocodingService _geocodingService;
+        public MemProfileService(IUserRepository userRepository, IGeocodingService geocodingService)
         {
             _userRepository = userRepository;
+            _geocodingService = geocodingService;
         }
 
         public async Task<bool> DeleteUserProfileAsync(int id)
@@ -26,13 +28,49 @@ namespace DuyBranch.Services.Implementations
         {
             var user = await _userRepository.GetByIdWithDetailsAsync(idFromToken);
             if (user == null) return false;
-            user.FullName = userProfile.FullName;
-            user.DateOfBirth = userProfile.DateOfBirth;
-            user.Phone = userProfile.Phone;
-            user.Address = userProfile.Address;
-            user.Gender = userProfile.Gender;
-            await _userRepository.UpdateAsync(user);
-            return true;
+            if (!string.IsNullOrWhiteSpace(userProfile.FullName))
+                user.FullName = userProfile.FullName;
+
+            if (userProfile.DateOfBirth != null)
+                user.DateOfBirth = userProfile.DateOfBirth.Value;
+
+            if (!string.IsNullOrWhiteSpace(userProfile.Phone))
+                user.Phone = userProfile.Phone;
+
+            if (!string.IsNullOrWhiteSpace(userProfile.Address))
+            {
+                user.Address = userProfile.Address;
+
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(userProfile.Address);
+                if (lat != null && lng != null)
+                {
+                    user.Latitude = (decimal)lat;
+                    user.Longitude = (decimal)lng;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(userProfile.Gender))
+                user.Gender = userProfile.Gender;
+
+            bool isDonor = user.UserRoles.Any(r => r.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase));
+            bool isRecipient = user.UserRoles.Any(r => r.Role.Equals("Recipient", StringComparison.OrdinalIgnoreCase));
+          
+            if (isDonor && !string.IsNullOrWhiteSpace(userProfile.BloodType))
+            {
+                user.Donor ??= new Donor { UserId = user.UserId };
+                user.Donor.BloodType = userProfile.BloodType;
+            }
+
+            if (isRecipient)
+            {
+                if (!string.IsNullOrWhiteSpace(userProfile.BloodType))
+                {
+                    user.Recipient ??= new Recipient { UserId = user.UserId };
+                    user.Recipient.BloodType = userProfile.BloodType;
+                }
+            }
+
+            return await _userRepository.UpdateAsync(user);
         }
 
         public async Task<List<UserProfileDTO>> ViewAllUserProfile()

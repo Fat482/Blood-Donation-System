@@ -36,7 +36,7 @@ namespace DuyBranch.Controllers
             int userId = GetUserId();
             bool ok = await _memProfileService.UpdateOwnProfileAsync(userId, dto);
 
-            return ok ? NoContent() : BadRequest("Update failed");
+            return ok ? Ok("Cập nhật thành công") : BadRequest("Update failed");
         }
         [HttpGet]
         [Authorize(Roles = "Staff")]
@@ -50,7 +50,7 @@ namespace DuyBranch.Controllers
         public async Task<IActionResult> DeleteProfile([FromRoute] int id)
         {
             bool ok = await _memProfileService.DeleteUserProfileAsync(id);
-            return ok ? NoContent() : NotFound();
+            return ok ? Ok("Xóa thành công") : NotFound();
         }
     }
 }

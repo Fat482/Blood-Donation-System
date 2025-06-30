@@ -125,7 +125,7 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<User?> GetByIdWithDetailsAsync(int userId)
         {
-            return await _context.Users.Include(u => u.Donor).Include(u => u.Recipient).Include(u => u.Staff).FirstOrDefaultAsync(u => u.UserId == userId);
+            return await _context.Users.Include(u => u.UserRoles).Include(u => u.Donor).Include(u => u.Recipient).Include(u => u.Staff).FirstOrDefaultAsync(u => u.UserId == userId);
         }
 
         public async Task<bool> UpdateAsync(User user)
