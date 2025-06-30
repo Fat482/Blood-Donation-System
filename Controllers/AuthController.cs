@@ -14,6 +14,10 @@ namespace DuyBranch.Controllers
     {
         private readonly IJwtService _jwtService;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AuthController"/> class.
+        /// </summary>
+        /// <param name="jwtService"></param>
         public AuthController(IJwtService jwtService)
         {
             _jwtService = jwtService;

@@ -23,6 +23,11 @@ namespace DuyBranch.Controllers
             _scheduleRepository = scheduleRepository;
         }
 
+        /// <summary>
+        /// Assigns a workshift to a staff member for a specific date and time.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("assign-workshift")]
         public async Task<IActionResult> AssignWorkshift([FromBody] AssignWorkshiftDTO dto)
         {
@@ -33,6 +38,11 @@ namespace DuyBranch.Controllers
                 : BadRequest("Failed to assign workshift.");
         }
 
+        /// <summary>
+        /// Retrieves workshifts for a specific date, including all staff members.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
         {
@@ -40,6 +50,12 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Retrieves all workshifts for a specific date, optionally filtered by location.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
         [HttpGet("get-all-workshifts")]
         public async Task<IActionResult> GetWorkshifts([FromQuery] DateOnly date, [FromQuery] string? location = null)
         {
@@ -54,6 +70,10 @@ namespace DuyBranch.Controllers
             return Ok(filtered);
         }
 
+        /// <summary>
+        /// Retrieves all workshifts assigned to the currently authenticated user (staff member).
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-workshift")]
         public async Task<IActionResult> GetMyWorkshift()
