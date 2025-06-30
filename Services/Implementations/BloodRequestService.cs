@@ -50,7 +50,7 @@ namespace DuyBranch.Services
                 Description = request.Description.ToString(),
                 Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
                 EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
-                IsAvailable = request.isAvailable
+                IsAvailable = request.IsAvailable
             };
         }
 
@@ -74,7 +74,7 @@ namespace DuyBranch.Services
                     Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
                     EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
                     Description = request.Description.ToString(),
-                    IsAvailable = request.isAvailable
+                    IsAvailable = request.IsAvailable
                 });
             }
 
@@ -112,7 +112,7 @@ namespace DuyBranch.Services
             if (createdRequest == null) return null;
 
 
-            createdRequest.isAvailable = isAvailable; // Cập nhật trạng thái có sẵn
+            createdRequest.IsAvailable = isAvailable; // Cập nhật trạng thái có sẵn
             await _bloodRequestRepository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
 
 
@@ -208,7 +208,7 @@ namespace DuyBranch.Services
             }
 
             request.Status = BloodRequestStatus.Approved.ToString();
-            request.isAvailable = true;
+            request.IsAvailable = true;
 
             await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
 

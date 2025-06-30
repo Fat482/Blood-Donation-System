@@ -52,7 +52,7 @@ namespace DuyBranch.Repositories.Implementations
                 existing.Quantity = request.Quantity;
                 existing.EmergencyLevel = request.EmergencyLevel;
                 existing.BloodType = request.BloodType;
-                existing.isAvailable = request.isAvailable;
+                existing.IsAvailable = request.IsAvailable;
                 existing.RequestDate = request.RequestDate;
 
                 await _context.SaveChangesAsync();
