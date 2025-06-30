@@ -47,7 +47,8 @@ namespace DuyBranch.Services.Implementations
                 Address = u.Address,
                 Gender = u.Gender,
                 BloodType = u.Donor?.BloodType ?? u.Recipient?.BloodType,
-                LastDonationDate = u.Donor?.LastDonationDate
+                LastDonationDate = u.Donor?.LastDonationDate,
+                Position = u.Staff?.Position
             }).ToList();
         }
 
@@ -64,7 +65,8 @@ namespace DuyBranch.Services.Implementations
                 Gender = user.Gender,
                 Address = user.Address,
                 Phone = user.Phone,
-                LastDonationDate = user.Donor?.LastDonationDate
+                LastDonationDate = user.Donor?.LastDonationDate,
+                Position = user.Staff?.Position
             };
         }
     }

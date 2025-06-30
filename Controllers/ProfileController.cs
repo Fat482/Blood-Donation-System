@@ -21,7 +21,7 @@ namespace DuyBranch.Controllers
             return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
         }
         [HttpGet("get-profile")]
-        [Authorize(Roles = "Donor, Recipient")]
+        [Authorize]
         public async Task<IActionResult> GetMyProfile()
         {
             int userId = GetUserId();
@@ -30,7 +30,7 @@ namespace DuyBranch.Controllers
             return profile == null ? NotFound() : Ok(profile);
         }
         [HttpPut("update-profile")]
-        [Authorize(Roles = "Donor,Recipient")]
+        [Authorize]
         public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileDTO dto)
         {
             int userId = GetUserId();
