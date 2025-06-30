@@ -30,7 +30,7 @@ namespace DuyBranch.Controllers
             var result = await _jwtService.AuthenticateAsync(loginDTO);
             if (result == null)
             {
-                return Unauthorized("Invalid credentials");
+                return Unauthorized("Invalid credentials. try again");
             }
 
             return Ok(result);
