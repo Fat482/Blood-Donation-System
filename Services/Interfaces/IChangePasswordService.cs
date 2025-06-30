@@ -7,5 +7,7 @@ namespace DuyBranch.Services.Interfaces
         Task SendResetCodeAsync(ChangePasswordRequestDTO dto);
         Task<bool> VerifyCodeAsync(VerifyResetCodeDTO dto);
         Task ResetPasswordAsync(ResetPasswordDTO dto);
+        Task ChangePasswordWithCurrentAsync(ChangePasswordWithCurrentDTO dto);
+
     }
 }

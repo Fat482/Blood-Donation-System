@@ -59,5 +59,22 @@ namespace DuyBranch.Controllers
                 message = "Mật khẩu đã được thay đổi." 
             });
         }
+
+        /// <summary>
+        /// Changes the user's password using their current password and the new password.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePasswordWithCurrent([FromBody] ChangePasswordWithCurrentDTO dto)
+        {
+            await _changePasswordService.ChangePasswordWithCurrentAsync(dto);
+            return Ok(new
+            {
+                message = "Mật khẩu đã được cập nhật thành công."
+            });
+        }
+
+
     }
 }
