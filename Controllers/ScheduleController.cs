@@ -32,9 +32,9 @@ namespace DuyBranch.Controllers
             var result = await _scheduleService.RegisterScheduleAsync(dto);
             return Ok(new { message = result });
         }
-        /// <summary>
 
-        /// Retrieves all schedules for staff members, including donors and recipients.
+        /// <summary>
+        /// Retrieves all schedules, including those of donors and recipients, for staff members.
         /// </summary>
         /// <returns></returns>
         [Authorize(Roles = "Staff")]
