@@ -9,9 +9,10 @@ namespace DuyBranch.Services.Interfaces
         Task<BloodRequestDTO?> GetBloodRequestByIdAsync(int id);
         Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync();
         Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto);
-        Task<BloodRequestDTO?> CreateBloodRequestForMemberAsync(int id, CreateBloodRequestForMemberDTO dto);
-        Task DeleteBloodRequestAsync(int id);
+        Task<bool> CancelBloodRequestAsync(int id); 
         Task<bool> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto);
+        Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string note);
+
     }
 
 

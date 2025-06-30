@@ -1,4 +1,5 @@
-﻿using DuyBranch.Models.DTO;
+﻿using DuyBranch.Helper;
+using DuyBranch.Models.DTO;
 using DuyBranch.Models.Enums;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
@@ -17,9 +18,9 @@ namespace DuyBranch.Controllers
     {
         private readonly IBloodRequestService _bloodRequestService;
         private readonly IRecipientService _recipientService;
-        private  readonly IEmailService _emailService;
+        private readonly IEmailService _emailService;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService,IRecipientService recipientService, IEmailService emailService)
+        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;
@@ -69,58 +70,30 @@ namespace DuyBranch.Controllers
             var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto);
             if (createdRequest == null)
                 return BadRequest("Failed to create blood request.");
+
+            string subject = "Blood Request Confirmation";
+            string body = $@"
+                <p>Dear {createdRequest.RecipientFullName},</p>
+
+                <p>Your blood request has been successfully submitted.</p>
+
+                <p><strong>Details:</strong><br/>
+                - Blood Type: {createdRequest.BloodType}<br/>
+                - Quantity: {createdRequest.Quantity}<br/>
+                - Emergency Level: {createdRequest.EmergencyLevel}<br/>
+                - Status: {createdRequest.Status}<br/>
+                - Request Date: {createdRequest.RequestDate:yyyy-MM-dd}</p>
+
+                <p>Thank you.</p>
+            ";
+            await _emailService.SendEmailAsync(
+                   createdRequest.RecipientEmail,
+                   subject,
+                   body
+               );
             return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
         }
 
-        /// <summary>
-        /// Create a new blood request for a recipient member
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [Authorize(Roles = "Recipient")]
-        [HttpPost("Recipient")]
-        public async Task<IActionResult> CreateBloodRequestForMember( [FromBody] CreateBloodRequestForMemberDTO dto)
-        {
-
-            // 1. Lấy userId từ claim (giả sử bạn lưu ở ClaimTypes.NameIdentifier):
-            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!int.TryParse(userIdStr, out var userId))
-                return Unauthorized("Invalid token");
-
-
-            // Lấy Recipient tương ứng
-            var recipient = await _recipientService.GetRecipientByUserIdAsync(userId);
-
-            if (recipient == null)
-                return NotFound("Recipient not found.");
-
-            // Tạo yêu cầu
-            var created = await _bloodRequestService.CreateBloodRequestForMemberAsync(recipient.UserId, dto);
-
-            if (created == null)
-                return BadRequest("Failed to create blood request.");
-
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(created.RecipientEmail))
-                {
-                    var subject = "Xác nhận yêu cầu hiến máu";
-                    var body = $@"
-                <p>Xin chào {created.RecipientFullName},</p>
-                <p>Yêu cầu hiến máu của bạn đã được ghi nhận lúc {DateTime.Now:HH:mm dd/MM/yyyy}.</p>
-                <p>Chúng tôi sẽ xử lý và liên hệ sớm nhất.</p>
-                <p>Trân trọng,<br>Hệ thống quản lý hiến máu</p>";
-
-                    await _emailService.SendEmailAsync(created.RecipientEmail, subject, body);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Lỗi gửi email: {ex.Message}");
-            }
-
-            return Ok(created);
-        }
 
 
         /// <summary>
@@ -130,10 +103,13 @@ namespace DuyBranch.Controllers
         /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteBloodRequest(int id)
+        public async Task<IActionResult> CancelBloodRequest(int id)
         {
-            await _bloodRequestService.DeleteBloodRequestAsync(id);
-            return NoContent();
+            var result = await _bloodRequestService.CancelBloodRequestAsync(id);
+            if (!result)
+                return NotFound(new { message = "Blood request not found or already cancelled." });
+
+            return Ok(new { message = "Blood request cancelled successfully." });
         }
 
         /// <summary>
@@ -152,6 +128,19 @@ namespace DuyBranch.Controllers
             return Ok(update);
         }
 
+        [Authorize(Roles = "Staff")]
+        [HttpPost("approve/{id}")]
+        public async Task<IActionResult> ApproveBloodRequest(int id, [FromBody] ApproveBloodRequestDTO dto)
+        {
+            var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Notes);
+            if (!result) return BadRequest("Approval failed");
+
+            return Ok("Request approved and transfusion recorded successfully");
+        }
+
+
         /// <summary>
         /// Get recipient information by keyword for staff
         /// </summary>
@@ -163,7 +152,7 @@ namespace DuyBranch.Controllers
             var recipient = await _recipientService.GetRecipientAsyncByKeyword(keyword);
             if (recipient == null)
                 return NotFound("Recipient not found.");
-            
+
             return Ok(recipient);
         }
 
@@ -175,14 +164,7 @@ namespace DuyBranch.Controllers
         [HttpGet("status-options")]
         public IActionResult GetStatusOptions()
         {
-            var statuses = Enum.GetValues(typeof(BloodRequestStatus))
-                .Cast<BloodRequestStatus>()
-                .Select(s => new
-                {
-                    Value = (int)s,
-                    Name = s.ToString()
-                });
-
+            var statuses = Enum.GetNames(typeof(BloodRequestStatus));
             return Ok(statuses);
         }
 
@@ -193,14 +175,22 @@ namespace DuyBranch.Controllers
         [HttpGet("emergency-level-options")]
         public IActionResult GetEmergencyLevelOptions()
         {
-            var levels = Enum.GetValues(typeof(BloodRequestEmergencyLevel))
-                .Cast<BloodRequestEmergencyLevel>()
-                .Select(l => new {
-                    Value = (int)l,
-                    Name = l.ToString()
+            var levels = Enum.GetNames(typeof(BloodRequestEmergencyLevel));
+            return Ok(levels);
+        }
+
+        [HttpGet("blood-type-options")]
+        public IActionResult GetBloodTypeOptions()
+        {
+            var types = Enum.GetValues(typeof(BloodTypeEnum))
+                .Cast<BloodTypeEnum>()
+                .Select(e => new
+                {
+                    Key = e.ToString(),
+                    Value = EnumHelper.GetEnumMemberValue(e)
                 });
 
-            return Ok(levels);
+            return Ok(types);
         }
 
     }

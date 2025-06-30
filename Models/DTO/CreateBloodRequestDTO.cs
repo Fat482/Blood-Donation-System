@@ -5,10 +5,12 @@ namespace DuyBranch.Models.DTO
 {
     public class CreateBloodRequestDTO
     {
+        [Required]
         public int RecipientID { get; set; }
-
-        [Required(ErrorMessage = "Blood type is required.")]
-        public string BloodType { get; set; } = null!;
+       
+        [Required]
+        [EnumDataType(typeof(BloodTypeEnum))]
+        public BloodTypeEnum BloodType { get; set; }
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]
         public int Quantity { get; set; }
@@ -16,7 +18,8 @@ namespace DuyBranch.Models.DTO
         [Required(ErrorMessage = "Emergency level is required.")]
         [EnumDataType(typeof(BloodRequestEmergencyLevel), ErrorMessage = "Invalid emergency level.")]
         public BloodRequestEmergencyLevel EmergencyLevel { get; set; }
-
-        public BloodRequestStatus Status { get; set; }
+        
+        [Required(ErrorMessage = "Description is required.")]
+        public string Description { get; set; } = null!;
     }
 }

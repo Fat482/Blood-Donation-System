@@ -1,4 +1,5 @@
 ﻿using DuyBranch.Data;
+using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Models.Enums;
@@ -14,18 +15,26 @@ namespace DuyBranch.Services
 {
     public class BloodRequestService : IBloodRequestService
     {
-        private readonly IBloodRequestRepository _repository;
+        private readonly IBloodRequestRepository _bloodRequestRepository;
         private readonly IRecipientRepository _recipientRepository;
+        private readonly IBloodUnitRepository _bloodUnitRepository;
+        private readonly IBloodCompatibilityRepository _bloodCompatibilityRepository;
+        private readonly IBloodTransfusionRepository _bloodTransfusionRepository;
 
-        public BloodRequestService(IBloodRequestRepository repository, IRecipientRepository recipientRepository)
+        public BloodRequestService(IBloodRequestRepository bloodRequestRepository, IRecipientRepository recipientRepository
+            , IBloodUnitRepository bloodUnitRepository, IBloodCompatibilityRepository bloodCompatibilityRepository,
+            IBloodTransfusionRepository bloodTransfusionRepository)
         {
-            _repository = repository;
+            _bloodRequestRepository = bloodRequestRepository;
             _recipientRepository = recipientRepository;
+            _bloodUnitRepository = bloodUnitRepository;
+            _bloodCompatibilityRepository = bloodCompatibilityRepository;
+            _bloodTransfusionRepository = bloodTransfusionRepository;
         }
 
         public async Task<BloodRequestDTO?> GetBloodRequestByIdAsync(int id)
         {
-            var request = await _repository.GetBloodRequestByIdAsync(id);
+            var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
 
             if (request == null) return null;
 
@@ -36,34 +45,40 @@ namespace DuyBranch.Services
                 BloodType = request.BloodType,
                 Quantity = request.Quantity,
                 RequestDate = request.RequestDate,
-                //Status = request.Status,
                 RecipientFullName = request.Recipient?.FullName ?? "",
                 RecipientEmail = request.Recipient?.Email ?? "",
+                Description = request.Description.ToString(),
                 Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
-                EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal
-
+                EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
+                IsAvailable = request.isAvailable
             };
         }
 
         public async Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync()
         {
-            var requests = await _repository.GetAllBloodRequestsAsync();
+            var requests = await _bloodRequestRepository.GetAllBloodRequestsAsync();
 
-            return requests
-                .Select(request => new BloodRequestDTO
+            var result = new List<BloodRequestDTO>();
+
+            foreach (var request in requests)
+            {
+                result.Add(new BloodRequestDTO
                 {
                     RequestID = request.RequestId,
                     RecipientID = request.RecipientId,
                     BloodType = request.BloodType,
                     Quantity = request.Quantity,
                     RequestDate = request.RequestDate,
-                    //Status = request.Status,
                     RecipientFullName = request.Recipient?.FullName ?? "",
                     RecipientEmail = request.Recipient?.Email ?? "",
                     Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
-                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal
+                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
+                    Description = request.Description.ToString(),
+                    IsAvailable = request.isAvailable
+                });
+            }
 
-                }).ToList();
+            return result;
         }
 
         public async Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto)
@@ -71,23 +86,35 @@ namespace DuyBranch.Services
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
             if (recipient == null) return null;
 
+            var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
+            var compatibleTypes = compatibility.CanReceiveFromList
+                .Where(x => x.IsRbcCompatible) 
+                .Select(x => x.MatchWithBloodType)
+                .ToList();
+
+            var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes);
+            bool isAvailable = compatibleUnits.Count >= dto.Quantity;
+
             var request = new BloodRequest
             {
                 RecipientId = dto.RecipientID,
-                BloodType = dto.BloodType,
+                BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType),
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.Now,
                 EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
             ? dto.EmergencyLevel.ToString()
             : "Normal",
-                Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
-            ? dto.Status.ToString()
-            : "Pending"
+                Status = BloodRequestStatus.Pending.ToString(),
+                Description = dto.Description ?? string.Empty,
             };
 
-            var createdRequest = await _repository.CreateBloodRequestAsync(request);
-
+            var createdRequest = await _bloodRequestRepository.CreateBloodRequestAsync(request);
             if (createdRequest == null) return null;
+
+
+            createdRequest.isAvailable = isAvailable; // Cập nhật trạng thái có sẵn
+            await _bloodRequestRepository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
+
 
             return new BloodRequestDTO
             {
@@ -96,52 +123,34 @@ namespace DuyBranch.Services
                 BloodType = createdRequest.BloodType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
-                //RecipientFullName = createdRequest.Recipient?.FullName ?? "",
-                RecipientFullName = createdRequest.Recipient?.FullName?? "", 
+                RecipientFullName = createdRequest.Recipient?.FullName ?? "",
                 RecipientEmail = createdRequest.Recipient?.Email ?? "",
                 EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
             ? dto.EmergencyLevel
             : BloodRequestEmergencyLevel.Normal,
-                Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
-            ? dto.Status
-            : BloodRequestStatus.Pending
+                Status = BloodRequestStatus.Pending,
+                Description = createdRequest.Description,
+                IsAvailable = isAvailable,
             };
         }
 
-        public async Task<BloodRequestDTO?> CreateBloodRequestForMemberAsync(int recipientId, CreateBloodRequestForMemberDTO dto)
+        public async Task<bool> CancelBloodRequestAsync(int id)
         {
-            var recipient = await _recipientRepository.GetRecipientByUserIdAsync(recipientId);
-            if (recipient == null) return null;
+            var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
+            if (request == null || request.Status == BloodRequestStatus.Cancelled.ToString())
+                return false;
 
-            var request = await _repository.CreateBloodRequestForMember(recipientId, dto.Quantity);
-
-            return new BloodRequestDTO
-            {
-                RequestID = request.RequestId,
-                RecipientID = request.RecipientId,
-                BloodType = request.BloodType,
-                Quantity = request.Quantity,
-                RequestDate = request.RequestDate,
-                RecipientFullName = recipient.User.FullName,
-                RecipientEmail = request.Recipient?.Email ?? "",
-                EmergencyLevel= BloodRequestEmergencyLevel.Normal,
-                Status = BloodRequestStatus.Pending
-            };
-        }
-
-
-        public async Task DeleteBloodRequestAsync(int id)
-        {
-            await _repository.DeleteBloodRequestAsync(id);
+            await _bloodRequestRepository.CancelBloodRequestAsync(id);
+            return true;
         }
 
         public async Task<bool> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto)
         {
-            var existingRequest = await _repository.GetBloodRequestByIdAsync(id);
+            var existingRequest = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
             if (existingRequest == null) return false;
 
             existingRequest.RecipientId = dto.RecipientID;
-            existingRequest.BloodType = dto.BloodType;
+            existingRequest.BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType);
 
             existingRequest.Quantity = dto.Quantity;
             existingRequest.RequestDate = dto.RequestDate;
@@ -151,8 +160,60 @@ namespace DuyBranch.Services
             existingRequest.EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
             ? dto.EmergencyLevel.ToString()
             : "Normal";
-            await _repository.UpdateBloodRequestAsync(id, existingRequest);
+            existingRequest.Description = dto.Description ?? string.Empty;
+            await _bloodRequestRepository.UpdateBloodRequestAsync(id, existingRequest);
             return true;
         }
+
+        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string note)
+        {
+            var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
+            if (request == null || request.Status != BloodRequestStatus.Pending.ToString())
+                return false;
+
+            var recipient = await _recipientRepository.GetRecipientByUserIdAsync(request.RecipientId);
+            if (recipient == null)
+                return false;
+
+            var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
+            var compatibleTypes = compatibility.CanReceiveFromList
+                .Where(x => x.IsRbcCompatible)
+                .Select(x => x.MatchWithBloodType)
+                .ToList();
+
+            var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes);
+            var selectedUnits = compatibleUnits.Where(x => x.Status != "Used")
+                                               .Take(request.Quantity)
+                                               .ToList();
+
+            if (compatibleUnits.Count < request.Quantity)
+                return false;
+
+            // Đánh dấu Used
+            foreach (var unit in selectedUnits)
+            {
+                unit.Status = "Used";
+
+                var transfusion = new BloodTransfusion
+                {
+                    BloodUnitId = unit.BloodUnitId,
+                    RecipientId = request.RecipientId,
+                    StaffId = staffId,
+                    TransfusionDate = DateOnly.FromDateTime(DateTime.Now),
+                    Notes = string.IsNullOrWhiteSpace(note) ? $"Auto-approved for request #{request.RequestId}" : note,
+                    RequestId = request.RequestId
+                };
+
+                await _bloodTransfusionRepository.AddBloodTransfusionAsync(transfusion);
+            }
+
+            request.Status = BloodRequestStatus.Approved.ToString();
+            request.isAvailable = true;
+
+            await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
+
+            return true;          
+        }
+
     }
 }

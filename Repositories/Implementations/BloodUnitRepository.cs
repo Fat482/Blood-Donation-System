@@ -93,5 +93,44 @@ namespace DuyBranch.Repositories.Implementations
         {
             return _context.SaveChangesAsync();
         }
+
+        public async Task<int> GetAvailableBloodUnitCountAsync(string bloodType)
+        {
+            var currentDate = DateTime.Now;
+            return await _context.BloodUnits
+                .CountAsync(bu => bu.BloodType.ToUpper() == bloodType.Trim().ToUpper()
+                               && bu.Status == "Available"
+                               && bu.ExpiryDate >= currentDate);
+        }
+
+        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity)
+        {
+            var units = await _context.BloodUnits
+                .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+                         && b.Status == "Available"
+                         && b.ExpiryDate >= DateTime.Now)
+                .OrderBy(b => b.ExpiryDate)
+                .Take(quantity)
+                .ToListAsync();
+
+            foreach (var unit in units)
+            {
+                unit.Status = "Used";
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes)
+        {
+            return await _context.BloodUnits
+                .Where(b => compatibleBloodTypes.Contains(b.BloodType)
+                         && b.Status == "Available"
+                         && b.ExpiryDate >= DateTime.Now)
+                .OrderBy(b => b.ExpiryDate)
+                .ToListAsync();
+        }
+
     }
 }
