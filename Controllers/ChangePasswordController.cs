@@ -6,6 +6,9 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    /// <summary>
+    /// Controller for handling authentication-related operations.
+    /// </summary>
     public class ChangePasswordController : ControllerBase
     {
         private readonly IChangePasswordService _changePasswordService;

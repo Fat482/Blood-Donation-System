@@ -8,7 +8,6 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-
     public class ScheduleController : ControllerBase
     {
         private readonly IScheduleService _scheduleService;
@@ -48,6 +47,11 @@ namespace DuyBranch.Controllers
             return Ok(schedules);
         }
 
+        /// <summary>
+        /// Retrieves schedules for the week of a specified date, including all donors and recipients.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetSchedulesByWeek([FromQuery] DateOnly date)
         {
@@ -55,6 +59,12 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Retrieves schedules for a specific month, including all donors and recipients.
+        /// </summary>
+        /// <param name="year"></param>
+        /// <param name="month"></param>
+        /// <returns></returns>
         [HttpGet("month")]
         public async Task<IActionResult> GetSchedulesByMonth([FromQuery] int year, [FromQuery] int month)
         {
