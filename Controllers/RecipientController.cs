@@ -47,15 +47,15 @@ namespace DuyBranch.Controllers
         /// <param name="rangeInKm"></param>
         /// <returns></returns>
         [HttpGet("find-matching-donors")]
-        [Authorize(Roles = "Recipient")]
-        public async Task<IActionResult> FindMatchingDonors([FromQuery] decimal rangeInKm)
+        [Authorize(Roles = "Recipient,Staff")]
+        public async Task<IActionResult> FindMatchingDonors([FromQuery] decimal rangeInKm, [FromQuery] string address, [FromQuery] string? bloodType = null)
         {
-            var recipientUserId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
-            if (recipientUserId == null || !int.TryParse(recipientUserId.Value, out int userId))
+            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            if (userId == null || !int.TryParse(userId.Value, out int recipientUserId))
             {
                 return Unauthorized(new { message = "Invalid token or user ID not found." });
             }
-            var result = await _donorSearchService.FindMatchingDonorsAsync(userId, rangeInKm);
+            var result = await _donorSearchService.FindMatchingDonorsAsync(recipientUserId, rangeInKm, address, User, bloodType);
             return Ok(result);
         }
     }
