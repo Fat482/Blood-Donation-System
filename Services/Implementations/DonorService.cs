@@ -23,7 +23,13 @@ namespace DuyBranch.Services.Implementations
             _geocodingService = geocodingService;
             _context = context;
         }
-
+        private int CalculateAge(DateTime birthDate)
+        {
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+            if (birthDate.Date > today.AddYears(-age)) return age--;
+            return age;
+        }
         public async Task<bool> RegisterDonorAsync(DonorRegisterDTO dto)
         {
             if (dto == null)
@@ -31,23 +37,25 @@ namespace DuyBranch.Services.Implementations
                 throw new ArgumentNullException(nameof(dto));
             }
 
-            using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var existingUser = await _userRepository.GetDonorByEmailAsync(dto.Email);
+                var existingUser = await _userRepository.GetUserByEmailOrPhoneAsync(dto.Email, dto.Phone);
                 if (existingUser != null)
                 {
-                    return false;
+                    throw new InvalidOperationException("Email hoặc Số Điện Thoại đã được đăng ký trong hệ thống.");
                 }
 
+                var age = CalculateAge(dto.DateOfBirth.ToDateTime(TimeOnly.MinValue));
+                if (age < 18) throw new InvalidOperationException("Chưa đủ tuổi để đăng kí. Hẹn bạn lần sau.");
+
                 string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
-                if(fullAddress == null) return false; 
+                if(string.IsNullOrEmpty(fullAddress)) 
+                    throw new InvalidOperationException("Địa chỉ không hợp lệ.");
 
                 var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
                 if (lat == null || lng == null)
                 {
-                    await transaction.RollbackAsync();
-                    return false;
+                    throw new InvalidOperationException("Không tìm được toạ độ GPS cho địa chỉ.");
                 }
 
                 var newUser = new User
@@ -84,31 +92,26 @@ namespace DuyBranch.Services.Implementations
                 await _userRepository.AddDonorAsync(newDonor);
                 var saved = await _userRepository.SaveChangesAsync();
                 
-                if (saved)
-                {
-                    await transaction.CommitAsync();
-                    var model = new
-                    {
-                        FullName = newUser.FullName,
-                        Email = newUser.Email,
-                        BloodType = dto.BloodType,
-                    };
-                    await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
-                    return true;
-                }
+                if (!saved) throw new InvalidOperationException("Không thể lưu dữ liệu mới vào cơ sở dữ liệu.");
 
-                await transaction.RollbackAsync();
-                return false;
+                var model = new
+                {
+                    FullName = newUser.FullName,
+                    Email = newUser.Email,
+                    BloodType = dto.BloodType,
+                };
+                await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
+                return true;
             }
             catch (DbUpdateException ex)
             {
-                await transaction.RollbackAsync();
+               
                 Console.WriteLine($"Database error registering donor: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
+               
                 Console.WriteLine($"Error registering donor: {ex.Message}");
                 return false;
             }
