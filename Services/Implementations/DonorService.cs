@@ -23,7 +23,13 @@ namespace DuyBranch.Services.Implementations
             _geocodingService = geocodingService;
             _context = context;
         }
-
+        private int CalculateAge(DateTime birthDate)
+        {
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+            if (birthDate.Date > today.AddYears(-age)) return age--;
+            return age;
+        }
         public async Task<bool> RegisterDonorAsync(DonorRegisterDTO dto)
         {
             if (dto == null)
@@ -33,11 +39,14 @@ namespace DuyBranch.Services.Implementations
 
             try
             {
-                var existingUser = await _userRepository.GetDonorByEmailAsync(dto.Email);
+                var existingUser = await _userRepository.GetUserByEmailOrPhoneAsync(dto.Email, dto.Phone);
                 if (existingUser != null)
                 {
-                    throw new InvalidOperationException("Email đã được đăng ký trong hệ thống.");
+                    throw new InvalidOperationException("Email hoặc Số Điện Thoại đã được đăng ký trong hệ thống.");
                 }
+
+                var age = CalculateAge(dto.DateOfBirth.ToDateTime(TimeOnly.MinValue));
+                if (age < 18) throw new InvalidOperationException("Chưa đủ tuổi để đăng kí. Hẹn bạn lần sau.");
 
                 string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
                 if(string.IsNullOrEmpty(fullAddress)) 

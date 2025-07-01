@@ -6,6 +6,7 @@ namespace DuyBranch.Repositories.Interfaces
     {
 
         Task<Donor?> GetDonorByEmailAsync(string email);
+        Task<User?> GetUserByEmailOrPhoneAsync(string email, string phone);
         Task<Recipient?> GetRecipientByEmailAsync(string email);
         Task<Staff?> GetStaffByEmailAsync(string email);
         Task<Staff> GetStaffByIdAsync(int userId);

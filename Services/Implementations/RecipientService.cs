@@ -50,7 +50,7 @@ namespace DuyBranch.Services.Implementations
 
             try
             {
-                var existingUser = await _userRepository.GetRecipientByEmailAsync(dto.Email);
+                var existingUser = await _userRepository.GetUserByEmailOrPhoneAsync(dto.Email, dto.Phone);
                 if (existingUser != null)
                 {
                     throw new InvalidOperationException("Email đã được đăng ký trong hệ thống.");

@@ -151,5 +151,14 @@ namespace DuyBranch.Repositories.Implementations
                         .Include(u => u.Staff)
                         .ToListAsync();
         }
+
+        public async Task<User?> GetUserByEmailOrPhoneAsync(string email, string phone)
+        {
+            var user = await _context.Users
+                .Include(u => u.Donor)
+                .FirstOrDefaultAsync(u => u.Email == email || u.Phone == phone);
+
+            return user;
+        }
     }
 }
