@@ -25,17 +25,40 @@ namespace DuyBranch.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return BadRequest(ModelState);
+                var errors = ModelState.Values
+                               .SelectMany(v => v.Errors)
+                               .Select(e => e.ErrorMessage);
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Dữ liệu không hợp lệ.",
+                    errors
+                });
             }
-
-            var result = await _donorService.RegisterDonorAsync(dto);
-            if (result)
+            try
             {
-                return Ok(new { message = "Đăng kí người hiến máu thành công." });
+                await _donorService.RegisterDonorAsync(dto);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Đăng ký hiến máu thành công!"
+                });
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                return BadRequest(new { message = "Đăng kí người hiến máu thất bại. Vui lòng thử lại." });
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
+                });
             }
         }
         

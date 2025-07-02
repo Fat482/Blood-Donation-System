@@ -27,7 +27,7 @@ namespace DuyBranch.Controllers
             int userId = GetUserId();
             var profile = await _memProfileService.ViewOwnProfileAsync(userId);
 
-            return profile == null ? NotFound() : Ok(profile);
+            return profile == null ? NotFound("Không tìm thấy hồ sơ") : Ok(profile);
         }
         [HttpPut("update-profile")]
         [Authorize]
@@ -50,7 +50,7 @@ namespace DuyBranch.Controllers
         public async Task<IActionResult> DeleteProfile([FromRoute] int id)
         {
             bool ok = await _memProfileService.DeleteUserProfileAsync(id);
-            return ok ? Ok("Xóa thành công") : NotFound();
+            return ok ? Ok("Xóa thành công") : NotFound("Không tìm thấy hồ sơ");
         }
     }
 }

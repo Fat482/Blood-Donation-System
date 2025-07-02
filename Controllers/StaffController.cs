@@ -28,15 +28,32 @@ namespace DuyBranch.Controllers
             {
                 return BadRequest("Dữ liệu không hợp lệ.");
             }
-            var result = await _staffService.RegisterStaffAsync(dto);
-            if (result)
+            try
             {
-                return Ok("Đăng kí nhân viên thành công.");
+                await _staffService.RegisterStaffAsync(dto);
+                return Ok(new
+                {
+                    success = true,
+                    message = "Đăng ký nhân viên thành công!"
+                });
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                return BadRequest("Email đã tồn tại hoặc đăng kí thất bại.");
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
+                });
+            }
+
         }
         /// <summary>
         /// Retrieves all email templates for staff members.
@@ -59,7 +76,7 @@ namespace DuyBranch.Controllers
         public async Task<IActionResult> GetTemplateById([FromRoute] int id)
         {
             var template = await _emailTempService.GetByIdAsync(id);
-            if (template == null) return NotFound();
+            if (template == null) return NotFound("Template không tồn tại");
             return Ok(template);
         }
         /// <summary>
@@ -72,7 +89,7 @@ namespace DuyBranch.Controllers
         public async Task<IActionResult> GetTemplateByName([FromRoute] string name)
         {
             var template = await _emailTempService.GetByNameAsync(name);
-            if (template == null) return NotFound();
+            if (template == null) return NotFound("Template không tồn tại");
             return Ok(template);
         }
         /// <summary>
@@ -85,7 +102,7 @@ namespace DuyBranch.Controllers
         public async Task<IActionResult> CreateTemplate([FromBody] CreateEmailTempDTO dto)
         {
             var created = await _emailTempService.AddEmailAsync(dto);
-            return Ok(created);
+            return Ok("Đã tạo template thành công");
         }
         /// <summary>
         /// Updates an existing email template by its name for staff members.
@@ -95,24 +112,44 @@ namespace DuyBranch.Controllers
         /// <returns></returns>
         [HttpPut("update-template/{name}")]
         [Authorize(Roles = "Staff")]
-        public async Task<IActionResult> UpdateTemplate ([FromRoute]string name, [FromBody] UpdateEmailTempDTO dto)
+        public async Task<IActionResult> UpdateTemplate([FromRoute] string name, [FromBody] UpdateEmailTempDTO dto)
         {
             var success = await _emailTempService.UpdateEmailAsync(dto, name);
-            if (!success) return BadRequest("Không tìm thấy mẫu");
-            return Ok("Cập nhật thành công");
+            if (!success)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Không tìm thấy template."
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                message = "Cập nhật template thành công."
+            });
         }
-        /// <summary>
-        /// Deletes an email template by its ID for staff members.
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
+
         [HttpDelete("delete-template/{id:int}")]
         [Authorize(Roles = "Staff")]
-        public async Task<IActionResult> DeleteTemplate ([FromRoute]int id)
+        public async Task<IActionResult> DeleteTemplate([FromRoute] int id)
         {
             var deleted = await _emailTempService.DeleteEmailAsync(id);
-            if(!deleted) return BadRequest("Không tìm thấy mẫu");
-            return Ok("Đã xóa!");
+            if (!deleted)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Không tìm thấy template."
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                message = "Xóa template thành công."
+            });
         }
     }
 }

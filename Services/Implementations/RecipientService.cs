@@ -53,14 +53,14 @@ namespace DuyBranch.Services.Implementations
                 var existingUser = await _userRepository.GetUserByEmailOrPhoneAsync(dto.Email, dto.Phone);
                 if (existingUser != null)
                 {
-                    throw new InvalidOperationException("Email đã được đăng ký trong hệ thống.");
+                    throw new InvalidOperationException("Email hoặc Số Điện Thoại đã được đăng ký trong hệ thống.");
                 }
                 string fullAddress = ComposeFullAddress(dto);
 
                 if (string.IsNullOrEmpty(fullAddress))
                     throw new InvalidOperationException("Địa chỉ không hợp lệ.");
 
-                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress); //Hay lỗi
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress); 
                
                 if (lat == null || lng == null)
                 {
@@ -112,14 +112,30 @@ namespace DuyBranch.Services.Implementations
             catch (DbUpdateException ex)
             {
                 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+                Console.WriteLine($"Database error registering recipient: {ex.InnerException?.Message ?? ex.Message}");
+                throw;
+=======
+>>>>>>> Stashed changes
                 Console.WriteLine($"Lỗi cơ sở dữ liệu đăng ký người nhận máu: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
+>>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
             }
             catch (Exception ex)
             {
                 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+                Console.WriteLine($"Error registering recipient: {ex.Message}");
+                throw;
+=======
+>>>>>>> Stashed changes
                 Console.WriteLine($"Lỗi đăng ký người nhận máu: {ex.Message}");
                 return false;
+>>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
             }
         }
 

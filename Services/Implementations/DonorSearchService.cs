@@ -27,7 +27,7 @@ namespace DuyBranch.Services.Implementations
         {
             bool isRecipient = User.IsInRole("Recipient");
             bool isStaff = User.IsInRole("Staff");
-            if (!isRecipient && !isStaff) throw new UnauthorizedAccessException();
+            if (!isRecipient && !isStaff) throw new UnauthorizedAccessException("Người dùng chưa có thông tin trong hệ thống");
             string? recipientBloodType;
             if (isRecipient)
             {
@@ -39,7 +39,15 @@ namespace DuyBranch.Services.Implementations
             }
             else
             {
+<<<<<<< Updated upstream
                 if (string.IsNullOrEmpty(inputBloodType)) throw new ArgumentException("Nhân viên phải nhập nhóm máu");
+=======
+<<<<<<< HEAD
+                if (string.IsNullOrEmpty(inputBloodType)) throw new InvalidOperationException("Staff phải nhập bloodType");
+=======
+                if (string.IsNullOrEmpty(inputBloodType)) throw new ArgumentException("Nhân viên phải nhập nhóm máu");
+>>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+>>>>>>> Stashed changes
                 recipientBloodType = inputBloodType;
             }
 

@@ -8,55 +8,120 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class RecipientController : ControllerBase
+    public class RecipientsController : ControllerBase
     {
         private readonly IRecipientService _recipientService;
         private readonly IDonorSearchService _donorSearchService;
-        public RecipientController(IRecipientService recipientService, IDonorSearchService donorSearchService)
+
+        public RecipientsController(
+            IRecipientService recipientService,
+            IDonorSearchService donorSearchService)
         {
             _recipientService = recipientService;
             _donorSearchService = donorSearchService;
         }
-        /// <summary>
-        /// Registers a new recipient in the system.
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
+
         [HttpPost("register")]
         public async Task<IActionResult> RegisterRecipient([FromBody] RecipientRegisterDTO dto)
         {
             if (!ModelState.IsValid)
             {
-                return BadRequest(ModelState);
-            }
-            var result = await _recipientService.RegisterRecipientAsync(dto);
-            if (result)
-            {
-                return Ok(new { message = "Đăng kí người nhận máu thành công." });
-            }
-            else
-            {
-                return BadRequest(new { message = "Đăng kí người nhận máu thất bại. Vui lòng thử lại." });
+                var errors = ModelState.Values
+                                       .SelectMany(v => v.Errors)
+                                       .Select(e => e.ErrorMessage);
+
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Dữ liệu không hợp lệ.",
+                    errors
+                });
             }
 
+            try
+            {
+                await _recipientService.RegisterRecipientAsync(dto);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Đăng ký người nhận máu thành công!"
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
+                });
+            }
         }
 
         /// <summary>
-        /// Finds matching donors within a specified range for the authenticated recipient.
+        /// Tìm donor phù hợp trong bán kính chỉ định cho recipient đang đăng nhập.
         /// </summary>
-        /// <param name="rangeInKm"></param>
-        /// <returns></returns>
         [HttpGet("find-matching-donors")]
         [Authorize(Roles = "Recipient,Staff")]
-        public async Task<IActionResult> FindMatchingDonors([FromQuery] decimal rangeInKm, [FromQuery] string address, [FromQuery] string? bloodType = null)
+        public async Task<IActionResult> FindMatchingDonors(
+            [FromQuery] decimal rangeInKm,
+            [FromQuery] string address,
+            [FromQuery] string? bloodType = null)
         {
-            var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
-            if (userId == null || !int.TryParse(userId.Value, out int recipientUserId))
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var recipientUserId))
             {
-                return Unauthorized(new { message = "Token không hợp lệ hoặc ID người dùng không tìm thấy." });
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Token không hợp lệ hoặc ID người dùng không tìm thấy."
+                });
             }
-            var result = await _donorSearchService.FindMatchingDonorsAsync(recipientUserId, rangeInKm, address, User, bloodType);
-            return Ok(result);
+
+            try
+            {
+                var donors = await _donorSearchService.FindMatchingDonorsAsync(
+                                recipientUserId, rangeInKm, address, User, bloodType);
+
+                return Ok(new
+                {
+                    success = true,
+                    data = donors
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
+                });
+            }
         }
     }
 }

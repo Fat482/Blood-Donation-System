@@ -22,20 +22,37 @@ namespace DuyBranch.Controllers
         [HttpGet("search-comblood")]
         public IActionResult Search([FromQuery] string bloodType)
         {
-            if (!ModelState.IsValid)
+            // Kiểm tra input hợp lệ
+            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(bloodType))
             {
-                return BadRequest(ModelState);
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Blood type là bắt buộc."
+                });
             }
-            if (string.IsNullOrEmpty(bloodType))
-            {
-                return BadRequest("Yêu cầu nhóm máu!");
-            }
+
+            // Gọi service để lấy dữ liệu
             var result = _bloodCompatibilityService.GetBloodCompatibility(bloodType);
-            if((result.CanDonateToList == null || !result.CanDonateToList.Any()) && (result.CanReceiveFromList==null || !result.CanReceiveFromList.Any()))
+
+            // Không tìm thấy nhóm máu tương thích
+            if ((result.CanDonateToList == null || !result.CanDonateToList.Any()) &&
+                (result.CanReceiveFromList == null || !result.CanReceiveFromList.Any()))
             {
-                return NotFound("Không tìm thấy nhóm máu tương thích!");
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Không tìm thấy nhóm máu tương thích."
+                });
             }
-            return Ok(result);
+
+            // Trả về dữ liệu thành công
+            return Ok(new
+            {
+                success = true,
+                data = result
+            });
         }
+
     }
 }

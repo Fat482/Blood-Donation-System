@@ -31,24 +31,21 @@ namespace DuyBranch.Services.Implementations
                 throw new ArgumentNullException(nameof(dto));
             }
 
-            using var transaction = await _context.Database.BeginTransactionAsync();
-
             try
             {
                 var existingUser = await _userRepository.GetStaffByEmailAsync(dto.Email);
                 if (existingUser != null)
                 {
-                    return false;
+                    throw new InvalidOperationException("Email hoặc Phone đã tồn tại");
                 }
 
                 string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
-                if (fullAddress == null) return false;
+                if (fullAddress == null) throw new InvalidOperationException("Vui lòng nhập địa chỉ");
 
                 var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
                 if (lat == null || lng == null)
                 {
-                    await transaction.RollbackAsync();
-                    return false;
+                    throw new InvalidOperationException("Không thể lấy được tọa độ của địa chỉ");
                 }
 
                 var newUser = new User
@@ -86,7 +83,6 @@ namespace DuyBranch.Services.Implementations
 
                 if (saved)
                 {
-                    await transaction.CommitAsync();
                     await _emailService.SendEmailAsync(
                         toEmail: dto.Email,
                         subject: "Chào mừng đến với Cộng đồng Quản lý Máu",
@@ -95,11 +91,22 @@ namespace DuyBranch.Services.Implementations
                     return true;
                 }
 
-                await transaction.RollbackAsync();
                 return false;
             }
             catch (DbUpdateException ex)
             {
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+                Console.WriteLine($"Database error registering staff: {ex.InnerException?.Message ?? ex.Message}");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error registering staff: {ex.Message}");
+                throw;
+=======
+>>>>>>> Stashed changes
                 await transaction.RollbackAsync();
                 Console.WriteLine($"Nhân viên đăng ký cơ sở dữ liệu lỗi: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
@@ -109,6 +116,7 @@ namespace DuyBranch.Services.Implementations
                 await transaction.RollbackAsync();
                 Console.WriteLine($"Lỗi đăng ký nhân viên: {ex.Message}");
                 return false;
+>>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
             }
         }
     }
