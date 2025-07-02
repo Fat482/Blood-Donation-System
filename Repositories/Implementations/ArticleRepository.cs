@@ -16,13 +16,13 @@ public class ArticleRepository : IArticleRepository
 
     public async Task<List<Article>> GetAllAsync()
     {
-        return await _context.Articles.Include(a => a.User).ToListAsync();
+        return await _context.Articles.Include(a => a.User).ThenInclude(ur => ur.UserRoles).ToListAsync();
     }
 
     public async Task<Article?> GetByIdAsync(int id)
     {
         return await _context.Articles
-            .Include(a => a.User)
+            .Include(a => a.User).ThenInclude(ur => ur.UserRoles)
             .FirstOrDefaultAsync(a => a.ArticleId == id);
     }
 
@@ -33,7 +33,7 @@ public class ArticleRepository : IArticleRepository
         await _context.SaveChangesAsync();
 
         return _context.Articles
-            .Include(a => a.User)
+            .Include(a => a.User).ThenInclude(ur => ur.UserRoles)
             .FirstOrDefault(a => a.ArticleId == article.ArticleId) ?? article;
     }
 

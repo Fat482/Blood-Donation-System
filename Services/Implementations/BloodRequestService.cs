@@ -50,7 +50,7 @@ namespace DuyBranch.Services
                 Description = request.Description.ToString(),
                 Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
                 EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
-                IsAvailable = request.IsAvailable
+                IsAvailable = request.IsAvailable,
             };
         }
 

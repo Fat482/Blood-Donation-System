@@ -13,5 +13,6 @@ namespace DuyBranch.Models.DTO
         public string? Category { get; set; }
         public string UserFullName { get; set; } = null!; 
         public ArticleStatusEnum Status { get; set; }
+        public string Role { get; set; } = "Member";
     }
 }

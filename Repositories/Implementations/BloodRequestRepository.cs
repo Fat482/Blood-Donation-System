@@ -15,14 +15,12 @@ namespace DuyBranch.Repositories.Implementations
         }
         public async Task<BloodRequest?> GetBloodRequestByIdAsync(int id)
         {
-            return await _context.BloodRequests.Include(x => x.Recipient)
-                .FirstOrDefaultAsync(x => x.RequestId == id);
+            return await _context.BloodRequests.Include(x => x.Recipient).FirstOrDefaultAsync(x => x.RequestId == id);
         }
         public async Task<List<BloodRequest>> GetAllBloodRequestsAsync()
         {
             return await _context.BloodRequests
-                .Include(x => x.Recipient)
-                .ToListAsync();
+                .Include(x => x.Recipient).ToListAsync();
         }
         public async Task<BloodRequest?> CreateBloodRequestAsync(BloodRequest bloodRequest)
         {

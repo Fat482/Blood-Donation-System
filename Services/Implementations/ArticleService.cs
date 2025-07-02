@@ -39,7 +39,8 @@ namespace DuyBranch.Services.Implementations
                 UserFullName = articles.User?.FullName ?? "",
                 Status = Enum.TryParse<ArticleStatusEnum>(articles.Status, out var parsedStatus)
             ? parsedStatus
-            : ArticleStatusEnum.Pending
+            : ArticleStatusEnum.Pending,
+                Role = articles.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
             }).ToList();
         }
         public async Task<ArticleDTO?> GetByIdAsync(int id, bool isStaff)
@@ -62,7 +63,8 @@ namespace DuyBranch.Services.Implementations
                 UserFullName = article.User?.FullName ?? "", 
                 Status = Enum.TryParse<ArticleStatusEnum>(article.Status, out var parsedStatus)
                     ? parsedStatus
-                    : ArticleStatusEnum.Pending 
+                    : ArticleStatusEnum.Pending,
+                Role = article.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
             };
         }
         public async Task<ArticleDTO> CreateAsync(CreateArticleDTO dto, string role, int userId)
@@ -92,7 +94,8 @@ namespace DuyBranch.Services.Implementations
                 UserFullName = createdArticle.User?.FullName ?? "",
                 Status = Enum.TryParse<ArticleStatusEnum>(createdArticle.Status, out var parsedStatus)
                     ? parsedStatus
-                    : ArticleStatusEnum.Pending
+                    : ArticleStatusEnum.Pending,
+                Role = role
             };
         }
         public async Task<bool> UpdateAsync(int id, UpdateArticleDTO dto) { 
