@@ -20,6 +20,10 @@ namespace DuyBranch.Controllers
         {
             return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
         }
+        /// <summary>
+        /// Retrieves the profile of the currently authenticated user.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("get-profile")]
         [Authorize]
         public async Task<IActionResult> GetMyProfile()
@@ -29,6 +33,11 @@ namespace DuyBranch.Controllers
 
             return profile == null ? NotFound("Không tìm thấy hồ sơ") : Ok(profile);
         }
+        /// <summary>
+        /// Updates the profile of the currently authenticated user with the provided details.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPut("update-profile")]
         [Authorize]
         public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileDTO dto)
@@ -38,6 +47,10 @@ namespace DuyBranch.Controllers
 
             return ok ? Ok("Cập nhật thành công") : BadRequest("Cập nhật thất bại");
         }
+        /// <summary>
+        /// Retrieves all user profiles for staff members, including details about each user.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Authorize(Roles = "Staff")]
         public async Task<IActionResult> GetAllProfiles()
@@ -45,6 +58,11 @@ namespace DuyBranch.Controllers
             var list = await _memProfileService.ViewAllUserProfile();
             return Ok(list);
         }
+        /// <summary>
+        /// Deletes a user profile by its ID, accessible only to staff members.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "Staff")]
         public async Task<IActionResult> DeleteProfile([FromRoute] int id)

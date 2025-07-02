@@ -13,13 +13,22 @@ namespace DuyBranch.Controllers
         {
             _bloodTransfusionService = bloodTransfusionService;
         }
+        /// <summary>
+        /// Retrieves all blood transfusions, including details about the blood units and recipients.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         public async Task<IActionResult> GetAllBloodTransfusions()
         {
             var transfusions = await _bloodTransfusionService.GetAllBloodTransfusionsAsync();
             return Ok(transfusions);
         }
-        
+
+        /// <summary>
+        /// Retrieves a specific blood transfusion by its ID, including details about the blood unit and recipient.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodTransfusionById(int id)
         {

@@ -21,6 +21,11 @@ namespace DuyBranch.Controllers
             _donorSearchService = donorSearchService;
         }
 
+        /// <summary>
+        /// Đăng ký người nhận máu mới với thông tin cá nhân và yêu cầu máu.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("register")]
         public async Task<IActionResult> RegisterRecipient([FromBody] RecipientRegisterDTO dto)
         {

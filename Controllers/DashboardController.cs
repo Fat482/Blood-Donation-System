@@ -11,26 +11,33 @@ namespace DuyBranch.Controllers
         private readonly IDashboardService _svc;
         public DashboardController(IDashboardService svc) => _svc = svc;
 
-        /* 
-         * Summary: Get the total number of donations for each month in a given year.
-         * Example: GET api/dashboard/donations?year=2025
-         */
+        /
+        /// <summary>
+        /// Retrieves the total number of donations grouped by month for a specific year.
+        /// </summary>
+        /// <param name="year"></param>
+        /// <returns></returns>
         [HttpGet("donations")]
         public async Task<IActionResult> GetDonationsByMonth([FromQuery] int year)
             => Ok(await _svc.GetDonationsByMonthAsync(year));
 
-        /* 
-         * Summary: Get the blood inventory data for a specific area (e.g., HCM).
-         * Example: GET api/dashboard/inventory?area=HCM
-         */
+
+        /// <summary>
+        /// Retrieves the inventory of blood units, optionally filtered by area.
+        /// </summary>
+        /// <param name="area"></param>
+        /// <returns></returns>
         [HttpGet("inventory")]
         public async Task<IActionResult> GetInventory([FromQuery] string? area)
             => Ok(await _svc.GetInventoryByAreaAsync(area));
 
-        /* 
-         * Summary: Export a report of donations between two dates to an Excel file.
-         * Example: GET api/dashboard/reports/donations?from=2025-01-01&to=2025-12-31
-         */
+
+        /// <summary>
+        /// Exports the donations data to an Excel file for a specified date range.
+        /// </summary>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        /// <returns></returns>
         [HttpGet("reports/donations")]
         public async Task<IActionResult> ExportDonationsExcel([FromQuery] DateOnly from,
                                                               [FromQuery] DateOnly to)

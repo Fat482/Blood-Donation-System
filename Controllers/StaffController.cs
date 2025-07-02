@@ -131,6 +131,11 @@ namespace DuyBranch.Controllers
             });
         }
 
+        /// <summary>
+        /// Deletes an email template by its ID for staff members.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete("delete-template/{id:int}")]
         [Authorize(Roles = "Staff")]
         public async Task<IActionResult> DeleteTemplate([FromRoute] int id)

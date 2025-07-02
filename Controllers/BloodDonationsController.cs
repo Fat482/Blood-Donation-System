@@ -27,14 +27,12 @@ namespace DuyBranch.Controllers
             _donRepo = donRepo;
         }
 
-        // ------------------------------------------------------------------
-        // Blood Request Endpoints
-        // ------------------------------------------------------------------
 
-        /* 
-         * Summary: Create a new blood request.
-         * Example: POST api/blooddonations/requests
-         */
+        /// <summary>
+        /// Creates a new blood request.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("requests")]
         public async Task<IActionResult> CreateRequest([FromBody] BloodRequestDTO dto)
         {
@@ -42,10 +40,12 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetRequest), new { id }, new { id });
         }
 
-        /* 
-         * Summary: Retrieve a blood request by its ID.
-         * Example: GET api/blooddonations/requests/1
-         */
+
+        /// <summary>
+        /// Retrieves a specific blood request by its ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("requests/{id:int}")]
         public async Task<IActionResult> GetRequest(int id)
         {
@@ -53,14 +53,12 @@ namespace DuyBranch.Controllers
             return req is null ? NotFound() : Ok(req);
         }
 
-        // ------------------------------------------------------------------
-        // Schedule Endpoints
-        // ------------------------------------------------------------------
 
-        /* 
-         * Summary: Schedule a blood donation.
-         * Example: POST api/blooddonations/schedules
-         */
+        /// <summary>
+        /// Schedules a donation based on the provided details in the DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("schedules")]
         public async Task<IActionResult> ScheduleDonation([FromBody] ScheduleDonationDTO dto)
         {
@@ -68,10 +66,11 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetSchedule), new { id }, new { id });
         }
 
-        /* 
-         * Summary: Retrieve a donation schedule by its ID.
-         * Example: GET api/blooddonations/schedules/1
-         */
+        /// <summary>
+        /// Retrieves a specific donation schedule by its ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("schedules/{id:int}")]
         public async Task<IActionResult> GetSchedule(int id)
         {
@@ -79,14 +78,12 @@ namespace DuyBranch.Controllers
             return sch is null ? NotFound() : Ok(sch);
         }
 
-        // ------------------------------------------------------------------
-        // Donation Endpoints
-        // ------------------------------------------------------------------
 
-        /* 
-         * Summary: Record a new blood donation.
-         * Example: POST api/blooddonations/donations
-         */
+        /// <summary>
+        /// Records a donation based on the provided details in the DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("donations")]
         public async Task<IActionResult> RecordDonation([FromBody] RecordDonationDTO dto)
         {
@@ -94,10 +91,12 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetDonation), new { id }, new { id });
         }
 
-        /* 
-         * Summary: Retrieve a donation by its ID.
-         * Example: GET api/blooddonations/donations/1
-         */
+
+        /// <summary>
+        /// Retrieves a specific donation record by its ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpGet("donations/{id:int}")]
         public async Task<IActionResult> GetDonation(int id)
         {
