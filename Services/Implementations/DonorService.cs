@@ -105,31 +105,13 @@ namespace DuyBranch.Services.Implementations
             }
             catch (DbUpdateException ex)
             {
-               
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-                Console.WriteLine($"Database error registering donor: {ex.InnerException?.Message ?? ex.Message}");
-                throw;
-=======
->>>>>>> Stashed changes
                 Console.WriteLine($"Lỗi cơ sở dữ liệu khi đăng ký người hiến máu: {ex.InnerException?.Message ?? ex.Message}");
-                return false;
->>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+                throw;              
             }
             catch (Exception ex)
             {
-               
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-                Console.WriteLine($"Error registering donor: {ex.Message}");
-                throw;
-=======
->>>>>>> Stashed changes
                 Console.WriteLine($"Lỗi đăng ký người hiến máu: {ex.Message}");
-                return false;
->>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+                throw;             
             }
         }   
     }

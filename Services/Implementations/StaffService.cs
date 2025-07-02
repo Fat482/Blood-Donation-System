@@ -95,28 +95,14 @@ namespace DuyBranch.Services.Implementations
             }
             catch (DbUpdateException ex)
             {
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-                Console.WriteLine($"Database error registering staff: {ex.InnerException?.Message ?? ex.Message}");
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error registering staff: {ex.Message}");
-                throw;
-=======
->>>>>>> Stashed changes
-                await transaction.RollbackAsync();
+
                 Console.WriteLine($"Nhân viên đăng ký cơ sở dữ liệu lỗi: {ex.InnerException?.Message ?? ex.Message}");
-                return false;
+                throw;
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 Console.WriteLine($"Lỗi đăng ký nhân viên: {ex.Message}");
-                return false;
->>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+                throw;
             }
         }
     }

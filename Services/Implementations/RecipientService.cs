@@ -111,31 +111,17 @@ namespace DuyBranch.Services.Implementations
             }
             catch (DbUpdateException ex)
             {
-                
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-                Console.WriteLine($"Database error registering recipient: {ex.InnerException?.Message ?? ex.Message}");
-                throw;
-=======
->>>>>>> Stashed changes
+
                 Console.WriteLine($"Lỗi cơ sở dữ liệu đăng ký người nhận máu: {ex.InnerException?.Message ?? ex.Message}");
-                return false;
->>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+                throw;
+
             }
             catch (Exception ex)
             {
-                
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-                Console.WriteLine($"Error registering recipient: {ex.Message}");
-                throw;
-=======
->>>>>>> Stashed changes
+
                 Console.WriteLine($"Lỗi đăng ký người nhận máu: {ex.Message}");
-                return false;
->>>>>>> dab0244fe3dd097d78424fe4ff05c1d6de42a7dd
+                throw;
+
             }
         }
 
