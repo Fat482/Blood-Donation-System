@@ -1,18 +1,22 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
+using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 [ApiController]
 [Route("api/[controller]")]
 public class ArticleController : ControllerBase
 {
-    private readonly IArticleService _context;
+    private readonly IArticleService _articleService;
 
-    public ArticleController(IArticleService context)
+    public ArticleController(IArticleService articleService)
     {
-        _context = context;
+        _articleService = articleService;
     }
 
     /// <summary>
@@ -22,7 +26,10 @@ public class ArticleController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var articles = await _context.GetAllAsync();
+        bool isStaff = User.Identity?.IsAuthenticated == true &&
+                   (User.IsInRole("Staff") || User.IsInRole("Admin"));
+
+        var articles = await _articleService.GetAllAsync(isStaff);
         return Ok(articles);
     }
 
@@ -34,32 +41,37 @@ public class ArticleController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var article = await _context.GetByIdAsync(id);
-        return article == null ? NotFound() : Ok(article);
-    }
+        bool isStaff = User.Identity?.IsAuthenticated == true &&
+                  (User.IsInRole("Staff") || User.IsInRole("Admin"));
 
+        var article = await _articleService.GetByIdAsync(id, isStaff);
+        if (article == null)
+            return NotFound("Article not found or not available.");
+
+        return Ok(article);
+    }
     /// <summary>
     /// Creates a new article.
     /// </summary>
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateArticleDto dto)
+    [Authorize]
+    public async Task<IActionResult> Create([FromBody] CreateArticleDTO dto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var article = new Article
-        {
-            Title = dto.Title,
-            Content = dto.Content,
-            UserId = dto.UserId,
-            Category = dto.Category,
-            CreatedAt = DateTime.UtcNow
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null)
+            return Unauthorized("You must be logged in to create an article.");
 
-        };
+        var role = User.IsInRole("Staff") ? "Staff" : "Member"; // hoặc lấy role từ claim
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        if (role == null)
+            return Unauthorized("You must be logged in to create an article.");
 
-        var created = await _context.CreateAsync(article);
+        var created = await _articleService.CreateAsync(dto, role, userId);
 
         return CreatedAtAction(nameof(GetById), new { id = created.ArticleId }, created);
     }
@@ -71,24 +83,38 @@ public class ArticleController : ControllerBase
     /// <param name="dto"></param>
     /// <returns></returns>
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateArticle(int id, [FromBody] ArticleUpdateDto dto)
+    [Authorize(Roles = "Staff,Admin")]
+    public async Task<IActionResult> UpdateArticle(int id, [FromBody] UpdateArticleDTO dto)
     {
-        var article = await _context.GetByIdAsync(id);
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+        var isStaff = User.IsInRole("Staff") || User.IsInRole("Admin");
+          
+        var updated = await _articleService.UpdateAsync(id, dto);
 
-        if (article == null)
+        if (!updated)
+            return BadRequest("You are not authorized to update this article or the article does not exist.");
+
+        return Ok("Article updated successfully.");
+    }
+
+    /// <summary>
+    /// Approves an article by its ID.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    [HttpPut("{id}/status")]
+    [Authorize(Roles = "Staff,Admin")]
+    public async Task<IActionResult> Approve(int id, [FromQuery] ArticleApprovalStatusEnum status)
+    {
+        var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value); 
+
+        var success = await _articleService.ApproveOrRejectAsync(id, status.ToString(), staffId);
+        if (!success)
             return NotFound();
 
-        // Gán dữ liệu mới
-        article.Title = dto.Title;
-        article.Content = dto.Content;
-        article.Category = dto.Category;
-        article.UserId = dto.UserId;
-        article.UpdatedAt = DateTime.UtcNow;
-
-        await _context.UpdateAsync(id, dto);
-
-        return NoContent();
+        return Ok("The article status has been updated successfully.");
     }
+
 
     /// <summary>
     /// Deletes an article by its ID.
@@ -96,14 +122,18 @@ public class ArticleController : ControllerBase
     /// <param name="id"></param>
     /// <returns></returns>
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Staff,Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        var article = await _context.GetByIdAsync(id);
+        bool isStaff = User.Identity?.IsAuthenticated == true &&
+                   (User.IsInRole("Staff") || User.IsInRole("Admin"));
+
+        var article = await _articleService.GetByIdAsync(id, isStaff);
         if (article == null)
             return NotFound();
 
-        await _context.DeleteAsync(id);
-        return NoContent();
+        await _articleService.DeleteAsync(id);
+        return Ok("Article deleted successfully.");
     }
 
 

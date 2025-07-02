@@ -3,16 +3,16 @@
 namespace DuyBranch.Models.DTO
 {
 
-    public class CreateArticleDto
+    public class CreateArticleDTO
     {
-        [Required(ErrorMessage = "Tiêu đề là bắt buộc.")]
-        [MaxLength(200, ErrorMessage = "Tiêu đề không được vượt quá 200 ký tự.")]
-        public string Title { get; set; }
+        [Required(ErrorMessage = "Title is required.")]
+        [MaxLength(200, ErrorMessage = "Title must not exceed 200 characters.")]
+        public string Title { get; set; } = null!;
 
-        public string Content { get; set; }
+        [Required(ErrorMessage = "Content is required.")]
+        public string Content { get; set; } = null!;
 
-        [Required(ErrorMessage = "AuthorId là bắt buộc.")]
-        public int UserId { get; set; }
+        [MaxLength(50, ErrorMessage = "Category must not exceed 50 characters.")]
         public string? Category { get; set; }
     }
-}
+}   

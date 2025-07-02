@@ -54,9 +54,14 @@ namespace DuyBranch.Services
             };
         }
 
-        public async Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync()
+        public async Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync(int userId, string role)
         {
             var requests = await _bloodRequestRepository.GetAllBloodRequestsAsync();
+
+            if (role == "Member")
+            {
+                requests = requests.Where(r => r.RecipientId == userId).ToList();
+            }
 
             var result = new List<BloodRequestDTO>();
 
@@ -165,7 +170,7 @@ namespace DuyBranch.Services
             return true;
         }
 
-        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string note)
+        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId,BloodRequestApprovalStatusEnum status, string note)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
             if (request == null || request.Status != BloodRequestStatus.Pending.ToString())
@@ -182,11 +187,6 @@ namespace DuyBranch.Services
             }
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
-            //var compatibleTypes = compatibility.CanReceiveFromList
-            //    .Where(x => x.IsRbcCompatible)
-            //    .Select(x => x.MatchWithBloodType)
-            //    .ToList();
-
             var compatibleTypes = compatibility.CanReceiveFromList
             .Where(x => x.IsRbcCompatible || x.IsPLasmaCompatible || x.IsPlateletsCompatible)
             .Select(x => x.MatchWithBloodType)
