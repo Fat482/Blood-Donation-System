@@ -59,7 +59,7 @@ namespace DuyBranch.Controllers
             return Ok(list);
         }
         /// <summary>
-        /// Deletes a user profile by its ID, accessible only to staff members.
+        /// Deletes a user profile by its ID. This action is restricted to staff members.
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>

@@ -11,7 +11,7 @@ namespace DuyBranch.Controllers
         private readonly IDashboardService _svc;
         public DashboardController(IDashboardService svc) => _svc = svc;
 
-        /
+        
         /// <summary>
         /// Retrieves the total number of donations grouped by month for a specific year.
         /// </summary>
