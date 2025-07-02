@@ -58,4 +58,6 @@ public partial class User
     public virtual Staff? Staff { get; set; }
 
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
+    public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
 }

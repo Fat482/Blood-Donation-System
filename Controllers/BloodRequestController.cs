@@ -33,9 +33,13 @@ namespace DuyBranch.Controllers
         /// <returns></returns>
         //[Authorize(Roles = "Staff")]
         [HttpGet]
+        [Authorize]
         public async Task<IActionResult> GetAllBloodRequests()
         {
-            var bloodRequests = await _bloodRequestService.GetAllBloodRequestsAsync();
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var role = User.IsInRole("Staff") || User.IsInRole("Admin") ? "Staff" : "Member";
+
+            var bloodRequests = await _bloodRequestService.GetAllBloodRequestsAsync(userId, role);
             return Ok(bloodRequests);
         }
 
@@ -44,7 +48,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBloodRequest(int id)
         {
@@ -61,7 +65,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
@@ -101,7 +105,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> CancelBloodRequest(int id)
         {
@@ -118,7 +122,7 @@ namespace DuyBranch.Controllers
         /// <param name="id"></param>
         /// <param name="dto"></param>
         /// <returns></returns>
-        //[Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
         {
@@ -135,11 +139,11 @@ namespace DuyBranch.Controllers
         /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPost("approve/{id}")]
-        public async Task<IActionResult> ApproveBloodRequest(int id, [FromBody] ApproveBloodRequestDTO dto)
+        public async Task<IActionResult> ApproveBloodRequest(int id, [FromQuery] ApproveBloodRequestDTO dto)
         {
             var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-            var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Notes);
+            var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
             if (!result) return BadRequest("Approval failed");
 
             return Ok("Request approved and transfusion recorded successfully");
@@ -159,18 +163,6 @@ namespace DuyBranch.Controllers
                 return NotFound("Recipient not found.");
 
             return Ok(recipient);
-        }
-
-
-        /// <summary>
-        /// Get all status options for blood requests
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("status-options")]
-        public IActionResult GetStatusOptions()
-        {
-            var statuses = Enum.GetNames(typeof(BloodRequestStatus));
-            return Ok(statuses);
         }
 
         /// <summary>
@@ -200,6 +192,17 @@ namespace DuyBranch.Controllers
                 });
 
             return Ok(types);
+        }
+
+        /// <summary>
+        /// Get al blood request approval status options
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("approval-status-options")]
+        public IActionResult GetApprovalStatusOptions()
+        {
+            var options = Enum.GetNames(typeof(BloodRequestApprovalStatusEnum));
+            return Ok(options); // ["Approved", "Rejected"]
         }
 
     }

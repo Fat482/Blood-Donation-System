@@ -1,0 +1,49 @@
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
+namespace DuyBranch.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class CommentController : ControllerBase
+    {
+        private readonly ICommentService _service;
+
+        public CommentController(ICommentService service)
+        {
+            _service = service;
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> Create([FromBody] CommentCreateDTO dto)
+        {
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var result = await _service.AddAsync(dto, userId);
+            return Ok(result);
+        }
+
+        [HttpGet("article/{articleId}")]
+        public async Task<IActionResult> GetByArticle(int articleId)
+        {
+            var result = await _service.GetByArticleIdAsync(articleId);
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var isAdmin = User.IsInRole("Admin") || User.IsInRole("Staff");
+
+            var success = await _service.DeleteAsync(id, userId, isAdmin);
+            return success ? Ok("Comment deleted.") : BadRequest("Not allowed to delete this comment.");
+        }
+    }
+
+}
