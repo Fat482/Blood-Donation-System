@@ -30,6 +30,11 @@ namespace DuyBranch.Controllers
         // ------------------------------------------------------------------
         // Blood Request Endpoints
         // ------------------------------------------------------------------
+
+        /* 
+         * Summary: Create a new blood request.
+         * Example: POST api/blooddonations/requests
+         */
         [HttpPost("requests")]
         public async Task<IActionResult> CreateRequest([FromBody] BloodRequestDTO dto)
         {
@@ -37,6 +42,10 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetRequest), new { id }, new { id });
         }
 
+        /* 
+         * Summary: Retrieve a blood request by its ID.
+         * Example: GET api/blooddonations/requests/1
+         */
         [HttpGet("requests/{id:int}")]
         public async Task<IActionResult> GetRequest(int id)
         {
@@ -47,6 +56,11 @@ namespace DuyBranch.Controllers
         // ------------------------------------------------------------------
         // Schedule Endpoints
         // ------------------------------------------------------------------
+
+        /* 
+         * Summary: Schedule a blood donation.
+         * Example: POST api/blooddonations/schedules
+         */
         [HttpPost("schedules")]
         public async Task<IActionResult> ScheduleDonation([FromBody] ScheduleDonationDTO dto)
         {
@@ -54,6 +68,10 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetSchedule), new { id }, new { id });
         }
 
+        /* 
+         * Summary: Retrieve a donation schedule by its ID.
+         * Example: GET api/blooddonations/schedules/1
+         */
         [HttpGet("schedules/{id:int}")]
         public async Task<IActionResult> GetSchedule(int id)
         {
@@ -64,6 +82,11 @@ namespace DuyBranch.Controllers
         // ------------------------------------------------------------------
         // Donation Endpoints
         // ------------------------------------------------------------------
+
+        /* 
+         * Summary: Record a new blood donation.
+         * Example: POST api/blooddonations/donations
+         */
         [HttpPost("donations")]
         public async Task<IActionResult> RecordDonation([FromBody] RecordDonationDTO dto)
         {
@@ -71,6 +94,10 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetDonation), new { id }, new { id });
         }
 
+        /* 
+         * Summary: Retrieve a donation by its ID.
+         * Example: GET api/blooddonations/donations/1
+         */
         [HttpGet("donations/{id:int}")]
         public async Task<IActionResult> GetDonation(int id)
         {

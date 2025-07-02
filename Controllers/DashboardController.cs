@@ -11,17 +11,26 @@ namespace DuyBranch.Controllers
         private readonly IDashboardService _svc;
         public DashboardController(IDashboardService svc) => _svc = svc;
 
-        /* GET api/dashboard/donations?year=2025 */
+        /* 
+         * Summary: Get the total number of donations for each month in a given year.
+         * Example: GET api/dashboard/donations?year=2025
+         */
         [HttpGet("donations")]
         public async Task<IActionResult> GetDonationsByMonth([FromQuery] int year)
             => Ok(await _svc.GetDonationsByMonthAsync(year));
 
-        /* GET api/dashboard/inventory?area=HCM */
+        /* 
+         * Summary: Get the blood inventory data for a specific area (e.g., HCM).
+         * Example: GET api/dashboard/inventory?area=HCM
+         */
         [HttpGet("inventory")]
         public async Task<IActionResult> GetInventory([FromQuery] string? area)
             => Ok(await _svc.GetInventoryByAreaAsync(area));
 
-        /* GET api/dashboard/reports/donations?from=2025-01-01&to=2025-12-31 */
+        /* 
+         * Summary: Export a report of donations between two dates to an Excel file.
+         * Example: GET api/dashboard/reports/donations?from=2025-01-01&to=2025-12-31
+         */
         [HttpGet("reports/donations")]
         public async Task<IActionResult> ExportDonationsExcel([FromQuery] DateOnly from,
                                                               [FromQuery] DateOnly to)
