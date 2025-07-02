@@ -31,11 +31,11 @@ namespace DuyBranch.Controllers
             var result = await _donorService.RegisterDonorAsync(dto);
             if (result)
             {
-                return Ok(new { message = "Donor registered successfully." });
+                return Ok(new { message = "Đăng kí người hiến máu thành công." });
             }
             else
             {
-                return BadRequest(new { message = "Failed to register donor. Please try again." });
+                return BadRequest(new { message = "Đăng kí người hiến máu thất bại. Vui lòng thử lại." });
             }
         }
         

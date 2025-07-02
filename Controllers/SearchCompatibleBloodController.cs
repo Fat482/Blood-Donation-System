@@ -28,12 +28,12 @@ namespace DuyBranch.Controllers
             }
             if (string.IsNullOrEmpty(bloodType))
             {
-                return BadRequest("Blood type is required!!!");
+                return BadRequest("Yêu cầu nhóm máu!");
             }
             var result = _bloodCompatibilityService.GetBloodCompatibility(bloodType);
             if((result.CanDonateToList == null || !result.CanDonateToList.Any()) && (result.CanReceiveFromList==null || !result.CanReceiveFromList.Any()))
             {
-                return NotFound("No compatible blood types found!!!");
+                return NotFound("Không tìm thấy nhóm máu tương thích!");
             }
             return Ok(result);
         }

@@ -21,7 +21,7 @@ namespace DuyBranch.Services.Implementations
         {
             if (userId <= 0)
             {
-                throw new ArgumentException("Invalid user ID.");
+                throw new ArgumentException("ID người dùng không hợp lệ.");
             }
 
             var donor = await _reminderRepository.GetDonorByUserIdAsync(userId);
@@ -31,7 +31,7 @@ namespace DuyBranch.Services.Implementations
                 return new DonationEligibilityDTO
                 {
                     CanDonateAgain = false,
-                    Message = "You have no blood donation history. You can donate blood now!",
+                    Message = "Bạn chưa có lịch sử hiến máu. Bạn có thể hiến máu ngay bây giờ!",
                     LastDonationDate = null,
                     NextEligibleDate = null,
                     IsReminderSent = false
@@ -52,13 +52,13 @@ namespace DuyBranch.Services.Implementations
             if (daysSinceLastDonation >= 84)
             {
                 result.CanDonateAgain = true;
-                result.Message = "You can donate blood now!";
+                result.Message = "Bạn có thể hiến máu ngay bây giờ!";
                 result.IsReminderSent = await SaveReminderAsync(donor.UserId, result.Message);
             }
             else
             {
                 result.CanDonateAgain = false;
-                result.Message = $"You need to wait more {84 - (int)daysSinceLastDonation} days to be eligible to donate blood.";
+                result.Message = $"Bạn cần đợi thêm {84 - (int)daysSinceLastDonation} ngày để đủ điều kiện hiến máu.";
                 result.IsReminderSent = false;
             }
 

@@ -34,8 +34,8 @@ namespace DuyBranch.Controllers
             bool success = await _workshiftService.AssignWorkshiftAsync(dto);
 
             return success
-                ? Ok("Workshift assigned successfully.")
-                : BadRequest("Failed to assign workshift.");
+                ? Ok("Đã giao ca làm việc thành công")
+                : BadRequest("Không thể chỉ định ca làm việc.");
         }
 
         /// <summary>

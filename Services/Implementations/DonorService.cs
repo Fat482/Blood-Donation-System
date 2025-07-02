@@ -100,19 +100,19 @@ namespace DuyBranch.Services.Implementations
                     Email = newUser.Email,
                     BloodType = dto.BloodType,
                 };
-                await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
+                await _emailTempRenderer.SendRenderedEmailTemplateAsync("Chào mừng", newUser.Email, model);
                 return true;
             }
             catch (DbUpdateException ex)
             {
                
-                Console.WriteLine($"Database error registering donor: {ex.InnerException?.Message ?? ex.Message}");
+                Console.WriteLine($"Lỗi cơ sở dữ liệu khi đăng ký người hiến máu: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
             }
             catch (Exception ex)
             {
                
-                Console.WriteLine($"Error registering donor: {ex.Message}");
+                Console.WriteLine($"Lỗi đăng ký người hiến máu: {ex.Message}");
                 return false;
             }
         }

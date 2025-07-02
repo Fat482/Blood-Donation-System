@@ -105,20 +105,20 @@ namespace DuyBranch.Services.Implementations
                     Email = newUser.Email,
                     BloodType = dto.BloodType,
                 };
-                await _emailTempRenderer.SendRenderedEmailTemplateAsync("Welcome", newUser.Email, model);
+                await _emailTempRenderer.SendRenderedEmailTemplateAsync("Chào mừng", newUser.Email, model);
 
                 return true;
             }
             catch (DbUpdateException ex)
             {
                 
-                Console.WriteLine($"Database error registering recipient: {ex.InnerException?.Message ?? ex.Message}");
+                Console.WriteLine($"Lỗi cơ sở dữ liệu đăng ký người nhận máu: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
             }
             catch (Exception ex)
             {
                 
-                Console.WriteLine($"Error registering recipient: {ex.Message}");
+                Console.WriteLine($"Lỗi đăng ký người nhận máu: {ex.Message}");
                 return false;
             }
         }
@@ -127,7 +127,7 @@ namespace DuyBranch.Services.Implementations
         {
             if (id <= 0)
             {
-                throw new ArgumentException("Invalid recipient ID", nameof(id));
+                throw new ArgumentException("ID người nhận máu không hợp lệ", nameof(id));
             }
             return await _recipientRepository.GetRecipientByUserIdAsync(id);
         }

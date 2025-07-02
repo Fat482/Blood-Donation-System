@@ -34,7 +34,7 @@ namespace DuyBranch.Controllers
             var result = await _jwtService.AuthenticateAsync(loginDTO);
             if (result == null)
             {
-                return Unauthorized("Invalid credentials");
+                return Unauthorized("Định danh không hợp lệ!");
             }
 
             return Ok(result);
@@ -52,10 +52,10 @@ namespace DuyBranch.Controllers
             var token = HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
 
             if (string.IsNullOrEmpty(token))
-                return BadRequest("No token provided");
+                return BadRequest("Không có token");
 
             await logoutService.InvalidateTokenAsync(token);
-            return Ok(new { message = "Logged out successfully" });
+            return Ok(new { message = "Đăng xuất thành công" });
         }
 
 

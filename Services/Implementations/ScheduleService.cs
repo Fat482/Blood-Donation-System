@@ -40,7 +40,7 @@ namespace DuyBranch.Services.Implementations
 
             if (hasConflict)
             {
-                return "Schedule conflict detected. Please choose a different time.";
+                return "Đã phát hiện xung đột lịch trình. Vui lòng chọn thời gian khác.";
             }
             if (dto.Role == "Donor")
             {
@@ -50,7 +50,7 @@ namespace DuyBranch.Services.Implementations
                     var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) - lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
                     if (daysSinceLast < 84)
                     {
-                        return $"You must wait at least 84 days between donations. Last donation was on {lastDonation.Date}.";
+                        return $"Bạn phải đợi ít nhất 84 ngày giữa các lần hiến tặng. Lần hiến tặng cuối cùng là vào {lastDonation.Date}.";
                     }
                 }
             }
@@ -59,7 +59,7 @@ namespace DuyBranch.Services.Implementations
 
             if (selectedStaff == null)
             {
-                return "No staff is on duty for this timeslot and location.";
+                return "Không có nhân viên trực trong khoảng thời gian và địa điểm này.";
             }
 
             var schedule = new Schedule
@@ -79,7 +79,7 @@ namespace DuyBranch.Services.Implementations
             await _scheduleRepository.AddScheduleAsync(schedule);
             bool success = await _scheduleRepository.SaveChangesAsync();
 
-            return success ? "Schedule successfully created." : "Failed to save schedule.";
+            return success ? "Lịch trình được tạo thành công." : "Lịch trình đăng kí thất bại";
         }
 
         public async Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate)

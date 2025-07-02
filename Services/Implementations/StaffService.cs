@@ -89,8 +89,8 @@ namespace DuyBranch.Services.Implementations
                     await transaction.CommitAsync();
                     await _emailService.SendEmailAsync(
                         toEmail: dto.Email,
-                        subject: "Welcome to Blood Management Community!",
-                        body: $"Dear {dto.FullName},\n\nThank you for registering as a staff with Blood Donation System. Your support is invaluable to us and the community.\n\nBest regards,\nTeam Leader"
+                        subject: "Chào mừng đến với Cộng đồng Quản lý Máu",
+                        body: $"Kính gửi {dto.FullName},\n\nCảm ơn bạn đã đăng ký làm nhân viên của Hệ thống hiến máu. Sự ủng hộ của bạn vô cùng quý giá đối với chúng tôi và cộng đồng.\n\nTrân trọng,\nTrưởng nhóm"
                     );
                     return true;
                 }
@@ -101,13 +101,13 @@ namespace DuyBranch.Services.Implementations
             catch (DbUpdateException ex)
             {
                 await transaction.RollbackAsync();
-                Console.WriteLine($"Database error registering staff: {ex.InnerException?.Message ?? ex.Message}");
+                Console.WriteLine($"Nhân viên đăng ký cơ sở dữ liệu lỗi: {ex.InnerException?.Message ?? ex.Message}");
                 return false;
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                Console.WriteLine($"Error registering staff: {ex.Message}");
+                Console.WriteLine($"Lỗi đăng ký nhân viên: {ex.Message}");
                 return false;
             }
         }

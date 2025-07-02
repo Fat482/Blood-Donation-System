@@ -66,7 +66,7 @@ namespace DuyBranch.Controllers
             await _bloodInventoryService.AddUnitAsync(dto);
             return Ok(new 
             { 
-                message = "Blood unit added successfully." 
+                message = "Đơn vị máu đã được thêm thành công." 
             });
         }
 
@@ -82,7 +82,7 @@ namespace DuyBranch.Controllers
             await _bloodInventoryService.UpdateStatusAsync(id, status);
             return Ok(new 
             { 
-                message = "Status updated successfully." 
+                message = "Cập nhật trạng thái thành công." 
             });
         }
 
@@ -96,7 +96,7 @@ namespace DuyBranch.Controllers
             await _bloodInventoryService.AutoExpireUnitsAsync();
             return Ok(new 
             { 
-                message = "Expired units updated." 
+                message = "Cập nhật đơn vị hết hạn thành công." 
             });
         }
 

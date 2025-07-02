@@ -73,18 +73,18 @@ namespace DuyBranch.Controllers
 
             string subject = "Blood Request Confirmation";
             string body = $@"
-                <p>Dear {createdRequest.RecipientFullName},</p>
+                <p>Kính gửi {createdRequest.RecipientFullName},</p>
 
-                <p>Your blood request has been successfully submitted.</p>
+                <p>Yêu cầu máu của bạn đã được gửi thành công.</p>
 
                 <p><strong>Details:</strong><br/>
-                - Blood Type: {createdRequest.BloodType}<br/>
-                - Quantity: {createdRequest.Quantity}<br/>
-                - Emergency Level: {createdRequest.EmergencyLevel}<br/>
-                - Status: {createdRequest.Status}<br/>
-                - Request Date: {createdRequest.RequestDate:yyyy-MM-dd}</p>
+                - Nhóm máu: {createdRequest.BloodType}<br/>
+                - Số lượng: {createdRequest.Quantity}<br/>
+                - Mức độ khẩn cấp: {createdRequest.EmergencyLevel}<br/>
+                - Trạng thái: {createdRequest.Status}<br/>
+                - Ngày gửi yêu cầu: {createdRequest.RequestDate:yyyy-MM-dd}</p>
 
-                <p>Thank you.</p>
+                <p>Cám ơn.</p>
             ";
             await _emailService.SendEmailAsync(
                    createdRequest.RecipientEmail,

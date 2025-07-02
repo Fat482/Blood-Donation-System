@@ -22,7 +22,7 @@ namespace DuyBranch.Services.Implementations
         {
             var staff = await _userRepository.GetStaffByIdAsync(dto.StaffId);
             if (staff == null || (staff.Position != "Doctor" && staff.Position != "Nurse"))
-                throw new ArgumentException("Staff must be Doctor or Nurse.");
+                throw new ArgumentException("Nhân viên phải là Bác sĩ hoặc Y tá.");
 
             var existingWorkshifts = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, dto.StartTime, dto.EndTime, dto.Location);
 
@@ -34,9 +34,9 @@ namespace DuyBranch.Services.Implementations
             int nurseCount = staffList.Count(s => s.Position == "Nurse");
 
             if (staff.Position == "Doctor" && doctorCount >= 1)
-                throw new InvalidOperationException("Only one doctor per shift is allowed in this room.");
+                throw new InvalidOperationException("Mỗi ca chỉ được phép có một bác sĩ vào phòng này.");
             if (staff.Position == "Nurse" && nurseCount >= 2)
-                throw new InvalidOperationException("Only two nurses per shift are allowed in this room.");
+                throw new InvalidOperationException("Chỉ có hai y tá được phép vào phòng này mỗi ca.");
 
             var schedule = new Schedule
             {

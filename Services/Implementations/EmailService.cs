@@ -30,7 +30,7 @@ namespace DuyBranch.Services.Implementations
                 EnableSsl = true
             };
             await smtp.SendMailAsync(mail);
-            Console.WriteLine($"Email sent to {toEmail} with subject: {subject}.");
+            Console.WriteLine($"Email gửi tới {toEmail} với chủ đề: {subject}.");
         }
     }
 }

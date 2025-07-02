@@ -35,11 +35,11 @@ namespace DuyBranch.Services.Implementations
                     .Where(r => r.UserId == UserId)
                     .Select(r => r.BloodType)
                     .FirstOrDefaultAsync();
-                if (recipientBloodType == null) throw new InvalidOperationException("Recipient chưa khai báo nhóm máu");
+                if (recipientBloodType == null) throw new InvalidOperationException("Người nhận máu chưa khai báo nhóm máu");
             }
             else
             {
-                if (string.IsNullOrEmpty(inputBloodType)) throw new ArgumentException("Staff phải nhập bloodType");
+                if (string.IsNullOrEmpty(inputBloodType)) throw new ArgumentException("Nhân viên phải nhập nhóm máu");
                 recipientBloodType = inputBloodType;
             }
 

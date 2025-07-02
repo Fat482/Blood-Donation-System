@@ -27,7 +27,7 @@ namespace DuyBranch.Controllers
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value; 
             if (string.IsNullOrEmpty(userId) || !int.TryParse(userId, out int parsedUserId))
             {
-                return BadRequest("Invalid user ID.");
+                return BadRequest("ID người dùng không hợp lệ.");
             }
             try
             {
@@ -36,7 +36,7 @@ namespace DuyBranch.Controllers
             }
             catch (Exception)
             {
-                return StatusCode(500, "An error occurred while checking donation reminder.");
+                return StatusCode(500, "Đã có lỗi xảy ra khi kiểm tra thông báo hiến máu.");
             }
         }
     }

@@ -32,11 +32,11 @@ namespace DuyBranch.Controllers
             var result = await _recipientService.RegisterRecipientAsync(dto);
             if (result)
             {
-                return Ok(new { message = "Recipient registered successfully." });
+                return Ok(new { message = "Đăng kí người nhận máu thành công." });
             }
             else
             {
-                return BadRequest(new { message = "Failed to register recipient. Please try again!!!!" });
+                return BadRequest(new { message = "Đăng kí người nhận máu thất bại. Vui lòng thử lại." });
             }
 
         }
@@ -53,7 +53,7 @@ namespace DuyBranch.Controllers
             var userId = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
             if (userId == null || !int.TryParse(userId.Value, out int recipientUserId))
             {
-                return Unauthorized(new { message = "Invalid token or user ID not found." });
+                return Unauthorized(new { message = "Token không hợp lệ hoặc ID người dùng không tìm thấy." });
             }
             var result = await _donorSearchService.FindMatchingDonorsAsync(recipientUserId, rangeInKm, address, User, bloodType);
             return Ok(result);

@@ -62,7 +62,7 @@ public class ArticleRepository : IArticleRepository
         var article = await _context.Articles.FindAsync(id);
 
         if (article == null)
-            throw new InvalidOperationException("Article not found");
+            throw new InvalidOperationException("Không tìm thấy bài viết");
 
         article.Title = dto.Title;
         article.Content = dto.Content;

@@ -18,7 +18,7 @@ namespace DuyBranch.Services.Implementations
             var existing = await _emailRepository.GetByNameAsync(emailTemplate.Name);
             if (existing != null)
             {
-                throw new InvalidOperationException("Template name already exists.");
+                throw new InvalidOperationException("Tên mẫu đã tồn tại.");
             }
             var entity = new EmailTemplate
             {

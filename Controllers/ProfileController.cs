@@ -36,7 +36,7 @@ namespace DuyBranch.Controllers
             int userId = GetUserId();
             bool ok = await _memProfileService.UpdateOwnProfileAsync(userId, dto);
 
-            return ok ? Ok("Cập nhật thành công") : BadRequest("Update failed");
+            return ok ? Ok("Cập nhật thành công") : BadRequest("Cập nhật thất bại");
         }
         [HttpGet]
         [Authorize(Roles = "Staff")]

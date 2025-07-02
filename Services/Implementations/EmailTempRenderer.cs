@@ -20,7 +20,7 @@ namespace DuyBranch.Services.Implementations
             var tpl = await _emailTempService.GetByNameAsync(templateName);
             if (tpl == null)
             {
-                _logger.LogWarning($"Email template '{templateName}' not found.");
+                _logger.LogWarning($"Mẫu email '{templateName}' không tìm thấy.");
                 return false;
             }
             try
@@ -34,7 +34,7 @@ namespace DuyBranch.Services.Implementations
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Error rendering or sending email template: {templateName}");
+                _logger.LogError(ex, $"Lỗi khi hiển thị hoặc gửi mẫu email: {templateName}");
                 return false;
             }
         }

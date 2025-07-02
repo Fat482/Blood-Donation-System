@@ -170,14 +170,14 @@ namespace DuyBranch.Services
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
             if (request == null || request.Status != BloodRequestStatus.Pending.ToString())
             {
-                Console.WriteLine("Request null hoặc không ở trạng thái Pending");
+                Console.WriteLine("Yêu cầu rỗng hoặc không ở trạng thái đang chờ xử lí");
                 return false;
             }
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(request.RecipientId);
             if (recipient == null)
             {
-                Console.WriteLine("Recipient không tồn tại");
+                Console.WriteLine("Người nhận máu không tồn tại");
                 return false;
             }
 
@@ -217,7 +217,7 @@ namespace DuyBranch.Services
                     RecipientId = request.RecipientId,
                     StaffId = staffId,
                     TransfusionDate = DateOnly.FromDateTime(DateTime.Now),
-                    Notes = string.IsNullOrWhiteSpace(note) ? $"Auto-approved for request #{request.RequestId}" : note,
+                    Notes = string.IsNullOrWhiteSpace(note) ? $"Tự động chấp thuận cho yêu cầu #{request.RequestId}" : note,
                     RequestId = request.RequestId
                 };
 
