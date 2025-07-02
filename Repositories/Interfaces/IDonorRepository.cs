@@ -5,10 +5,10 @@ namespace DuyBranch.Repositories.Interfaces
 {
     public interface IDonorRepository
     {
-        Task<User?> GetUserByEmailAsync(string email);
-        Task AddUserAsync(User user);
-        Task AddUserRoleAsync(UserRole userRole);
-        Task AddDonorAsync(Donor donor);
-        Task<bool> SaveChangesAsync();
+        //Task<User?> GetUserByEmailAsync(string email);
+        //Task AddUserAsync(User user);
+        //Task AddUserRoleAsync(UserRole userRole);
+        //Task AddDonorAsync(Donor donor);
+        //Task<bool> SaveChangesAsync();
     }
 }
