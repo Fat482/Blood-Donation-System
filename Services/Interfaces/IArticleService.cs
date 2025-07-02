@@ -5,11 +5,13 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IArticleService
     {
-        Task<IEnumerable<ArticleDto>> GetAllAsync();
-        Task<ArticleDto?> GetByIdAsync(int id);
-        Task<Article> CreateAsync(Article article);
-        Task UpdateAsync(int id, ArticleUpdateDto dto);
-        Task DeleteAsync(int id);
+        Task<List<ArticleDTO>> GetAllAsync(bool isStaff);
+        Task<ArticleDTO?> GetByIdAsync(int id, bool isStaff);
+        Task<ArticleDTO> CreateAsync(CreateArticleDTO dto, string role, int userId);
+        Task<bool> UpdateAsync(int id, UpdateArticleDTO dto);
+        Task <bool> DeleteAsync(int articleId);
+        Task<bool> ApproveOrRejectAsync(int articleId, string status, int staffId);
+        Task<Article?> GetEntityByIdAsync(int id);
     }
 
 }

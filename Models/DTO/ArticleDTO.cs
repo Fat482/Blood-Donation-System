@@ -1,6 +1,8 @@
-﻿namespace DuyBranch.Models.DTO
+﻿using DuyBranch.Models.Enums;
+
+namespace DuyBranch.Models.DTO
 {
-    public class ArticleDto
+    public class ArticleDTO
     {
         public int ArticleId { get; set; }
         public string Title { get; set; } = null!;
@@ -10,5 +12,6 @@
         public DateTime? UpdatedAt { get; set; }
         public string? Category { get; set; }
         public string UserFullName { get; set; } = null!; 
+        public ArticleStatusEnum Status { get; set; }
     }
 }

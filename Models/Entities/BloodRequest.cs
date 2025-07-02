@@ -7,7 +7,6 @@ namespace DuyBranch.Models.Entities;
 [Table("BloodRequest")]
 public partial class BloodRequest
 {
-
     public int RequestId { get; set; }
     public int RecipientId { get; set; }
     public string BloodType { get; set; } = null!;
