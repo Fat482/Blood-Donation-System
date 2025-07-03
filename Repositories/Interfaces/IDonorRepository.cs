@@ -10,6 +10,6 @@ namespace DuyBranch.Repositories.Interfaces
         //Task AddUserRoleAsync(UserRole userRole);
         //Task AddDonorAsync(Donor donor);
         //Task<bool> SaveChangesAsync();
-        //Task<List<DateTime>?> GetDonationHistory(int id);
+        Task<List<DateOnly>?> GetDonationHistory(int id);
     }
 }

@@ -14,21 +14,21 @@ namespace DuyBranch.Repositories.Implementations
             _context = context;
         }
 
-        //public async Task<List<DateTime>?> GetDonationHistory(int id)
-        //{
-        //    var user = await _context.Users
-        //    .Include(u => u.DonationProcess)
-        //    .FirstOrDefaultAsync(u => u.UserId == id);
+        public async Task<List<DateOnly>?> GetDonationHistory(int id)
+        {
+            var user = await _context.Users
+            .Include(u => u.DonationProcessDonors)
+            .FirstOrDefaultAsync(u => u.UserId == id);
 
-        //    if (user == null || user.DonationProcess == null)
-        //        return null;
+            if (user == null || user.DonationProcessDonors == null)
+                return null;
 
-        //    var donationDates = user.DonationProcess
-        //        .Select(dp => dp.DonationDate)
-        //        .ToList();
+            var donationDates = user.DonationProcessDonors
+                .Select(dp => dp.DonationDate)
+                .ToList();
 
-        //    return donationDates;
-        //}
+            return donationDates;
+        }
 
         //public async Task<User?> GetUserByEmailAsync(string email)
         //{

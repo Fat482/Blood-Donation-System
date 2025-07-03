@@ -8,10 +8,12 @@ namespace DuyBranch.Services.Implementations
     public class MemProfileService : IMemProfileService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IDonorRepository _donorRepository;
         private readonly IGeocodingService _geocodingService;
-        public MemProfileService(IUserRepository userRepository, IGeocodingService geocodingService)
+        public MemProfileService(IUserRepository userRepository, IDonorRepository donorRepository, IGeocodingService geocodingService)
         {
             _userRepository = userRepository;
+            _donorRepository = donorRepository;
             _geocodingService = geocodingService;
         }
 
@@ -93,6 +95,7 @@ namespace DuyBranch.Services.Implementations
         public async Task<UserProfileDTO?> ViewOwnProfileAsync(int id)
         {
             var user = await _userRepository.GetByIdWithDetailsAsync(id);
+            var donationHistory = await _donorRepository.GetDonationHistory(user.UserId);
             if (user == null) return null;
             return new UserProfileDTO
             {
@@ -103,7 +106,7 @@ namespace DuyBranch.Services.Implementations
                 Gender = user.Gender,
                 Address = user.Address,
                 Phone = user.Phone,
-                LastDonationDate = user.Donor?.LastDonationDate,
+                DonationHistory = donationHistory,
                 Position = user.Staff?.Position
             };
         }
