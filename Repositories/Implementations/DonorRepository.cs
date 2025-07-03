@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Repositories.Implementations
 {
-    public class DonorRepository :  IDonorRepository
+    public class DonorRepository : IDonorRepository
     {
         private readonly BloodDonationSystemContext _context;
 
@@ -13,6 +13,22 @@ namespace DuyBranch.Repositories.Implementations
         {
             _context = context;
         }
+
+        //public async Task<List<DateTime>?> GetDonationHistory(int id)
+        //{
+        //    var user = await _context.Users
+        //    .Include(u => u.DonationProcess)
+        //    .FirstOrDefaultAsync(u => u.UserId == id);
+
+        //    if (user == null || user.DonationProcess == null)
+        //        return null;
+
+        //    var donationDates = user.DonationProcess
+        //        .Select(dp => dp.DonationDate)
+        //        .ToList();
+
+        //    return donationDates;
+        //}
 
         //public async Task<User?> GetUserByEmailAsync(string email)
         //{
@@ -39,5 +55,6 @@ namespace DuyBranch.Repositories.Implementations
         //{
         //    return await _context.SaveChangesAsync() > 0;
         //}
+
     }
 }

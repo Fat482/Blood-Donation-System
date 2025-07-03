@@ -7,7 +7,7 @@
         public string RecipientFullName { get; set; } = string.Empty;
         public int BloodUnitId { get; set; }
         public string BloodType { get; set; } = string.Empty;
-        public DateOnly TransfusionDate { get; set; }
+        public DateTime TransfusionDate { get; set; }
         public int StaffId { get; set; }
         public string StaffFullName { get; set; } = string.Empty;
         public string? Notes { get; set; }

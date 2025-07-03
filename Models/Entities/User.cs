@@ -17,7 +17,7 @@ public partial class User
 
     public string? Phone { get; set; }
 
-    public string? Email { get; set; }
+    public string Email { get; set; } = null!;
 
     public string? Address { get; set; }
 
@@ -34,6 +34,8 @@ public partial class User
     public virtual ICollection<BloodTransfusion> BloodTransfusionStaffs { get; set; } = new List<BloodTransfusion>();
 
     public virtual ICollection<BloodUnit> BloodUnits { get; set; } = new List<BloodUnit>();
+
+    public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
 
     public virtual ICollection<DonationProcess> DonationProcessDonors { get; set; } = new List<DonationProcess>();
 
@@ -58,6 +60,4 @@ public partial class User
     public virtual Staff? Staff { get; set; }
 
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
-    public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
-
 }

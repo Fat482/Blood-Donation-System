@@ -13,7 +13,7 @@ public partial class EmailTemplate
 
     public string Body { get; set; } = null!;
 
-    public DateTime CreatedAt { get; set; }
+    public DateTime? CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
 }

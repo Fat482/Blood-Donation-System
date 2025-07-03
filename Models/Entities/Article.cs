@@ -19,11 +19,13 @@ public partial class Article
 
     public string? Category { get; set; }
 
-    public virtual User User { get; set; } = null!;
+    public string Status { get; set; } = null!;
 
-    public string Status { get; set; } = "Pending";
-    public bool IsActive { get; set; } = true;
+    public bool IsActive { get; set; }
+
     public int? ApprovedBy { get; set; }
+
     public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
 
+    public virtual User User { get; set; } = null!;
 }

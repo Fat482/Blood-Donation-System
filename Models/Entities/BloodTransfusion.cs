@@ -8,11 +8,12 @@ public partial class BloodTransfusion
     public int TransfusionId { get; set; }
 
     public int RequestId { get; set; }
+
     public int RecipientId { get; set; }
 
     public int BloodUnitId { get; set; }
 
-    public DateOnly TransfusionDate { get; set; }
+    public DateTime TransfusionDate { get; set; }
 
     public int StaffId { get; set; }
 
@@ -22,6 +23,7 @@ public partial class BloodTransfusion
 
     public virtual User Recipient { get; set; } = null!;
 
-    public virtual User Staff { get; set; } = null!;
     public virtual BloodRequest Request { get; set; } = null!;
+
+    public virtual User Staff { get; set; } = null!;
 }

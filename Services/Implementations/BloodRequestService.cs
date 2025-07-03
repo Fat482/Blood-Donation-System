@@ -216,7 +216,7 @@ namespace DuyBranch.Services
                     BloodUnitId = unit.BloodUnitId,
                     RecipientId = request.RecipientId,
                     StaffId = staffId,
-                    TransfusionDate = DateOnly.FromDateTime(DateTime.Now),
+                    TransfusionDate = DateTime.Now,
                     Notes = string.IsNullOrWhiteSpace(note) ? $"Tự động chấp thuận cho yêu cầu #{request.RequestId}" : note,
                     RequestId = request.RequestId
                 };
