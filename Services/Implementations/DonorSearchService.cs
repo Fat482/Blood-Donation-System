@@ -59,7 +59,7 @@ namespace DuyBranch.Services.Implementations
                             && d.User.Longitude != null
                             && (d.LastDonationDate == null || EF.Functions.DateDiffDay(d.LastDonationDate.Value, now) >= 84))
                 .ToListAsync();
-            if (donors == null) throw new InvalidOperationException("Không có người có nhóm máu phù hợp hoặc chưa hồi phục");
+            if (!donors.Any()) throw new InvalidOperationException("Không có người có nhóm máu phù hợp hoặc chưa hồi phục");
             var (lat, lng) = await _geocodingService.GetCoordinatesAsync(address);
             if (lat == null || lng == null) throw new InvalidOperationException("Không xác định được toạ độ từ địa chỉ.");
             decimal lng_value = (decimal)lng;

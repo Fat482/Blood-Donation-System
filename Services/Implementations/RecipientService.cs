@@ -68,7 +68,7 @@ namespace DuyBranch.Services.Implementations
                 }
                 var newUser = new User
                 {
-                    UserId = GenerateID(),
+                    //UserId = GenerateID(), id tự tăng trong db nên không cần để 
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
