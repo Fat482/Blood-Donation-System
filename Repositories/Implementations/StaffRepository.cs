@@ -18,16 +18,21 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<StaffDTO>> GetAllStaffAsync()
         {
             return await _context.Users
-            .Where(u => u.UserRoles.Any(r => r.Role == "Staff"))
-            .Select(u => new StaffDTO
-            {
-                UserId = u.UserId,
-                FullName = u.FullName,
-                Email = u.Email,
-                Phone = u.Phone,
-                Position = u.Staff != null ? u.Staff.Position : null
-            })
-            .ToListAsync();
+                .Where(u =>
+                    u.UserRoles.Any(r => r.Role == "Staff") &&
+                    u.Staff != null &&
+                    u.Staff.Position != "Admin"
+                )
+                .Select(u => new StaffDTO
+                {
+                    UserId = u.UserId,
+                    FullName = u.FullName,
+                    Email = u.Email,
+                    Phone = u.Phone,
+                    Position = u.Staff.Position
+                })
+                .ToListAsync();
+
         }
     }
 }

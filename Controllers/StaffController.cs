@@ -162,6 +162,8 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-all-staffs")]
+        [Authorize(Roles = "Staff")]
+        [Authorize(Policy ="AdminOnly")]
         public async Task<IActionResult> GetAllStaffs()
         {
             var staffs = await _staffService.GetAllStaffAsync();
