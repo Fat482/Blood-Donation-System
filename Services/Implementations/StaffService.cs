@@ -15,13 +15,21 @@ namespace DuyBranch.Services.Implementations
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
         private readonly CommonMethod _commonMethod;    
-        public StaffService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService, CommonMethod commonMethod)
+        private readonly IStaffRepository _staffRepository;
+
+        public StaffService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService, CommonMethod commonMethod, IStaffRepository staffRepository )
         {
             _userRepository = userRepository;
             _emailService = emailService;
             _context = context;
             _geocodingService = geocodingService;
             _commonMethod = commonMethod;
+            _staffRepository = staffRepository;
+        }
+
+        public Task<List<StaffDTO>> GetAllStaffAsync()
+        {
+            return _staffRepository.GetAllStaffAsync();
         }
 
         public async Task<bool> RegisterStaffAsync(StaffRegisterDTO dto)
