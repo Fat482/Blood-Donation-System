@@ -20,37 +20,36 @@ public class DashboardRepository : IDashboardRepository
 
         int totalUnits = await _ctx.BloodUnits.CountAsync(ct);
         int totalDonors = await _ctx.Donors.CountAsync(ct);
+        int totalUsers = await _ctx.Users.CountAsync(ct); // 👈 THÊM DÒNG NÀY
 
         int donationsCur = await _ctx.DonationProcesses
                                       .CountAsync(d => d.DonationDate >= startCur, ct);
-
         int donationsPrev = await _ctx.DonationProcesses
-                                      .CountAsync(d => d.DonationDate >= startPrev &&
-                                                       d.DonationDate < startCur, ct);
+                                      .CountAsync(d => d.DonationDate >= startPrev && d.DonationDate < startCur, ct);
 
         var startPrevDt = startPrev.ToDateTime(TimeOnly.MinValue);
         var startCurDt = startCur.ToDateTime(TimeOnly.MinValue);
 
-        int pendingCur = await _ctx.BloodRequests
-                                    .CountAsync(r => r.Status == "Pending", ct);
-
+        int pendingCur = await _ctx.BloodRequests.CountAsync(r => r.Status == "Pending", ct);
         int pendingPrev = await _ctx.BloodRequests
                                     .CountAsync(r => r.Status == "Pending" &&
                                                      r.RequestDate >= startPrevDt &&
                                                      r.RequestDate < startCurDt, ct);
 
-        static decimal MoM(int cur, int prev)
-            => prev == 0 ? 100 : (cur - prev) * 100m / prev;
+        static decimal MoM(int cur, int prev) => prev == 0 ? 100 : (cur - prev) * 100m / prev;
 
         return new DashboardSummaryDto(
-            totalUnits,
-            totalDonors,
-            donationsCur,
-            pendingCur,
-            0, 0,                         // chưa tính %
-            MoM(donationsCur, donationsPrev),
-            MoM(pendingCur, pendingPrev));
+            TotalBloodUnits: totalUnits,
+            ActiveDonors: totalDonors,
+            DonationsThisMonth: donationsCur,
+            PendingRequests: pendingCur,
+            BloodUnitsMoM: 0,
+            DonorsMoM: 0,
+            DonationsMoM: MoM(donationsCur, donationsPrev),
+            RequestsMoM: MoM(pendingCur, pendingPrev),
+            TotalUsers: totalUsers); // 👈 TRẢ VỀ
     }
+
 
     /* ---------------- 2. INVENTORY ---------------- */
     public Task<List<BloodInventoryDto>> GetInventoryAsync(CancellationToken ct = default)

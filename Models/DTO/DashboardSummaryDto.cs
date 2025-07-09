@@ -8,7 +8,8 @@
      decimal BloodUnitsMoM,        // % thay đổi so với tháng trước
      decimal DonorsMoM,
      decimal DonationsMoM,
-     decimal RequestsMoM);
+     decimal RequestsMoM,
+        int TotalUsers);
 
     // DTOs/BloodInventoryDto.cs
     public record BloodInventoryDto(string BloodType, string Component, int UnitsAvailable);
