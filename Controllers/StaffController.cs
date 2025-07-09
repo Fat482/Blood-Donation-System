@@ -156,5 +156,22 @@ namespace DuyBranch.Controllers
                 message = "Xóa template thành công."
             });
         }
+
+        /// <summary>
+        /// Retrieves all staff members in the system.
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("get-all-staffs")]
+        [Authorize(Roles = "Staff")]
+        [Authorize(Policy ="AdminOnly")]
+        public async Task<IActionResult> GetAllStaffs()
+        {
+            var staffs = await _staffService.GetAllStaffAsync();
+            if (staffs == null || !staffs.Any())
+            {
+                return NotFound("Không có nhân viên nào trong hệ thống.");
+            }
+            return Ok(staffs);
+        }
     }
 }
