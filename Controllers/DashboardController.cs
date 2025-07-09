@@ -1,4 +1,5 @@
-﻿using DuyBranch.Services.Interfaces;
+﻿using DuyBranch.Models.DTO;
+using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,26 +12,27 @@ namespace DuyBranch.Controllers
         private readonly IDashboardService _svc;
         public DashboardController(IDashboardService svc) => _svc = svc;
 
-        
-        /// <summary>
-        /// Retrieves the total number of donations grouped by month for a specific year.
-        /// </summary>
-        /// <param name="year"></param>
-        /// <returns></returns>
-        [HttpGet("donations")]
-        public async Task<IActionResult> GetDonationsByMonth([FromQuery] int year)
-            => Ok(await _svc.GetDonationsByMonthAsync(year));
 
 
-        /// <summary>
-        /// Retrieves the inventory of blood units, optionally filtered by area.
-        /// </summary>
-        /// <param name="area"></param>
-        /// <returns></returns>
+        [HttpGet("summary")]
+        public async Task<ActionResult<DashboardSummaryDto>> Summary()
+       => Ok(await _svc.GetSummaryAsync());
+
         [HttpGet("inventory")]
-        public async Task<IActionResult> GetInventory([FromQuery] string? area)
-            => Ok(await _svc.GetInventoryByAreaAsync(area));
+        public async Task<ActionResult<IEnumerable<BloodInventoryDto>>> Inventory()
+            => Ok(await _svc.GetInventoryAsync());
 
+        [HttpGet("trend")]
+        public async Task<ActionResult<IEnumerable<MonthlyDonationTrendDto>>> Trend([FromQuery] int months = 6)
+            => Ok(await _svc.GetMonthlyTrendAsync(months));
+
+        [HttpGet("urgent-requests")]
+        public async Task<ActionResult<IEnumerable<EmergencyRequestDto>>> Urgent([FromQuery] int take = 5)
+            => Ok(await _svc.GetUrgentRequestsAsync(take));
+
+        [HttpGet("recent-donations")]
+        public async Task<ActionResult<IEnumerable<RecentDonationDto>>> Recent([FromQuery] int take = 5)
+            => Ok(await _svc.GetRecentDonationsAsync(take));
 
         /// <summary>
         /// Exports the donations data to an Excel file for a specified date range.
