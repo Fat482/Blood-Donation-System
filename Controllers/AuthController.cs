@@ -3,7 +3,7 @@ using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc; 
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 namespace DuyBranch.Controllers
@@ -31,13 +31,29 @@ namespace DuyBranch.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDTO>> Login(LoginDTO loginDTO)
         {
-            var result = await _jwtService.AuthenticateAsync(loginDTO);
-            if (result == null)
+            try
             {
-                return Unauthorized("Định danh không hợp lệ!");
-            }
+                if (loginDTO == null)
+                {
+                    return BadRequest("Thông tin đăng nhập không được để trống!");
+                }
 
-            return Ok(result);
+                var result = await _jwtService.AuthenticateAsync(loginDTO);
+                if (result == null)
+                {
+                    return Unauthorized("Tên đăng nhập hoặc mật khẩu không đúng!");
+                }
+
+                return Ok(result);
+            }
+            catch (SecurityTokenException ex)
+            {
+                return StatusCode(500, $"Lỗi xác thực token: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi đăng nhập: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -49,13 +65,26 @@ namespace DuyBranch.Controllers
         [HttpPost("logout")]
         public async Task<IActionResult> Logout([FromServices] ILogoutService logoutService)
         {
-            var token = HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+            try
+            {
+                var token = HttpContext.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
 
-            if (string.IsNullOrEmpty(token))
-                return BadRequest("Không có token");
+                if (string.IsNullOrEmpty(token))
+                {
+                    return BadRequest("Không tìm thấy token trong yêu cầu!");
+                }
 
-            await logoutService.InvalidateTokenAsync(token);
-            return Ok(new { message = "Đăng xuất thành công" });
+                await logoutService.InvalidateTokenAsync(token);
+                return Ok(new { message = "Đăng xuất thành công" });
+            }
+            catch (SecurityTokenException ex)
+            {
+                return StatusCode(500, $"Lỗi xử lý token khi đăng xuất: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi đăng xuất: {ex.Message}");
+            }
         }
 
 
