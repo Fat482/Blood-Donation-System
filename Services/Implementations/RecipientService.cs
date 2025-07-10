@@ -16,29 +16,17 @@ namespace DuyBranch.Services.Implementations
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
         private readonly IRecipientRepository _recipientRepository;
+        private readonly CommonMethod _commonMethod;
 
         public RecipientService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer, 
-            BloodDonationSystemContext context, IGeocodingService geocodingService, IRecipientRepository recipientRepository)
+            BloodDonationSystemContext context, IGeocodingService geocodingService, IRecipientRepository recipientRepository, CommonMethod commonMethod)
         {
             _userRepository = userRepository;
             _emailTempRenderer = emailTempRenderer;
             _context = context;
             _geocodingService = geocodingService;
             _recipientRepository = recipientRepository;
-        }
-        private int GenerateID()
-        {
-            var lastID = _context.Users.OrderByDescending(r => r.UserId).Select(r => r.UserId)
-                .FirstOrDefault();
-            if (lastID == 0)
-            {
-                return 1;
-            }
-            return lastID + 1;
-        }
-        private string ComposeFullAddress(RecipientRegisterDTO dto)
-        {
-            return $"{dto.Address}, {dto.District}, TP Hồ Chí Minh";
+            _commonMethod = commonMethod;
         }
 
         public async Task<bool> RegisterRecipientAsync(RecipientRegisterDTO dto)
@@ -55,7 +43,7 @@ namespace DuyBranch.Services.Implementations
                 {
                     throw new InvalidOperationException("Email hoặc Số Điện Thoại đã được đăng ký trong hệ thống.");
                 }
-                string fullAddress = ComposeFullAddress(dto);
+                string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
 
                 if (string.IsNullOrEmpty(fullAddress))
                     throw new InvalidOperationException("Địa chỉ không hợp lệ.");
