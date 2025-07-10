@@ -1,5 +1,4 @@
 ﻿using System.Security.Claims;
-using DocumentFormat.OpenXml.Wordprocessing;
 using DuyBranch.Models.DTO;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
@@ -23,64 +22,80 @@ namespace DuyBranch.Controllers
             _scheduleRepository = scheduleRepository;
         }
 
-        /// <summary>
-        /// Assigns a workshift to a staff member for a specific date and time.
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
         [HttpPost("assign-workshift")]
         public async Task<IActionResult> AssignWorkshift([FromBody] AssignWorkshiftDTO dto)
         {
-            bool success = await _workshiftService.AssignWorkshiftAsync(dto);
-
-            return success
-                ? Ok("Đã giao ca làm việc thành công")
-                : BadRequest("Không thể chỉ định ca làm việc.");
+            try
+            {
+                bool success = await _workshiftService.AssignWorkshiftAsync(dto);
+                return success
+                    ? Ok("Đã giao ca làm việc thành công.")
+                    : BadRequest("Không thể chỉ định ca làm việc. Vui lòng kiểm tra dữ liệu hoặc trạng thái nhân sự.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi khi giao ca làm việc: {ex.Message}");
+            }
         }
 
-        /// <summary>
-        /// Retrieves workshifts for a specific date, including all staff members.
-        /// </summary>
-        /// <param name="date"></param>
-        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
         {
-            var result = await _workshiftService.GetWorkshiftByWeekAsync(date);
-            return Ok(result);
+            try
+            {
+                var result = await _workshiftService.GetWorkshiftByWeekAsync(date);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Không thể lấy dữ liệu ca làm việc theo tuần: {ex.Message}");
+            }
         }
 
-        /// <summary>
-        /// Retrieves all workshifts for a specific date, optionally filtered by location.
-        /// </summary>
-        /// <param name="date"></param>
-        /// <param name="location"></param>
-        /// <returns></returns>
         [HttpGet("get-all-workshifts")]
         public async Task<IActionResult> GetWorkshifts([FromQuery] DateOnly date, [FromQuery] string? location = null)
         {
-            var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
+            try
+            {
+                var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
 
-            var filtered = workshifts
-                .Where(w => w.Type == "Workshift" && w.Date == date);
+                var filtered = workshifts
+                    .Where(w => w.Type == "Workshift" && w.Date == date);
 
-            if (!string.IsNullOrEmpty(location))
-                filtered = filtered.Where(w => w.Location == location);
+                if (!string.IsNullOrEmpty(location))
+                    filtered = filtered.Where(w => w.Location == location);
 
-            return Ok(filtered);
+                return Ok(filtered);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Không thể lấy danh sách ca làm việc: {ex.Message}");
+            }
         }
 
-        /// <summary>
-        /// Retrieves all workshifts assigned to the currently authenticated user (staff member).
-        /// </summary>
-        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-workshift")]
         public async Task<IActionResult> GetMyWorkshift()
         {
-            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
-            var workshifts = await _workshiftService.GetAllWorkshiftByUserId(userId);
-            return Ok(workshifts);
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out int userId))
+            {
+                return BadRequest("Không thể xác định người dùng. Vui lòng đăng nhập lại.");
+            }
+
+            try
+            {
+                var workshifts = await _workshiftService.GetAllWorkshiftByUserId(userId);
+                return Ok(workshifts);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound("Không tìm thấy ca làm việc nào cho người dùng này.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi khi lấy ca làm việc cá nhân: {ex.Message}");
+            }
         }
     }
 }
