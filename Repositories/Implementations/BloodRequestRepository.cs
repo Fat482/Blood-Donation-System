@@ -56,5 +56,13 @@ namespace DuyBranch.Repositories.Implementations
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<User?> CreateUserAsync(User user)
+        {
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+            return user;
+        }
+
     }
 }

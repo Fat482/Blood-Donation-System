@@ -14,6 +14,11 @@ namespace DuyBranch.Models.DTO
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]
         public int Quantity { get; set; }
+        
+        [Required(ErrorMessage = "Blood component type is required.")]
+        [EnumDataType(typeof(BloodComponentTypeEnum))]
+        public BloodComponentTypeEnum BloodComponentType { get; set; }
+
 
         [Required(ErrorMessage = "RequestDate is required.")]
         public DateTime RequestDate { get; set; }

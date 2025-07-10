@@ -60,7 +60,7 @@ namespace DuyBranch.Services.Implementations
                 CreatedAt = article.CreatedAt,
                 UpdatedAt = article.UpdatedAt,
                 Category = article.Category,
-                UserFullName = article.User?.FullName ?? "", 
+                UserFullName = article.User?.FullName ?? "",
                 Status = Enum.TryParse<ArticleStatusEnum>(article.Status, out var parsedStatus)
                     ? parsedStatus
                     : ArticleStatusEnum.Pending,
@@ -98,7 +98,8 @@ namespace DuyBranch.Services.Implementations
                 Role = role
             };
         }
-        public async Task<bool> UpdateAsync(int id, UpdateArticleDTO dto) { 
+        public async Task<bool> UpdateAsync(int id, UpdateArticleDTO dto)
+        {
             var article = await _articleRepository.GetByIdAsync(id);
 
             if (article == null || !article.IsActive)
@@ -116,27 +117,53 @@ namespace DuyBranch.Services.Implementations
             return await _articleRepository.DeleteAsync(articleId);
         }
         public async Task<bool> ApproveOrRejectAsync(int articleId, string status, int staffId)
+        {
+            var article = await _articleRepository.GetByIdAsync(articleId);
+            if (article == null || !article.IsActive)
+                return false;
+
+            if (status != ArticleStatusEnum.Approved.ToString() && status != ArticleStatusEnum.Rejected.ToString())
             {
-                var article = await _articleRepository.GetByIdAsync(articleId);
-                if (article == null || !article.IsActive)
-                    return false;
-
-                if (status != ArticleStatusEnum.Approved.ToString() && status != ArticleStatusEnum.Rejected.ToString())
-                {
-                    return false;
-                }
-
-                article.Status = status;
-                article.UpdatedAt = DateTime.UtcNow;
-                article.ApprovedBy = staffId;
-
-                await _articleRepository.UpdateAsync(article);
-                return true;
+                return false;
             }
+
+            article.Status = status;
+            article.UpdatedAt = DateTime.UtcNow;
+            article.ApprovedBy = staffId;
+
+            await _articleRepository.UpdateAsync(article);
+            return true;
+        }
         public async Task<Article?> GetEntityByIdAsync(int id)
         {
             return await _articleRepository.GetByIdAsync(id);
         }
 
+        public async Task<List<ArticleDTO>> GetAllPendingAsync(bool isStaff)
+        {
+            var articles = await _articleRepository.GetAllAsync();
+            
+            if (isStaff)
+            {
+                articles = articles
+                    .Where(a => a.Status == ArticleStatusEnum.Pending.ToString() && a.IsActive)
+                    .ToList();
+            }
+            return articles.Select(articles => new ArticleDTO
+            {
+                ArticleId = articles.ArticleId,
+                Title = articles.Title,
+                Content = articles.Content,
+                UserId = articles.UserId,
+                CreatedAt = articles.CreatedAt,
+                UpdatedAt = articles.UpdatedAt,
+                Category = articles.Category,
+                UserFullName = articles.User?.FullName ?? "",
+                Status = Enum.TryParse<ArticleStatusEnum>(articles.Status, out var parsedStatus)
+                    ? parsedStatus
+                    : ArticleStatusEnum.Pending,
+                Role = articles.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
+            }).ToList();
+        }
     }
 }

@@ -342,9 +342,15 @@ public partial class BloodDonationSystemContext : DbContext
         {
             entity.HasKey(e => e.UserId).HasName("PK__Users__1788CCACFE2BA796");
 
+            //entity.Property(e => e.UserId)
+            //    .ValueGeneratedNever()
+            //    .HasColumnName("UserID");
+
             entity.Property(e => e.UserId)
-                .ValueGeneratedNever()
-                .HasColumnName("UserID");
+           .ValueGeneratedOnAdd()
+           .HasColumnName("UserID");
+
+
             entity.Property(e => e.Address).HasMaxLength(255);
             entity.Property(e => e.Email).HasMaxLength(100);
             entity.Property(e => e.FullName).HasMaxLength(100);

@@ -17,6 +17,6 @@ public partial class BloodRequest
     public string Description { get; set; } = null!;
     public bool IsAvailable { get; set; }
     public virtual User? Recipient { get; set; }
-
-
+    public string BloodComponentType { get; set; } = string.Empty; 
+    public int RequestBy { get; set; }
 }
