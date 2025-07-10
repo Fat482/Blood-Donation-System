@@ -2,6 +2,7 @@
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace DuyBranch.Controllers
 {
@@ -11,6 +12,7 @@ namespace DuyBranch.Controllers
     public class BloodInventoryController : ControllerBase
     {
         private readonly IBloodInventoryService _bloodInventoryService;
+
         public BloodInventoryController(IBloodInventoryService bloodInventoryService)
         {
             _bloodInventoryService = bloodInventoryService;
@@ -20,14 +22,19 @@ namespace DuyBranch.Controllers
         /// Retrieves the current blood inventory, including all blood units and their statuses.
         /// </summary>
         /// <returns></returns>
-
         [HttpGet("inventory")]
         public async Task<IActionResult> GetBloodInventory()
         {
-            var inventory = await _bloodInventoryService.GetInventoryAsync();
-            return Ok(inventory);
+            try
+            {
+                var inventory = await _bloodInventoryService.GetInventoryAsync();
+                return Ok(inventory);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi lấy danh sách kho máu: {ex.Message}");
+            }
         }
-
 
         /// <summary>
         /// Retrieves a specific blood unit by its ID.
@@ -37,9 +44,25 @@ namespace DuyBranch.Controllers
         [HttpGet("by-blood-unit/{id}")]
         public async Task<IActionResult> GetUnit(int id)
         {
-            var unit = await _bloodInventoryService.GetByIdAsync(id);
-            if (unit == null) return NotFound();
-            return Ok(unit);
+            try
+            {
+                if (id <= 0)
+                {
+                    return BadRequest("ID đơn vị máu không hợp lệ!");
+                }
+
+                var unit = await _bloodInventoryService.GetByIdAsync(id);
+                if (unit == null)
+                {
+                    return NotFound("Không tìm thấy đơn vị máu với ID này!");
+                }
+
+                return Ok(unit);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi lấy thông tin đơn vị máu: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -50,24 +73,47 @@ namespace DuyBranch.Controllers
         [HttpGet("by-blood-type/{bloodType}")]
         public async Task<IActionResult> GetByBloodType(string bloodType, string method)
         {
-            var units = await _bloodInventoryService.GetByBloodTypeAsync(bloodType, method);
-            return Ok(units);
-        }
+            try
+            {
+                if (string.IsNullOrEmpty(bloodType))
+                {
+                    return BadRequest("Nhóm máu không được để trống!");
+                }
 
+                var units = await _bloodInventoryService.GetByBloodTypeAsync(bloodType, method);
+                return Ok(units);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi lấy danh sách đơn vị máu theo nhóm máu: {ex.Message}");
+            }
+        }
 
         /// <summary>
         /// Adds a new blood unit to the inventory.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPost("create-unit")]
         public async Task<IActionResult> AddUnit([FromBody] BloodUnitCreateDTO dto)
         {
-            await _bloodInventoryService.AddUnitAsync(dto);
-            return Ok(new 
-            { 
-                message = "Đơn vị máu đã được thêm thành công." 
-            });
+            try
+            {
+                if (dto == null)
+                {
+                    return BadRequest("Thông tin đơn vị máu không được để trống!");
+                }
+
+                await _bloodInventoryService.AddUnitAsync(dto);
+                return Ok(new
+                {
+                    message = "Đơn vị máu đã được thêm thành công."
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi thêm đơn vị máu: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -79,11 +125,28 @@ namespace DuyBranch.Controllers
         [HttpPut("{id}/status")]
         public async Task<IActionResult> UpdateStatus(int id, [FromQuery] string status)
         {
-            await _bloodInventoryService.UpdateStatusAsync(id, status);
-            return Ok(new 
-            { 
-                message = "Cập nhật trạng thái thành công." 
-            });
+            try
+            {
+                if (id <= 0)
+                {
+                    return BadRequest("ID đơn vị máu không hợp lệ!");
+                }
+
+                if (string.IsNullOrEmpty(status))
+                {
+                    return BadRequest("Trạng thái không được để trống!");
+                }
+
+                await _bloodInventoryService.UpdateStatusAsync(id, status);
+                return Ok(new
+                {
+                    message = "Cập nhật trạng thái thành công."
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi cập nhật trạng thái đơn vị máu: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -93,12 +156,18 @@ namespace DuyBranch.Controllers
         [HttpPost("expire")]
         public async Task<IActionResult> AutoExpire()
         {
-            await _bloodInventoryService.AutoExpireUnitsAsync();
-            return Ok(new 
-            { 
-                message = "Cập nhật đơn vị hết hạn thành công." 
-            });
+            try
+            {
+                await _bloodInventoryService.AutoExpireUnitsAsync();
+                return Ok(new
+                {
+                    message = "Cập nhật đơn vị hết hạn thành công."
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi cập nhật đơn vị máu hết hạn: {ex.Message}");
+            }
         }
-
     }
 }
