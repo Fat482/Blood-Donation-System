@@ -1,6 +1,7 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace DuyBranch.Controllers
 {
@@ -26,11 +27,23 @@ namespace DuyBranch.Controllers
         [HttpPost("send-reset-code")]
         public async Task<IActionResult> SendResetCode([FromBody] ChangePasswordRequestDTO dto)
         {
-            await _changePasswordService.SendResetCodeAsync(dto);
-            return Ok(new 
-            { 
-                message = "Mã xác thực đã được gửi." 
-            });
+            try
+            {
+                if (dto == null || string.IsNullOrEmpty(dto.EmailOrPhone))
+                {
+                    return BadRequest("Thông tin yêu cầu hoặc email không được để trống!");
+                }
+
+                await _changePasswordService.SendResetCodeAsync(dto);
+                return Ok(new 
+                { 
+                    message = "Mã xác thực đã được gửi." 
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi gửi mã xác thực: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -41,11 +54,28 @@ namespace DuyBranch.Controllers
         [HttpPost("verify-code")]
         public async Task<IActionResult> VerifyCode([FromBody] VerifyResetCodeDTO dto)
         {
-            var isValid = await _changePasswordService.VerifyCodeAsync(dto);
-            return Ok(new 
-            { 
-                isValid 
-            });
+            try
+            {
+                if (dto == null || string.IsNullOrEmpty(dto.Code) || string.IsNullOrEmpty(dto.EmailOrPhone))
+                {
+                    return BadRequest("Mã xác thực hoặc email không được để trống!");
+                }
+
+                var isValid = await _changePasswordService.VerifyCodeAsync(dto);
+                if (!isValid)
+                {
+                    return BadRequest("Mã xác thực không đúng!");
+                }
+
+                return Ok(new 
+                { 
+                    isValid 
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi xác thực mã: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -56,11 +86,23 @@ namespace DuyBranch.Controllers
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO dto)
         {
-            await _changePasswordService.ResetPasswordAsync(dto);
-            return Ok(new 
-            { 
-                message = "Mật khẩu đã được thay đổi." 
-            });
+            try
+            {
+                if (dto == null || string.IsNullOrEmpty(dto.Code) || string.IsNullOrEmpty(dto.NewPassword))
+                {
+                    return BadRequest("Mã xác thực hoặc mật khẩu mới không được để trống!");
+                }
+
+                await _changePasswordService.ResetPasswordAsync(dto);
+                return Ok(new 
+                { 
+                    message = "Mật khẩu đã được thay đổi." 
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi đặt lại mật khẩu: {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -71,13 +113,23 @@ namespace DuyBranch.Controllers
         [HttpPost("change-password")]
         public async Task<IActionResult> ChangePasswordWithCurrent([FromBody] ChangePasswordWithCurrentDTO dto)
         {
-            await _changePasswordService.ChangePasswordWithCurrentAsync(dto);
-            return Ok(new
+            try
             {
-                message = "Mật khẩu đã được cập nhật thành công."
-            });
+                if (dto == null || string.IsNullOrEmpty(dto.CurrentPassword) || string.IsNullOrEmpty(dto.NewPassword))
+                {
+                    return BadRequest("Mật khẩu hiện tại hoặc mật khẩu mới không được để trống!");
+                }
+
+                await _changePasswordService.ChangePasswordWithCurrentAsync(dto);
+                return Ok(new
+                {
+                    message = "Mật khẩu đã được cập nhật thành công."
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi thay đổi mật khẩu: {ex.Message}");
+            }
         }
-
-
     }
 }
