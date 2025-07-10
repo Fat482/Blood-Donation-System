@@ -12,6 +12,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task CancelBloodRequestAsync(int id);
         Task UpdateBloodRequestAsync(int id, BloodRequest request);
         Task<User?> CreateUserAsync(User user);
+        Task<List<BloodRequest>> GetPendingRequestsAsync();
 
     }
 }

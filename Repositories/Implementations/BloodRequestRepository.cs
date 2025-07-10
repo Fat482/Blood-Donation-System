@@ -64,5 +64,13 @@ namespace DuyBranch.Repositories.Implementations
             return user;
         }
 
+        public async Task<List<BloodRequest>> GetPendingRequestsAsync()
+        {
+            return await _context.BloodRequests
+                .Where(r => r.Status == BloodRequestStatus.Pending.ToString())
+                .Include(r => r.Recipient)
+                .ToListAsync();
+
+        }
     }
 }

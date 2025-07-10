@@ -202,5 +202,17 @@ namespace DuyBranch.Controllers
 
         }
 
+        /// <summary>
+        /// Lấy danh sách sắp xếp theo mức độ khẩn cấp
+        /// </summary>
+        [HttpGet("pending")]
+        [Authorize(Roles = "Staff,Admin")]
+        public async Task<IActionResult> GetPendingRequests()
+        {
+            var requests = await _bloodRequestService.GetPendingRequestsSortedAsync();
+            return Ok(requests);
+        }
+  
+
     }
 }

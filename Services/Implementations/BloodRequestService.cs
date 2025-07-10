@@ -404,6 +404,43 @@ namespace DuyBranch.Services
             };
         }
 
+        public async Task<List<BloodRequestDTO>> GetPendingRequestsSortedAsync()
+        {
+            var pendingRequests = await _bloodRequestRepository.GetPendingRequestsAsync();
+
+            var sorted = pendingRequests
+                .OrderBy(r => GetEmergencyPriority(r.EmergencyLevel)) // sắp xếp theo độ ưu tiên
+                .Select(r => new BloodRequestDTO
+                {
+                    RequestID = r.RequestId,
+                    RecipientID = r.RecipientId,
+                    RecipientFullName = r.Recipient?.FullName ?? "",
+                    RecipientEmail = r.Recipient?.Email ?? "",
+                    BloodType = r.BloodType,
+                    Quantity = r.Quantity,
+                    RequestDate = r.RequestDate,
+                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(r.EmergencyLevel, out var level) ? level : BloodRequestEmergencyLevel.Normal,
+                    Status = BloodRequestStatus.Pending,
+                    Description = r.Description,
+                    IsAvailable = r.IsAvailable,
+                    BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(r.BloodComponentType, out var compType) ? compType : BloodComponentTypeEnum.WholeBlood,
+                    RequestBy = r.RequestBy
+                })
+                .ToList();
+
+            return sorted;
+        }
+
+        private int GetEmergencyPriority(string level)
+        {
+            return level switch
+            {
+                "Emergency" => 0,
+                "Urgent" => 1,
+                "Normal" => 2,
+                _ => 3
+            };
+        }
 
     }
 }
