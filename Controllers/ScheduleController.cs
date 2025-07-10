@@ -17,6 +17,11 @@ namespace DuyBranch.Controllers
             _scheduleService = scheduleService;
         }
 
+        /// <summary>
+        /// Registers a new schedule for blood donation based on the provided details in the DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [Authorize(Roles = "Donor,Staff")]
         [HttpPost("schedule")]
         public async Task<IActionResult> RegisterSchedule([FromBody] ScheduleRegistrationDTO dto)
