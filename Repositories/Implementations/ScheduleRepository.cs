@@ -137,5 +137,13 @@ namespace DuyBranch.Repositories.Implementations
                 })
                 .ToListAsync();
         }
+
+        public async Task<Schedule?> GetByIdAsync(int id) => await _context.Set<Schedule>().FindAsync(id);
+
+        public async Task UpdateAsync(Schedule entity)
+        {
+            _context.Set<Schedule>().Update(entity);
+            await _context.SaveChangesAsync();
+        }
     }
 }

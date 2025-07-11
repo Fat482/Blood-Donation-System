@@ -12,7 +12,10 @@ namespace DuyBranch.Repositories.Interfaces
         Task<Schedule?> GetLastDonationByDonorIdAsync(int donorId);
         Task<List<ScheduleDTO>> GetAllWorkshiftByUserIdAsync(int userId);
         Task<bool> SaveChangesAsync();
+        Task<Schedule?> GetByIdAsync(int id);
+        Task UpdateAsync(Schedule entity);
     }
+
 
 
 }
