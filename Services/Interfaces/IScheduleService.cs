@@ -12,5 +12,7 @@ namespace DuyBranch.Services.Interfaces
         Task<List<ScheduleDTO>> GetSchedulesByMonthAsync(int year, int month);
         Task<List<ScheduleDTO>> GetAllScheduleByUserIdAsync(int userId);
 
+        Task CreateWorkshiftAsync(CreateWorkshiftDTO createWorkshiftDTO);
+
     }
 }

@@ -34,6 +34,7 @@ namespace DuyBranch.Services.Implementations
         }
 
 
+
         public async Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO dto)
         {
             bool hasConflict = await _scheduleRepository.IsScheduleConflictAsync(dto.UserId, dto.Date, dto.StartTime, dto.EndTime);
@@ -114,5 +115,49 @@ namespace DuyBranch.Services.Implementations
                 .Where(s => s.Date >= startOfMonth && s.Date <= endOfMonth)
                 .ToList();
         }
+
+        public async Task CreateWorkshiftAsync(CreateWorkshiftDTO dto)
+        {
+            var (startTime, endTime) = GetShiftTimes(dto.Shift);
+
+            // Optional: cấm tạo ca trong quá khứ
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            if (dto.Date < today)
+                throw new InvalidOperationException("Không thể tạo ca làm việc cho ngày trong quá khứ.");
+
+            bool exists = await _scheduleRepository.WorkshiftExistsAsync(dto.Date, startTime, dto.Location);
+            if (exists)
+                throw new Exception("Ca làm việc đã tồn tại tại thời điểm và địa điểm này.");
+
+            var schedule = new Schedule
+            {
+                Date = dto.Date,
+                StartTime = startTime,
+                EndTime = endTime,
+                Type = "Workshift",
+                Location = dto.Location,
+                Status = "Scheduled",
+                Notes = dto.Notes,
+                StaffId = null
+            };
+
+            await _scheduleRepository.AddScheduleAsync(schedule);
+            await _scheduleRepository.SaveChangesAsync();
+        }
+
+        private (TimeOnly Start, TimeOnly End) GetShiftTimes(string shift)
+        {
+            return shift.ToLower() switch
+            {
+                "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
+                "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
+                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // hôm sau
+                _ => throw new ArgumentException("Ca làm việc không hợp lệ. Chỉ nhận: Morning, Afternoon, Night.")
+            };
+        }
+
+
+
+
     }
 }

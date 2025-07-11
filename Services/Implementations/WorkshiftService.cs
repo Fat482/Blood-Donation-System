@@ -24,9 +24,24 @@ namespace DuyBranch.Services.Implementations
             if (staff == null || (staff.Position != "Doctor" && staff.Position != "Nurse"))
                 throw new ArgumentException("Nhân viên phải là Bác sĩ hoặc Y tá.");
 
-            var existingWorkshifts = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, dto.StartTime, dto.EndTime, dto.Location);
+            // Xác định giờ bắt đầu/kết thúc theo shift
+            var (startTime, endTime) = dto.Shift.ToLower() switch
+            {
+                "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
+                "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
+                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)),
+                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận Morning, Afternoon, Night.")
+            };
 
-            var staffIdsInShift = existingWorkshifts.Select(s => s.StaffId).ToList();
+            // Lấy danh sách workshift trùng thời gian và địa điểm
+            var existingWorkshifts = await _scheduleRepository
+                .GetWorkshiftsByTimeAndLocationAsync(dto.Date, startTime, endTime, dto.Location);
+
+            // Đếm số bác sĩ và y tá đã có trong ca này
+            var staffIdsInShift = existingWorkshifts
+                .Where(s => s.StaffId != null)
+                .Select(s => s.StaffId!.Value)
+                .ToList();
 
             var staffList = await _userRepository.GetStaffsByIdsAsync(staffIdsInShift);
 
@@ -34,23 +49,21 @@ namespace DuyBranch.Services.Implementations
             int nurseCount = staffList.Count(s => s.Position == "Nurse");
 
             if (staff.Position == "Doctor" && doctorCount >= 1)
-                throw new InvalidOperationException("Mỗi ca chỉ được phép có một bác sĩ vào phòng này.");
-            if (staff.Position == "Nurse" && nurseCount >= 2)
-                throw new InvalidOperationException("Chỉ có hai y tá được phép vào phòng này mỗi ca.");
+                throw new InvalidOperationException("Mỗi ca chỉ được phép có một bác sĩ.");
 
-            var schedule = new Schedule
-            {
-                Date = dto.Date,
-                StartTime = dto.StartTime,
-                EndTime = dto.EndTime,
-                Type = "Workshift",
-                StaffId = dto.StaffId,
-                Location = dto.Location,
-                Status = "Scheduled"
-            };
-            await _scheduleRepository.AddScheduleAsync(schedule);
+            if (staff.Position == "Nurse" && nurseCount >= 2)
+                throw new InvalidOperationException("Chỉ tối đa hai y tá được phân vào mỗi ca.");
+
+            // Gán nhân viên vào 1 ca trống (đã tồn tại nhưng chưa có StaffId)
+            var emptyShift = existingWorkshifts.FirstOrDefault(s => s.StaffId == null);
+            if (emptyShift == null)
+                throw new InvalidOperationException("Không còn ca trống để gán nhân viên vào.");
+
+            emptyShift.StaffId = dto.StaffId;
+
             return await _scheduleRepository.SaveChangesAsync();
         }
+
 
         public async Task<List<ScheduleDTO>> GetWorkshiftByWeekAsync(DateOnly referenceDate)
         {
@@ -84,7 +97,7 @@ namespace DuyBranch.Services.Implementations
             return filtered.ToList();
         }
 
-        
+
 
         public async Task<List<ScheduleDTO>> GetAllWorkshiftByUserId(int userId)
         {
@@ -95,5 +108,7 @@ namespace DuyBranch.Services.Implementations
             //    .ToList();
             return allworkshifts;
         }
+
+
     }
 }

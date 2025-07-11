@@ -7,6 +7,7 @@ namespace DuyBranch.Repositories.Interfaces
     {
         Task<List<ScheduleDTO>> GetAllSchedulesAsync();
         Task<bool> IsScheduleConflictAsync(int userId, DateOnly date, TimeOnly start, TimeOnly end);
+        Task<bool> WorkshiftExistsAsync(DateOnly date, TimeOnly start, string Location);
         Task AddScheduleAsync(Schedule schedule);
         Task<List<Schedule>> GetWorkshiftsByTimeAndLocationAsync(DateOnly date, TimeOnly start, TimeOnly end, string location);
         Task<Schedule?> GetLastDonationByDonorIdAsync(int donorId);
@@ -15,7 +16,4 @@ namespace DuyBranch.Repositories.Interfaces
         Task<Schedule?> GetByIdAsync(int id);
         Task UpdateAsync(Schedule entity);
     }
-
-
-
 }

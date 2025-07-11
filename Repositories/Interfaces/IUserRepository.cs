@@ -21,5 +21,6 @@ namespace DuyBranch.Repositories.Interfaces
         Task<bool> UpdateAsync(User user);
         Task<bool> DeleteUserAsync(int userId);
         Task<bool> SaveChangesAsync();
+
     }
 }

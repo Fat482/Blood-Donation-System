@@ -3,6 +3,7 @@ using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Controllers
 {
@@ -16,6 +17,30 @@ namespace DuyBranch.Controllers
         {
             _scheduleService = scheduleService;
         }
+
+        /// <summary>
+        /// Creates a new workshift based on the provided details in the DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost("create-workshift")]
+        public async Task<IActionResult> CreateWorkshift([FromBody] CreateWorkshiftDTO dto)
+        {
+            try
+            {
+                await _scheduleService.CreateWorkshiftAsync(dto);
+                return Ok(new { message = "Tạo ca làm việc thành công." });
+            }
+            catch (DbUpdateException dbEx)
+            {
+                return BadRequest(new { message = dbEx.InnerException?.Message ?? dbEx.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
 
         /// <summary>
         /// Registers a new schedule for blood donation based on the provided details in the DTO.
