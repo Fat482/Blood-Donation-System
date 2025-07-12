@@ -24,6 +24,7 @@ public partial class User
     public decimal? Latitude { get; set; }
 
     public decimal? Longitude { get; set; }
+    public bool IsActive { get; set; } = true;
 
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
 
