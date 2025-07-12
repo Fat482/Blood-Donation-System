@@ -151,7 +151,7 @@ namespace DuyBranch.Services.Implementations
             {
                 "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
                 "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
-                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // hôm sau
+                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), 
                 _ => throw new ArgumentException("Ca làm việc không hợp lệ. Chỉ nhận: Morning, Afternoon, Night.")
             };
         }
