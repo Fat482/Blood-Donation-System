@@ -56,5 +56,21 @@ namespace DuyBranch.Repositories.Implementations
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<User?> CreateUserAsync(User user)
+        {
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+            return user;
+        }
+
+        public async Task<List<BloodRequest>> GetPendingRequestsAsync()
+        {
+            return await _context.BloodRequests
+                .Where(r => r.Status == BloodRequestStatus.Pending.ToString())
+                .Include(r => r.Recipient)
+                .ToListAsync();
+
+        }
     }
 }

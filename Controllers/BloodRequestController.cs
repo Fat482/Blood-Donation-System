@@ -28,7 +28,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Get all blood requests for staff
+        /// tìm tất cả bloodrequest
         /// </summary>
         /// <returns></returns>
         //[Authorize(Roles = "Staff")]
@@ -44,7 +44,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Get a specific blood request by ID for staff
+        /// Tìm BloodRequest bằng id
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
@@ -61,17 +61,24 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Create a new blood request for staff
+        /// Tạo yêu cầu máu cho User
         /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPost]
         public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto);
+
+            // Lấy staffId từ token
+            var staffIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (staffIdClaim == null)
+                return Unauthorized();
+
+            int staffId = int.Parse(staffIdClaim.Value);
+
+            // Truyền staffId vào service
+            var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto, staffId);
             if (createdRequest == null)
                 return BadRequest("Failed to create blood request.");
 
@@ -98,13 +105,9 @@ namespace DuyBranch.Controllers
             return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
         }
 
-
-
         /// <summary>
-        /// Delete a blood request by ID for staff
+        /// Chức năng delete: dùng để cancel 1 đơn yêu cầu máu
         /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> CancelBloodRequest(int id)
@@ -149,7 +152,6 @@ namespace DuyBranch.Controllers
             return Ok("Request approved and transfusion recorded successfully");
         }
 
-
         /// <summary>
         /// Get recipient information by keyword for staff
         /// </summary>
@@ -165,45 +167,52 @@ namespace DuyBranch.Controllers
             return Ok(recipient);
         }
 
+
         /// <summary>
-        /// Get all emergency level options for blood requests
+        /// Tạo yêu cầu máu khẩn cấp cho người chưa có tài khoản (bởi nhân viên).
         /// </summary>
-        /// <returns></returns>
-        [HttpGet("emergency-level-options")]
-        public IActionResult GetEmergencyLevelOptions()
+        [HttpPost("emergency")]
+        [Authorize(Roles = "Staff")]
+        public async Task<IActionResult> CreateEmergencyRequest([FromBody] CreateEmergencyBloodRequestDTO dto)
         {
-            var levels = Enum.GetNames(typeof(BloodRequestEmergencyLevel));
-            return Ok(levels);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            // Lấy staffId từ token
+            var staffIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (staffIdClaim == null)
+                return Unauthorized();
+
+            int staffId = int.Parse(staffIdClaim.Value);
+
+            try
+            {
+                // Gọi service để tạo yêu cầu khẩn cấp
+                var created = await _bloodRequestService.CreateEmergencyBloodRequestAsync(dto, staffId);
+                if (created == null)
+                    return BadRequest("Không thể tạo yêu cầu khẩn cấp.");
+
+                return CreatedAtAction(nameof(GetBloodRequest), new { id = created.RequestID }, created);
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Xử lý lỗi do email/SĐT trùng
+                return BadRequest(new { message = ex.Message });
+            }
+
         }
 
         /// <summary>
-        /// Get all blood type options for blood requests
+        /// Lấy danh sách sắp xếp theo mức độ khẩn cấp
         /// </summary>
-        /// <returns></returns>
-        [HttpGet("blood-type-options")]
-        public IActionResult GetBloodTypeOptions()
+        [HttpGet("pending")]
+        [Authorize(Roles = "Staff,Admin")]
+        public async Task<IActionResult> GetPendingRequests()
         {
-            var types = Enum.GetValues(typeof(BloodTypeEnum))
-                .Cast<BloodTypeEnum>()
-                .Select(e => new
-                {
-                    Key = e.ToString(),
-                    Value = EnumHelper.GetEnumMemberValue(e)
-                });
-
-            return Ok(types);
+            var requests = await _bloodRequestService.GetPendingRequestsSortedAsync();
+            return Ok(requests);
         }
-
-        /// <summary>
-        /// Get al blood request approval status options
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("approval-status-options")]
-        public IActionResult GetApprovalStatusOptions()
-        {
-            var options = Enum.GetNames(typeof(BloodRequestApprovalStatusEnum));
-            return Ok(options); // ["Approved", "Rejected"]
-        }
+  
 
     }
 }
