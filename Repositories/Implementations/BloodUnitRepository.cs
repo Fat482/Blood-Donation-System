@@ -1,6 +1,8 @@
 ﻿using DuyBranch.Data;
+using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -122,15 +124,32 @@ namespace DuyBranch.Repositories.Implementations
         }
 
 
-        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes)
+        //public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes)
+        //{
+        //    return await _context.BloodUnits
+        //        .Where(b => compatibleBloodTypes.Contains(b.BloodType)
+        //                 && b.Status == "Available"
+        //                 && b.ExpiryDate >= DateTime.Now)
+        //        .OrderBy(b => b.ExpiryDate)
+        //        .ToListAsync();
+        //}
+
+        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, BloodComponentTypeEnum? componentType = null)
         {
-            return await _context.BloodUnits
+            var query = _context.BloodUnits
                 .Where(b => compatibleBloodTypes.Contains(b.BloodType)
                          && b.Status == "Available"
-                         && b.ExpiryDate >= DateTime.Now)
-                .OrderBy(b => b.ExpiryDate)
-                .ToListAsync();
+                         && b.ExpiryDate >= DateTime.Now);
+
+            if (componentType != null)
+            {
+                var compTypeStr = EnumHelper.GetEnumMemberValue(componentType.Value);
+                query = query.Where(b => b.ComponentType == compTypeStr);
+            }
+
+            return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
         }
+
 
     }
 }
