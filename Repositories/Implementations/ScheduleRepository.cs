@@ -154,6 +154,5 @@ namespace DuyBranch.Repositories.Implementations
             s.Location == Location &&
             s.Type == "Workshift");
         }
-
     }
 }

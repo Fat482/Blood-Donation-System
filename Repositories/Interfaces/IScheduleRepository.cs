@@ -15,5 +15,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task<bool> SaveChangesAsync();
         Task<Schedule?> GetByIdAsync(int id);
         Task UpdateAsync(Schedule entity);
+
+        IQueryable<Schedule> GetQuery();
     }
 }

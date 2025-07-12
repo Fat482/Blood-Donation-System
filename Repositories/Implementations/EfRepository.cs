@@ -37,18 +37,9 @@ public class EfRepository<T> : IRepository<T> where T : class
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
         => _db.SaveChangesAsync(ct);
 
-    public Task<T?> GetAsync(int id)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<T?> GetAsync(int id) => await _set.FindAsync(id);
 
-    public Task AddAsync(T entity)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task AddAsync(T entity) => await _set.AddAsync(entity);
 
-    public Task SaveChangesAsync()
-    {
-        throw new NotImplementedException();
-    }
+    public async Task SaveChangesAsync() => await _db.SaveChangesAsync();
 }
