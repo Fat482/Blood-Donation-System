@@ -11,6 +11,10 @@ namespace DuyBranch.Models.DTO
         [Required]
         [EnumDataType(typeof(BloodTypeEnum))]
         public BloodTypeEnum BloodType { get; set; }
+        
+        [Required(ErrorMessage = "Blood component type is required.")]
+        [EnumDataType(typeof(BloodComponentTypeEnum), ErrorMessage = "Invalid blood component type.")]
+        public BloodComponentTypeEnum BloodComponentType { get; set; }
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]
         public int Quantity { get; set; }
