@@ -32,6 +32,7 @@ public class ArticleController : ControllerBase
         var articles = await _articleService.GetAllAsync(isStaff);
         return Ok(articles);
     }
+    
 
     /// <summary>
     /// Gets an article by its ID.
@@ -50,6 +51,23 @@ public class ArticleController : ControllerBase
 
         return Ok(article);
     }
+
+    /// <summary>
+    /// Get all articles with Pending status.
+    /// </summary>
+    /// <returns></returns>
+    [HttpGet("pending")]
+    [Authorize(Roles = "Staff,Admin")]
+    public async Task<IActionResult> GetAllPending()
+    {
+        bool isStaff = User.Identity?.IsAuthenticated == true &&
+                   (User.IsInRole("Staff") || User.IsInRole("Admin"));
+
+        var pendingArticles = await _articleService.GetAllPendingAsync(isStaff);
+        return Ok(pendingArticles);
+    }
+
+
     /// <summary>
     /// Creates a new article.
     /// </summary>

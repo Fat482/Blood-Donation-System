@@ -21,8 +21,9 @@ public partial class BloodRequest
 
     public string? Description { get; set; }
     public bool IsAvailable { get; set; }
+    public virtual User? Recipient { get; set; }
+    public string BloodComponentType { get; set; } = string.Empty; 
+    public int RequestBy { get; set; }
+    public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; }
 
-    public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
-
-    public virtual User Recipient { get; set; } = null!;
 }
