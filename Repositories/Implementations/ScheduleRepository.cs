@@ -145,5 +145,11 @@ namespace DuyBranch.Repositories.Implementations
             _context.Set<Schedule>().Update(entity);
             await _context.SaveChangesAsync();
         }
+
+        public IQueryable<Schedule> GetQuery()
+        {
+            return _context.Schedules.AsQueryable();
+        }
+
     }
 }

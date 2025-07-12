@@ -2,6 +2,7 @@
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Services.Implementations
 {
@@ -26,19 +27,31 @@ namespace DuyBranch.Services.Implementations
 
         public async Task<bool> ConfirmScheduleAsync(int scheduleId)
         {
-            var schedule = await _scheduleRepo.GetByIdAsync(scheduleId);
-            if (schedule == null || schedule.Type != "Donation") return false;
+            var schedule = await _scheduleRepo.GetQuery()
+                .Where(s => s.ScheduleId == scheduleId)
+                .Include(s => s.Donor) // Donor là User
+                .FirstOrDefaultAsync();
+
+            if (schedule == null || schedule.Type != "Donation")
+                return false;
 
             schedule.Status = "Confirmed";
             await _scheduleRepo.UpdateAsync(schedule);
 
-            if (schedule.DonorId != null)
+            if (schedule.DonorId != null && schedule.Donor?.Email != null)
             {
-                await _emailService.SendConfirmationEmail(schedule.DonorId.Value, schedule.Date, schedule.Location);
+                await _emailService.SendConfirmationEmail(
+                    schedule.ScheduleId,
+                    schedule.Date,
+                    schedule.Location,
+                    schedule.Donor.Email  // 🟢 Không cần .User
+                );
             }
 
             return true;
         }
+
+
 
         public async Task<bool> RecordHealthScreeningAsync(HealthScreeningDTO dto)
         {
