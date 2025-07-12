@@ -153,6 +153,12 @@ namespace DuyBranch.Repositories.Implementations
             s.StartTime == start &&
             s.Location == Location &&
             s.Type == "Workshift");
+
         }
+        public IQueryable<Schedule> GetQuery()
+        {
+            return _context.Schedules.AsQueryable();
+        }
+
     }
 }

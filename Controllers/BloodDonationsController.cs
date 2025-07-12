@@ -53,7 +53,6 @@ namespace DuyBranch.Controllers
             return req is null ? NotFound() : Ok(req);
         }
 
-
         /// <summary>
         /// Schedules a donation based on the provided details in the DTO.
         /// </summary>

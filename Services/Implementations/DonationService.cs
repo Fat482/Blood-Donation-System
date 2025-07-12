@@ -44,7 +44,7 @@ namespace DuyBranch.Services.Implementations
                     schedule.ScheduleId,
                     schedule.Date,
                     schedule.Location,
-                    schedule.Donor.Email  // 🟢 Không cần .User
+                    schedule.Donor.Email  
                 );
             }
 
