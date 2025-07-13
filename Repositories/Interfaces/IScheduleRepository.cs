@@ -17,5 +17,8 @@ namespace DuyBranch.Repositories.Interfaces
         Task UpdateAsync(Schedule entity);
 
         IQueryable<Schedule> GetQuery();
+
+        Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status);
+
     }
 }

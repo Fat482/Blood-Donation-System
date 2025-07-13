@@ -156,6 +156,10 @@ namespace DuyBranch.Services.Implementations
             };
         }
 
+        public Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
+        {
+            return _scheduleRepository.GetSchedulesByStatusAsync(status);
+        }
 
 
 

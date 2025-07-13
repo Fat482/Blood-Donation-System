@@ -86,9 +86,25 @@ namespace DuyBranch.Controllers
         [HttpPost("donations")]
         public async Task<IActionResult> RecordDonation([FromBody] RecordDonationDTO dto)
         {
-            var id = await _service.RecordDonationAsync(dto);
-            return CreatedAtAction(nameof(GetDonation), new { id }, new { id });
+            try
+            {
+                var id = await _service.RecordDonationAsync(dto);
+                return CreatedAtAction(nameof(GetDonation), new { id }, new { id });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "Lỗi hệ thống: " + ex.Message });
+            }
         }
+
 
 
         /// <summary>

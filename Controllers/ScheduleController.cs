@@ -135,5 +135,27 @@ namespace DuyBranch.Controllers
                 return StatusCode(500, $"Đã xảy ra lỗi khi lấy lịch của bạn: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Lấy danh sách lịch hẹn có trạng thái 'Pending'
+        /// </summary>
+
+        [HttpGet("pending")]
+        public async Task<ActionResult<List<ScheduleDTO>>> GetPendingSchedules()
+        {
+            var result = await _scheduleService.GetSchedulesByStatusAsync("Pending");
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Lấy danh sách lịch hẹn đã được xác nhận ('Confirmed')
+        /// </summary>
+
+        [HttpGet("confirmed")]
+        public async Task<ActionResult<List<ScheduleDTO>>> GetConfirmedSchedules()
+        {
+            var result = await _scheduleService.GetSchedulesByStatusAsync("Confirmed");
+            return Ok(result);
+        }
     }
 }
