@@ -6,28 +6,29 @@ namespace DuyBranch.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class DonorController : ControllerBase
+    public class RegisterController : ControllerBase
     {
-        private readonly IDonorService _donorService;
+        private readonly IRegisterService _registerService;
 
-        public DonorController(IDonorService donorService)
+        public RegisterController(IRegisterService registerService)
         {
-            _donorService = donorService;
+            _registerService = registerService;
         }
 
         /// <summary>
-        /// Registers a new donor in the system.
+        /// Đăng ký người nhận máu mới với thông tin cá nhân và yêu cầu máu.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterDonor([FromBody] DonorRegisterDTO dto)
+        public async Task<IActionResult> RegisterRecipient([FromBody] UserRegisterDTO dto)
         {
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values
-                               .SelectMany(v => v.Errors)
-                               .Select(e => e.ErrorMessage);
+                                       .SelectMany(v => v.Errors)
+                                       .Select(e => e.ErrorMessage);
+
                 return BadRequest(new
                 {
                     success = false,
@@ -35,13 +36,15 @@ namespace DuyBranch.Controllers
                     errors
                 });
             }
+
             try
             {
-                await _donorService.RegisterDonorAsync(dto);
+                await _registerService.RegisterUserAsync(dto);
+
                 return Ok(new
                 {
                     success = true,
-                    message = "Đăng ký hiến máu thành công!"
+                    message = "Đăng ký người nhận máu thành công!"
                 });
             }
             catch (InvalidOperationException ex)
@@ -61,6 +64,6 @@ namespace DuyBranch.Controllers
                 });
             }
         }
-        
+
     }
 }

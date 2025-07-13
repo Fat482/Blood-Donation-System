@@ -10,65 +10,12 @@ namespace DuyBranch.Controllers
     [Route("api/[controller]")]
     public class RecipientsController : ControllerBase
     {
-        private readonly IRecipientService _recipientService;
+        
         private readonly IDonorSearchService _donorSearchService;
 
-        public RecipientsController(
-            IRecipientService recipientService,
-            IDonorSearchService donorSearchService)
+        public RecipientsController(IDonorSearchService donorSearchService)
         {
-            _recipientService = recipientService;
             _donorSearchService = donorSearchService;
-        }
-
-        /// <summary>
-        /// Đăng ký người nhận máu mới với thông tin cá nhân và yêu cầu máu.
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost("register")]
-        public async Task<IActionResult> RegisterRecipient([FromBody] RecipientRegisterDTO dto)
-        {
-            if (!ModelState.IsValid)
-            {
-                var errors = ModelState.Values
-                                       .SelectMany(v => v.Errors)
-                                       .Select(e => e.ErrorMessage);
-
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Dữ liệu không hợp lệ.",
-                    errors
-                });
-            }
-
-            try
-            {
-                await _recipientService.RegisterRecipientAsync(dto);
-
-                return Ok(new
-                {
-                    success = true,
-                    message = "Đăng ký người nhận máu thành công!"
-                });
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = ex.Message
-                });
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
-                });
-            }
         }
 
         /// <summary>
