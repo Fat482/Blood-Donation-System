@@ -18,7 +18,7 @@ namespace DuyBranch.Services.Implementations
         private readonly IRecipientRepository _recipientRepository;
         private readonly CommonMethod _commonMethod;
 
-        public RecipientService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer, 
+        public RecipientService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer,
             BloodDonationSystemContext context, IGeocodingService geocodingService, IRecipientRepository recipientRepository, CommonMethod commonMethod)
         {
             _userRepository = userRepository;
@@ -48,8 +48,8 @@ namespace DuyBranch.Services.Implementations
                 if (string.IsNullOrEmpty(fullAddress))
                     throw new InvalidOperationException("Địa chỉ không hợp lệ.");
 
-                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress); 
-               
+                var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
+
                 if (lat == null || lng == null)
                 {
                     throw new InvalidOperationException("Không tìm được toạ độ GPS cho địa chỉ.");
@@ -64,8 +64,8 @@ namespace DuyBranch.Services.Implementations
                     DateOfBirth = dto.DateOfBirth,
                     Address = fullAddress,
                     Password = PasswordHelper.HashPassword(dto.Password),
-                    Latitude = (decimal) lat,
-                    Longitude = (decimal) lng
+                    Latitude = (decimal)lat,
+                    Longitude = (decimal)lng
                 };
                 await _userRepository.AddUserAsync(newUser);
                 await _userRepository.SaveChangesAsync();
@@ -122,14 +122,52 @@ namespace DuyBranch.Services.Implementations
             return await _recipientRepository.GetRecipientByUserIdAsync(id);
         }
 
-        public async Task<List<SearchRecipientDTO>> GetRecipientAsyncByKeyword(string keyword)
+        public async Task<List<RecipientDTO>> GetRecipientAsyncByKeyword(string keyword)
         {
             var users = await _recipientRepository.GetRecipientAsyncByKeyword(keyword);
-            return users.Select(u => new SearchRecipientDTO
+            return users.Select(u => new RecipientDTO
             {
-                UserID = u.UserId,
+                UserId = u.UserId,
                 FullName = u.User.FullName,
+                BloodType = u.BloodType,
                 Email = u.User.Email,
+                Phone = u.User.Phone,
+                Address = u.User.Address,
+                IsActive = u.User.IsActive
+            }).ToList();
+        }
+
+        public async Task<List<RecipientDTO>> GetAllRecipientsAsync()
+        {
+            var users = await _recipientRepository.GetAllRecipientsAsync();
+
+            return users.Select(u => new RecipientDTO
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                Phone = u.Phone,
+                Address = u.Address,
+                BloodType = u.Recipient?.BloodType ?? "Không rõ"
+            }).ToList();
+        }
+
+        public async Task<List<RecipientDTO>> GetAllRecipientsIsActiveAsync()
+        {
+            var users = await _recipientRepository.GetAllRecipientsIsActiveAsync();
+
+            return users.Select(u => new RecipientDTO
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                DateOfBirth = u.DateOfBirth,
+                Gender = u.Gender ?? "Không rõ",
+                MedicalCondition = u.Recipient?.MedicalCondition ?? "Không rõ",
+                Phone = u.Phone,
+                Address = u.Address ?? "Không rõ",
+                BloodType = u.Recipient?.BloodType ?? "Không rõ",
+                IsActive =u.IsActive
             }).ToList();
         }
     }

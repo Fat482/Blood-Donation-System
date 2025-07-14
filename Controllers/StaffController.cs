@@ -158,7 +158,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Retrieves all staff members in the system.
+        /// Hiển thị toàn bộ danh sách nhân viên
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-all-staffs")]
@@ -173,5 +173,74 @@ namespace DuyBranch.Controllers
             }
             return Ok(staffs);
         }
+
+        /// <summary>
+        /// Update thông tin nhân viên
+        /// </summary>
+        /// <returns></returns>
+        [HttpPut("update")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateStaff([FromBody] StaffDTO dto)
+        {
+            var success = await _staffService.UpdateStaffAsync(dto);
+            if (!success)
+                return NotFound("Không tìm thấy nhân viên để cập nhật.");
+
+            return Ok(new
+            {
+                success = true,
+                message = "Cập nhật nhân viên thành công."
+            });
+        }
+
+        /// <summary>
+        /// Xóa mềm nhân viên theo ID
+        /// </summary>
+        /// <returns></returns>
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteStaff(int id)
+        {
+            var success = await _staffService.DeleteStaffAsync(id);
+            if (!success)
+                return NotFound("Không tìm thấy nhân viên để xóa.");
+
+            return Ok(new
+            {
+                success = true,
+                message = "Xóa mềm nhân viên thành công."
+            });
+        }
+
+        /// <summary>
+        /// Tìm kiếm nhân viên theo tên
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("search/by-name")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SearchByFullName([FromQuery] string name)
+        {
+            var results = await _staffService.SearchStaffByFullNameAsync(name);
+            if (results == null || !results.Any())
+                return NotFound("Không tìm thấy nhân viên nào.");
+
+            return Ok(results);
+        }
+
+
+        /// <summary>
+        /// Tìm nhân viên theo từ khóa email
+        /// </summary>
+        [HttpGet("search-by-email")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SearchStaffByEmailKeyword([FromQuery] string keyword)
+        {
+            var results = await _staffService.SearchStaffByEmailAsync(keyword);
+            if (results == null || !results.Any())
+                return NotFound("Không tìm thấy nhân viên phù hợp.");
+
+            return Ok(results);
+        }
+
     }
 }

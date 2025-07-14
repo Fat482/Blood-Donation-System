@@ -10,7 +10,7 @@ namespace DuyBranch.Models.DTO
         public string FullName { get; set; } = null!;
 
         [Required]
-        public string Gender { get; set; }
+        public string Gender { get; set; } = null!;
 
         [Required]
         [Phone]
@@ -23,17 +23,16 @@ namespace DuyBranch.Models.DTO
         public string? Address { get; set; }
 
         [Required]
-        public BloodTypeEnum BloodType { get; set; }
+        public string BloodType { get; set; } = null!;
 
         [Required(ErrorMessage = "Blood component type is required.")]
-        [EnumDataType(typeof(BloodComponentTypeEnum), ErrorMessage = "Invalid blood component type.")]
-        public BloodComponentTypeEnum BloodComponentType { get; set; }
+        public string BloodComponentType { get; set; } = null!;
 
         [Range(1, 100)]
         public int Quantity { get; set; }
 
         [Required]
-        public BloodRequestEmergencyLevel EmergencyLevel { get; set; } = BloodRequestEmergencyLevel.Emergency;
+        public string EmergencyLevel { get; set; } = "Emergency";
 
         [StringLength(500)]
         public string? Description { get; set; }

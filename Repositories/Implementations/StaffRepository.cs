@@ -14,25 +14,53 @@ namespace DuyBranch.Repositories.Implementations
         {
             _context = context;
         }
-
-        public async Task<List<StaffDTO>> GetAllStaffAsync()
+        public async Task<List<User>> GetAllStaffAsync()
         {
             return await _context.Users
+                .Include(u => u.Staff)
+                .Include(u => u.UserRoles)
                 .Where(u =>
                     u.UserRoles.Any(r => r.Role == "Staff") &&
                     u.Staff != null &&
                     u.Staff.Position != "Admin"
                 )
-                .Select(u => new StaffDTO
-                {
-                    UserId = u.UserId,
-                    FullName = u.FullName,
-                    Email = u.Email,
-                    Phone = u.Phone,
-                    Position = u.Staff.Position
-                })
                 .ToListAsync();
+        }
+        public async Task<User?> GetStaffByIdAsync(int id)
+        {
+            return await _context.Users
+                .Include(u => u.Staff)
+                .Include(u => u.UserRoles)
+                .FirstOrDefaultAsync(u => u.UserId == id && u.Staff != null);
+        }
+        public async Task<List<User>> SearchStaffByEmailKeywordAsync(string keyword)
+        {
+            return await _context.Users
+                .Include(u => u.Staff)
+                .Where(u => u.Email.Contains(keyword) && u.Staff != null && u.IsActive)
+                .ToListAsync();
+        }
+        public async Task<List<User>> SearchStaffByFullNameKeywordAsync(string keyword)
+        {
+            return await _context.Users
+                .Include(u => u.Staff)
+                .Where(u => u.FullName.Contains(keyword) && u.Staff != null && u.IsActive)
+                .ToListAsync();
+        }
+        public async Task<bool> UpdateStaffAsync(User user)
+        {
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        public async Task<bool> DeleteStaffAsync(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return false;
 
+            user.IsActive = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

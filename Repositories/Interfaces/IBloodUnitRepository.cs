@@ -15,7 +15,6 @@ namespace DuyBranch.Repositories.Interfaces
         Task SaveChangesAsync();
         Task<int> GetAvailableBloodUnitCountAsync(string bloodType);
         Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity);
-        //Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes);
-        Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, BloodComponentTypeEnum? componentType = null);
+        Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, string? componentType = null);
     }
 }

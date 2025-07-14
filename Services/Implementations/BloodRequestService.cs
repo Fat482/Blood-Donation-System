@@ -50,15 +50,14 @@ namespace DuyBranch.Services
                 RequestDate = request.RequestDate,
                 RecipientFullName = request.Recipient?.FullName ?? "",
                 RecipientEmail = request.Recipient?.Email ?? "",
-                Description = request.Description.ToString(),
-                Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
-                EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
+                Description = request.Description ?? "",
+                Status = request.Status,
+                EmergencyLevel = request.EmergencyLevel,
                 IsAvailable = request.IsAvailable,
                 RequestBy = request.RequestBy,
-                BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(request.BloodComponentType, out var compType)? compType: BloodComponentTypeEnum.WholeBlood
+                BloodComponentType = request.BloodComponentType
             };
         }
-
         public async Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync(int userId, string role)
         {
             var requests = await _bloodRequestRepository.GetAllBloodRequestsAsync();
@@ -81,18 +80,17 @@ namespace DuyBranch.Services
                     RequestDate = request.RequestDate,
                     RecipientFullName = request.Recipient?.FullName ?? "",
                     RecipientEmail = request.Recipient?.Email ?? "",
-                    Status = Enum.TryParse<BloodRequestStatus>(request.Status, out var statusResult) ? statusResult : BloodRequestStatus.Pending,
-                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(request.EmergencyLevel, out var levelResult) ? levelResult : BloodRequestEmergencyLevel.Normal,
-                    Description = request.Description.ToString(),
+                    Status = request.Status,
+                    EmergencyLevel = request.EmergencyLevel,
+                    Description = request.Description ?? "",
                     IsAvailable = request.IsAvailable,
-                    BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(request.BloodComponentType, out var compType) ? compType : BloodComponentTypeEnum.WholeBlood,
+                    BloodComponentType = request.BloodComponentType,
                     RequestBy = request.RequestBy
                 });
             }
 
             return result;
         }
-
         public async Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto, int staffId)
         {
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
@@ -100,37 +98,31 @@ namespace DuyBranch.Services
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
 
-            //var compatibleTypes = compatibility.CanReceiveFromList
-            //    .Where(x => x.IsRbcCompatible || x.IsPLasmaCompatible || x.IsPlateletsCompatible)
-            //    .Select(x => x.MatchWithBloodType)
-            //    .ToList();
+            var componentType = dto.BloodComponentType;
 
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    dto.BloodComponentType == BloodComponentTypeEnum.WholeBlood ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.RedBloodCells && x.IsRbcCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Plasma && x.IsPLasmaCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Platelets && x.IsPlateletsCompatible)
+                   componentType == "WholeBlood" ||
+                    (componentType == "RedBloodCells" && x.IsRbcCompatible) ||
+                    (componentType == "Plasma" && x.IsPLasmaCompatible) ||
+                    (componentType == "Platelets" && x.IsPlateletsCompatible)
                 )
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
 
-            //var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes);
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
             bool isAvailable = compatibleUnits.Count >= dto.Quantity;
 
             var request = new BloodRequest
             {
                 RecipientId = dto.RecipientID,
-                BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType),
+                BloodType = dto.BloodType,
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.Now,
-                EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
-            ? dto.EmergencyLevel.ToString()
-            : "Normal",
-                Status = BloodRequestStatus.Pending.ToString(),
+                EmergencyLevel = dto.EmergencyLevel,
+                Status = "Pending",
                 Description = dto.Description ?? string.Empty,
-                BloodComponentType = EnumHelper.GetEnumMemberValue(dto.BloodComponentType), 
+                BloodComponentType = dto.BloodComponentType,
                 RequestBy = staffId
             };
 
@@ -138,7 +130,7 @@ namespace DuyBranch.Services
             if (createdRequest == null) return null;
 
 
-            createdRequest.IsAvailable = isAvailable; // Cập nhật trạng thái có sẵn
+            createdRequest.IsAvailable = isAvailable;
             await _bloodRequestRepository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
 
 
@@ -147,17 +139,13 @@ namespace DuyBranch.Services
                 RequestID = createdRequest.RequestId,
                 RecipientID = createdRequest.RecipientId,
                 BloodType = createdRequest.BloodType,
-                BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(createdRequest.BloodComponentType, out var compType)
-                    ? compType
-                    : BloodComponentTypeEnum.WholeBlood,
+                BloodComponentType = createdRequest.BloodComponentType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
                 RecipientFullName = createdRequest.Recipient?.FullName ?? "",
                 RecipientEmail = createdRequest.Recipient?.Email ?? "",
-                EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
-            ? dto.EmergencyLevel
-            : BloodRequestEmergencyLevel.Normal,
-                Status = BloodRequestStatus.Pending,
+                EmergencyLevel = createdRequest.EmergencyLevel,
+                Status = createdRequest.Status,
                 Description = createdRequest.Description,
                 IsAvailable = isAvailable,
                 RequestBy = createdRequest.RequestBy
@@ -167,7 +155,7 @@ namespace DuyBranch.Services
         public async Task<bool> CancelBloodRequestAsync(int id)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
-            if (request == null || request.Status == BloodRequestStatus.Cancelled.ToString())
+            if (request == null || request.Status == "Cancelled")
                 return false;
 
             await _bloodRequestRepository.CancelBloodRequestAsync(id);
@@ -180,17 +168,13 @@ namespace DuyBranch.Services
             if (existingRequest == null) return null;
 
             existingRequest.RecipientId = dto.RecipientID;
-            existingRequest.BloodType = EnumHelper.GetEnumMemberValue(dto.BloodType);
+            existingRequest.BloodType = dto.BloodType;
             existingRequest.Quantity = dto.Quantity;
             existingRequest.RequestDate = dto.RequestDate;
-            existingRequest.Status = Enum.IsDefined(typeof(BloodRequestStatus), dto.Status)
-                ? dto.Status.ToString()
-                : BloodRequestStatus.Pending.ToString();
-            existingRequest.EmergencyLevel = Enum.IsDefined(typeof(BloodRequestEmergencyLevel), dto.EmergencyLevel)
-                ? dto.EmergencyLevel.ToString()
-                : BloodRequestEmergencyLevel.Normal.ToString();
+            existingRequest.Status = string.IsNullOrWhiteSpace(dto.Status) ? "Pending" : dto.Status;
+            existingRequest.EmergencyLevel = string.IsNullOrWhiteSpace(dto.EmergencyLevel) ? "Normal" : dto.EmergencyLevel;
             existingRequest.Description = dto.Description ?? string.Empty;
-            existingRequest.BloodComponentType = EnumHelper.GetEnumMemberValue(dto.BloodComponentType);
+            existingRequest.BloodComponentType = dto.BloodComponentType;
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
             if (recipient == null) return null;
@@ -199,10 +183,10 @@ namespace DuyBranch.Services
 
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    dto.BloodComponentType == BloodComponentTypeEnum.WholeBlood ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.RedBloodCells && x.IsRbcCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Plasma && x.IsPLasmaCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Platelets && x.IsPlateletsCompatible)
+                    dto.BloodComponentType == "WholeBlood" ||
+                    (dto.BloodComponentType == "RedBloodCells" && x.IsRbcCompatible) ||
+                    (dto.BloodComponentType == "Plasma"&& x.IsPLasmaCompatible) ||
+                    (dto.BloodComponentType == "Platelets" && x.IsPlateletsCompatible)
                 )
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
@@ -218,20 +202,21 @@ namespace DuyBranch.Services
                 BloodType = existingRequest.BloodType,
                 Quantity = existingRequest.Quantity,
                 RequestDate = existingRequest.RequestDate,
-                Status = Enum.TryParse<BloodRequestStatus>(existingRequest.Status, out var parsedStatus) ? parsedStatus : BloodRequestStatus.Pending,
-                EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(existingRequest.EmergencyLevel, out var parsedLevel) ? parsedLevel : BloodRequestEmergencyLevel.Normal,
+                Status = existingRequest.Status,
+                EmergencyLevel = existingRequest.EmergencyLevel,
                 Description = existingRequest.Description,
                 IsAvailable = existingRequest.IsAvailable,
-                BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(existingRequest.BloodComponentType, out var compType) ? compType : BloodComponentTypeEnum.WholeBlood,
+                BloodComponentType = existingRequest.BloodComponentType,
                 RequestBy = existingRequest.RequestBy,
                 RecipientFullName = recipient.User?.FullName ?? "",
                 RecipientEmail = recipient.User?.Email ?? ""
             };
         }
-        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId,BloodRequestApprovalStatusEnum status, string note)
+
+        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
-            if (request == null || request.Status != BloodRequestStatus.Pending.ToString())
+            if (request == null || request.Status != "Pending")
             {
                 Console.WriteLine("Yêu cầu rỗng hoặc không ở trạng thái đang chờ xử lí");
                 return false;
@@ -244,24 +229,20 @@ namespace DuyBranch.Services
                 return false;
             }
 
-            var componentEnum = Enum.TryParse<BloodComponentTypeEnum>(request.BloodComponentType, out var parsedType)
-                ? parsedType
-                : BloodComponentTypeEnum.WholeBlood;
-
+            var bloodComponent = request.BloodComponentType?.Trim();
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    componentEnum == BloodComponentTypeEnum.WholeBlood ||
-                    (componentEnum == BloodComponentTypeEnum.RedBloodCells && x.IsRbcCompatible) ||
-                    (componentEnum == BloodComponentTypeEnum.Plasma && x.IsPLasmaCompatible) ||
-                    (componentEnum == BloodComponentTypeEnum.Platelets && x.IsPlateletsCompatible)
-                )
+                    string.Equals(bloodComponent, "WholeBlood", StringComparison.OrdinalIgnoreCase) ||
+                    (string.Equals(bloodComponent, "RedBloodCells", StringComparison.OrdinalIgnoreCase) && x.IsRbcCompatible) ||
+                    (string.Equals(bloodComponent, "Plasma", StringComparison.OrdinalIgnoreCase) && x.IsPLasmaCompatible) ||
+                    (string.Equals(bloodComponent, "Platelets", StringComparison.OrdinalIgnoreCase) && x.IsPlateletsCompatible))
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
 
 
-            var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, componentEnum);
+            var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, bloodComponent);
             var selectedUnits = compatibleUnits
                 .Where(x => x.Status != "Used")
                 .Take(request.Quantity)
@@ -289,16 +270,15 @@ namespace DuyBranch.Services
                 };
 
                 await _bloodTransfusionRepository.AddBloodTransfusionAsync(transfusion);
-            }   
+            }
 
-            request.Status = BloodRequestStatus.Approved.ToString();
+            request.Status = "Approved";
             request.IsAvailable = true;
 
             await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
 
             return true;
         }
-
         public async Task<BloodRequestDTO?> CreateEmergencyBloodRequestAsync(CreateEmergencyBloodRequestDTO dto, int staffId)
         {
             var user = new User
@@ -316,7 +296,6 @@ namespace DuyBranch.Services
                 Password = BCrypt.Net.BCrypt.HashPassword("123456")
             };
 
-            // Kiểm tra trùng email hoặc số điện thoại
             if (!string.IsNullOrWhiteSpace(dto.Email))
             {
                 var existingUser = await _userRepository.GetUserByEmailOrPhoneAsync(dto.Email, dto.Phone);
@@ -330,12 +309,10 @@ namespace DuyBranch.Services
                     throw new InvalidOperationException("Số điện thoại đã được sử dụng.");
             }
 
-
-
             await _userRepository.AddUserAsync(user);
             await _userRepository.SaveChangesAsync();
 
-            var bloodTypeString = EnumHelper.GetEnumMemberValue(dto.BloodType);
+            var bloodTypeString = dto.BloodType;
 
             await _userRepository.AddRecipientAsync(new Recipient
             {
@@ -352,15 +329,14 @@ namespace DuyBranch.Services
 
             await _userRepository.SaveChangesAsync();
 
-            // Fix: Add 'await' keyword to call GetCompatibleBlood method correctly
-            var compatibility =  _bloodCompatibilityRepository.GetCompatibleBlood(bloodTypeString);
+            var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(bloodTypeString);
 
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    dto.BloodComponentType == BloodComponentTypeEnum.WholeBlood ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.RedBloodCells && x.IsRbcCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Plasma && x.IsPLasmaCompatible) ||
-                    (dto.BloodComponentType == BloodComponentTypeEnum.Platelets && x.IsPlateletsCompatible)
+                    dto.BloodComponentType == "Whole Blood" ||
+                    (dto.BloodComponentType == "RedBloodCells" && x.IsRbcCompatible) ||
+                    (dto.BloodComponentType == "Plasma" && x.IsPLasmaCompatible) ||
+                    (dto.BloodComponentType == "Platelets" && x.IsPlateletsCompatible)
                 )
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
@@ -376,7 +352,7 @@ namespace DuyBranch.Services
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.Now,
                 EmergencyLevel = dto.EmergencyLevel.ToString(),
-                Status = BloodRequestStatus.Pending.ToString(),
+                Status = "Pending",
                 Description = dto.Description ?? "",
                 IsAvailable = isAvailable,
                 BloodComponentType = dto.BloodComponentType.ToString(),
@@ -393,11 +369,11 @@ namespace DuyBranch.Services
                 RecipientFullName = user.FullName,
                 RecipientEmail = user.Email,
                 BloodType = createdRequest.BloodType,
-                BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(createdRequest.BloodComponentType, out var compType) ? compType : BloodComponentTypeEnum.WholeBlood,
+                BloodComponentType = createdRequest.BloodComponentType,
                 Quantity = createdRequest.Quantity,
                 RequestDate = createdRequest.RequestDate,
                 EmergencyLevel = dto.EmergencyLevel,
-                Status = BloodRequestStatus.Pending,
+                Status = createdRequest.Status,
                 Description = createdRequest.Description,
                 IsAvailable = isAvailable,
                 RequestBy = createdRequest.RequestBy
@@ -419,11 +395,11 @@ namespace DuyBranch.Services
                     BloodType = r.BloodType,
                     Quantity = r.Quantity,
                     RequestDate = r.RequestDate,
-                    EmergencyLevel = Enum.TryParse<BloodRequestEmergencyLevel>(r.EmergencyLevel, out var level) ? level : BloodRequestEmergencyLevel.Normal,
-                    Status = BloodRequestStatus.Pending,
+                    EmergencyLevel = r.EmergencyLevel,
+                    Status = r.Status,
                     Description = r.Description,
                     IsAvailable = r.IsAvailable,
-                    BloodComponentType = Enum.TryParse<BloodComponentTypeEnum>(r.BloodComponentType, out var compType) ? compType : BloodComponentTypeEnum.WholeBlood,
+                    BloodComponentType = r.BloodComponentType,
                     RequestBy = r.RequestBy
                 })
                 .ToList();

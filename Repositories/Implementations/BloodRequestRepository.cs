@@ -35,7 +35,7 @@ namespace DuyBranch.Repositories.Implementations
             var request = await _context.BloodRequests.FindAsync(id);
             if (request != null)
             {
-                request.Status = BloodRequestStatus.Cancelled.ToString();
+                request.Status = "Cancelled";
                 _context.BloodRequests.Update(request);
                 await _context.SaveChangesAsync();
             }
@@ -67,7 +67,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<BloodRequest>> GetPendingRequestsAsync()
         {
             return await _context.BloodRequests
-                .Where(r => r.Status == BloodRequestStatus.Pending.ToString())
+                .Where(r => r.Status == "Pending")
                 .Include(r => r.Recipient)
                 .ToListAsync();
 

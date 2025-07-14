@@ -12,7 +12,7 @@ namespace DuyBranch.Services.Interfaces
         Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto, int staffId);
         Task<bool> CancelBloodRequestAsync(int id); 
         Task<BloodRequestDTO> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto);
-        Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, BloodRequestApprovalStatusEnum status, string note);
+        Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note);
         Task<BloodRequestDTO?> CreateEmergencyBloodRequestAsync(CreateEmergencyBloodRequestDTO dto, int staffId);
         Task<List<BloodRequestDTO>> GetPendingRequestsSortedAsync();
 

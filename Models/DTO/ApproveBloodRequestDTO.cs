@@ -4,7 +4,7 @@ namespace DuyBranch.Models.DTO
 {
     public class ApproveBloodRequestDTO
     {
-        public BloodRequestApprovalStatusEnum Status { get; set; }
+        public string Status { get; set; } = null!; 
         public string? Notes { get; set; }
     }
 }

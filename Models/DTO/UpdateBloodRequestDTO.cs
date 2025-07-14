@@ -7,29 +7,24 @@ namespace DuyBranch.Models.DTO
     {
         [Required]
         public int RecipientID { get; set; }
-
         [Required]
         [EnumDataType(typeof(BloodTypeEnum))]
-        public BloodTypeEnum BloodType { get; set; }
+        public string BloodType { get; set; }
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]
         public int Quantity { get; set; }
-        
-        [Required(ErrorMessage = "Blood component type is required.")]
-        [EnumDataType(typeof(BloodComponentTypeEnum))]
-        public BloodComponentTypeEnum BloodComponentType { get; set; }
 
+        [Required(ErrorMessage = "Blood component type is required.")]
+        public string BloodComponentType { get; set; }
 
         [Required(ErrorMessage = "RequestDate is required.")]
         public DateTime RequestDate { get; set; }
 
         [Required(ErrorMessage = "Emergency level is required.")]
-        [EnumDataType(typeof(BloodRequestEmergencyLevel))]
-        public BloodRequestEmergencyLevel EmergencyLevel { get; set; }
+        public string EmergencyLevel { get; set; }
 
         [Required(ErrorMessage = "Status is required.")]
-        [EnumDataType(typeof(BloodRequestStatus))]
-        public BloodRequestStatus Status { get; set; }
+        public string Status { get; set; }
 
         [Required(ErrorMessage = "Description is required.")]
         public string Description { get; set; } = string.Empty;

@@ -1,4 +1,5 @@
-﻿using DuyBranch.Data;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using DuyBranch.Data;
 using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
@@ -14,10 +15,10 @@ namespace DuyBranch.Services.Implementations
         private readonly IEmailService _emailService;
         private readonly BloodDonationSystemContext _context;
         private readonly IGeocodingService _geocodingService;
-        private readonly CommonMethod _commonMethod;    
+        private readonly CommonMethod _commonMethod;
         private readonly IStaffRepository _staffRepository;
 
-        public StaffService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService, CommonMethod commonMethod, IStaffRepository staffRepository )
+        public StaffService(IUserRepository userRepository, IEmailService emailService, BloodDonationSystemContext context, IGeocodingService geocodingService, CommonMethod commonMethod, IStaffRepository staffRepository)
         {
             _userRepository = userRepository;
             _emailService = emailService;
@@ -25,11 +26,6 @@ namespace DuyBranch.Services.Implementations
             _geocodingService = geocodingService;
             _commonMethod = commonMethod;
             _staffRepository = staffRepository;
-        }
-
-        public Task<List<StaffDTO>> GetAllStaffAsync()
-        {
-            return _staffRepository.GetAllStaffAsync();
         }
 
         public async Task<bool> RegisterStaffAsync(StaffRegisterDTO dto)
@@ -58,7 +54,7 @@ namespace DuyBranch.Services.Implementations
 
                 var newUser = new User
                 {
-                    UserId = _commonMethod.GenerateID(),
+                    //UserId = _commonMethod.GenerateID(), phát sửa
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
@@ -83,8 +79,8 @@ namespace DuyBranch.Services.Implementations
 
                 var newStaff = new Staff
                 {
-                   UserId = newUser.UserId,
-                   Position = dto.Position
+                    UserId = newUser.UserId,
+                    Position = dto.Position
                 };
                 await _userRepository.AddStaffAsync(newStaff);
                 var saved = await _userRepository.SaveChangesAsync();
@@ -113,5 +109,83 @@ namespace DuyBranch.Services.Implementations
                 throw;
             }
         }
+
+        //phát sửa
+        public async Task<List<StaffDTO>> GetAllStaffAsync()
+        {
+            var users = await _staffRepository.GetAllStaffAsync();
+
+            return users.Select(u => new StaffDTO
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                Phone = u.Phone,
+                Position = u.Staff?.Position ?? "Unknown",
+                IsActive = u.IsActive
+            }).ToList();
+
+        }
+        public async Task<StaffDTO?> GetStaffByIdAsync(int id)
+        {
+            var user = await _staffRepository.GetStaffByIdAsync(id);
+            if (user == null) return null;
+
+            return new StaffDTO
+            {
+                UserId = user.UserId,
+                FullName = user.FullName,
+                Email = user.Email,
+                Phone = user.Phone,
+                Position = user.Staff?.Position ?? "Unknown",
+                IsActive = user.IsActive
+            };
+        }
+        public async Task<List<StaffDTO>> SearchStaffByEmailAsync(string keyword)
+        {
+            var matchedUsers = await _staffRepository.SearchStaffByEmailKeywordAsync(keyword);
+
+            return matchedUsers.Select(u => new StaffDTO
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                Phone = u.Phone,
+                Position = u.Staff?.Position ?? "Unknown",
+                IsActive = u.IsActive
+            }).ToList();
+        }
+        public async Task<List<StaffDTO>> SearchStaffByFullNameAsync(string keyword)
+        {
+            var matchedUsers = await _staffRepository.SearchStaffByFullNameKeywordAsync(keyword);
+
+            return matchedUsers.Select(u => new StaffDTO
+            {
+                UserId = u.UserId,
+                FullName = u.FullName,
+                Email = u.Email,
+                Phone = u.Phone,
+                Position = u.Staff?.Position ?? "Unknown",
+                IsActive = u.IsActive
+            }).ToList();
+        }
+        public async Task<bool> UpdateStaffAsync(StaffDTO dto)
+        {
+            var user = await _staffRepository.GetStaffByIdAsync(dto.UserId);
+            if (user == null || user.Staff == null)
+                return false;
+
+            user.FullName = dto.FullName;
+            user.Phone = dto.Phone;
+            user.IsActive = dto.IsActive;
+            user.Staff.Position = dto.Position;
+
+            return await _staffRepository.UpdateStaffAsync(user);
+        }
+        public async Task<bool> DeleteStaffAsync(int id)
+        {
+            return await _staffRepository.DeleteStaffAsync(id);
+        }
+
     }
 }

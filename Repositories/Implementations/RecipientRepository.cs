@@ -17,7 +17,7 @@ namespace DuyBranch.Repositories.Implementations
 
         //public async Task<User?> GetUserByEmailAsync(string email) => await _context.Users
         //        .FirstOrDefaultAsync(u => u.Email == email);
-        
+
 
         //public async Task AddUserAsync(User user)
         //{
@@ -39,15 +39,20 @@ namespace DuyBranch.Repositories.Implementations
         //    return await _context.SaveChangesAsync() > 0;
         //}
 
+        public async Task<List<User>> GetAllRecipientsAsync()
+        {
+            return await _context.Users
+                .Include(u => u.Recipient)
+                .Include(u => u.UserRoles)
+                .Where(u => u.UserRoles.Any(r => r.Role == "Recipient") && u.IsActive)
+                .ToListAsync();
+        }
         public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
         {
             return await _context.Recipients
                                  .Include(r => r.User)
                                  .FirstOrDefaultAsync(r => r.UserId == id);
         }
-
-    
-
         public async Task<List<Recipient>> GetRecipientAsyncByKeyword(string keyword)
         {
           keyword = keyword?.Trim().ToLower() ?? string.Empty;
@@ -55,6 +60,15 @@ namespace DuyBranch.Repositories.Implementations
                 .Include(r => r.User)
                 .Where(r => r.User.FullName.ToLower().Contains(keyword) ||
                             r.User.Email.ToLower().Contains(keyword)  )
+                .ToListAsync();
+        }
+
+        public async Task<List<User>> GetAllRecipientsIsActiveAsync()
+        {
+            return await _context.Users
+                .Include(u => u.Recipient)
+                .Include(u => u.UserRoles)
+                .Where(u => u.UserRoles.Any(r => r.Role == "Recipient") && u.IsActive)
                 .ToListAsync();
         }
     }

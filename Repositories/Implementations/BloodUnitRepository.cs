@@ -26,10 +26,6 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<BloodUnitDTO?> GetByIdAsync(int id)
         {
-            //return _context.BloodUnits
-            //            //.Include(u => u.Donor)
-            //            .FirstOrDefaultAsync(u => u.BloodUnitId == id);
-
             return await _context.BloodUnits
                     .Where(b => b.BloodUnitId == id)
                     .Include(b => b.Donor)
@@ -68,8 +64,6 @@ namespace DuyBranch.Repositories.Implementations
                     })
                     .ToListAsync();
         }
-
-
         public async Task<List<BloodInventory>> GetInventoryAsync()
         {
             return await _context.BloodInventories
@@ -124,17 +118,7 @@ namespace DuyBranch.Repositories.Implementations
         }
 
 
-        //public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes)
-        //{
-        //    return await _context.BloodUnits
-        //        .Where(b => compatibleBloodTypes.Contains(b.BloodType)
-        //                 && b.Status == "Available"
-        //                 && b.ExpiryDate >= DateTime.Now)
-        //        .OrderBy(b => b.ExpiryDate)
-        //        .ToListAsync();
-        //}
-
-        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, BloodComponentTypeEnum? componentType = null)
+        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, string? componentType = null)
         {
             var query = _context.BloodUnits
                 .Where(b => compatibleBloodTypes.Contains(b.BloodType)
@@ -143,13 +127,10 @@ namespace DuyBranch.Repositories.Implementations
 
             if (componentType != null)
             {
-                var compTypeStr = EnumHelper.GetEnumMemberValue(componentType.Value);
-                query = query.Where(b => b.ComponentType == compTypeStr);
+                query = query.Where(b => b.ComponentType == componentType);
             }
-
             return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
         }
-
 
     }
 }

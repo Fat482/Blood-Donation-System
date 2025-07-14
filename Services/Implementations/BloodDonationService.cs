@@ -37,7 +37,7 @@
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.UtcNow,
                 EmergencyLevel = dto.EmergencyLevel.ToString(),
-                Status = BloodRequestStatus.Pending.ToString()
+                Status = "Pending"
             };
             await _bloodReqRepo.AddAsync(req);
             await _bloodReqRepo.SaveChangesAsync();

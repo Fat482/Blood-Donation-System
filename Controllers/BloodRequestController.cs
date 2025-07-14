@@ -157,7 +157,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <param name="keyword"></param>
         /// <returns></returns>
-        [HttpGet("recipient")]
+        [HttpGet("recipient-search")]
         public async Task<IActionResult> GetRecipientAsyncByKeyword(string keyword)
         {
             var recipient = await _recipientService.GetRecipientAsyncByKeyword(keyword);
@@ -212,7 +212,17 @@ namespace DuyBranch.Controllers
             var requests = await _bloodRequestService.GetPendingRequestsSortedAsync();
             return Ok(requests);
         }
-  
 
+        [HttpGet("recipient")]
+        [Authorize(Roles = "Staff,Admin")]
+        public async Task<IActionResult> GetAllRecipientsIsActive()
+        {
+            var recipients = await _recipientService.GetAllRecipientsIsActiveAsync();
+            if (recipients == null || !recipients.Any())
+                return NotFound("Không tìm thấy bệnh nhân");
+            return Ok(recipients);
+        }
+        
+       
     }
 }
