@@ -74,7 +74,7 @@ namespace DuyBranch.Services.Implementations
         public async Task<bool> RecordDonationAsync(RecordDonationDTO dto)
         {
             var schedule = await _scheduleRepo.GetByIdAsync(dto.ScheduleId);
-            if (schedule == null || schedule.Status != "Confirmed") return false;
+            if (schedule == null || schedule.Status != "Confirmed" || schedule.DonorId != dto.DonorId) return false;
 
             var donation = new DonationProcess
             {
@@ -90,6 +90,9 @@ namespace DuyBranch.Services.Implementations
 
             schedule.Status = "Completed";
             await _scheduleRepo.UpdateAsync(schedule);
+
+            //thêm 1 khúc code logic đển gán lastdonation cho donor
+            //1 cách tự động
 
             return true;
         }
