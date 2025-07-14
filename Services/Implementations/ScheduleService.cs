@@ -120,7 +120,7 @@ namespace DuyBranch.Services.Implementations
         {
             var (startTime, endTime) = GetShiftTimes(dto.Shift);
 
-            // Optional: cấm tạo ca trong quá khứ
+            
             var today = DateOnly.FromDateTime(DateTime.Now);
             if (dto.Date < today)
                 throw new InvalidOperationException("Không thể tạo ca làm việc cho ngày trong quá khứ.");
