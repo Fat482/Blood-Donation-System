@@ -24,11 +24,11 @@ namespace DuyBranch.Controllers
             try
             {
                 var result = await _donationService.ConfirmScheduleAsync(scheduleId);
-                return result ? Ok("✅ Đã xác nhận lịch và gửi email xác nhận.") : BadRequest("❌ Không thể xác nhận lịch hiến máu.");
+                return result ? Ok("Đã xác nhận lịch và gửi email xác nhận.") : BadRequest("Không thể xác nhận lịch hiến máu.");
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"🔥 Đã xảy ra lỗi trong quá trình xác nhận lịch: {ex.Message}");
+                return StatusCode(500, $"Đã xảy ra lỗi trong quá trình xác nhận lịch: {ex.Message}");
             }
         }
 
@@ -38,11 +38,11 @@ namespace DuyBranch.Controllers
             try
             {
                 var result = await _donationService.RecordHealthScreeningAsync(dto);
-                return result ? Ok("✅ Đã ghi nhận kết quả kiểm tra sức khỏe.") : BadRequest("❌ Ghi nhận kiểm tra sức khỏe thất bại.");
+                return result ? Ok("Đã ghi nhận kết quả kiểm tra sức khỏe.") : BadRequest("Ghi nhận kiểm tra sức khỏe thất bại.");
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"🔥 Lỗi trong quá trình ghi nhận kiểm tra sức khỏe: {ex.Message}");
+                return StatusCode(500, $"Lỗi trong quá trình ghi nhận kiểm tra sức khỏe: {ex.Message}");
             }
         }
 
@@ -52,11 +52,11 @@ namespace DuyBranch.Controllers
             try
             {
                 var result = await _donationService.RecordDonationAsync(dto);
-                return result ? Ok("✅ Hiến máu đã được ghi nhận thành công.") : BadRequest("❌ Không thể ghi nhận quá trình hiến máu.");
+                return result ? Ok("Hiến máu đã được ghi nhận thành công.") : BadRequest("Không thể ghi nhận quá trình hiến máu.");
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"🔥 Đã xảy ra lỗi khi ghi nhận hiến máu: {ex.Message}");
+                return StatusCode(500, $"Đã xảy ra lỗi khi ghi nhận hiến máu: {ex.Message}");
             }
         }
     }
