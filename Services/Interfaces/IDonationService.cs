@@ -4,8 +4,9 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IDonationService
     {
-        Task<bool> ConfirmScheduleAsync(int scheduleId);
-        Task<bool> RecordHealthScreeningAsync(HealthScreeningDTO dto);
-        Task<bool> RecordDonationAsync(RecordDonationDTO dto);
+        Task ConfirmScheduleAsync(int scheduleId); // Xác nhận lịch hẹn
+        Task RecordHealthScreeningAsync(HealthScreeningDTO dto); // Ghi nhận kiểm tra sức khỏe
+        Task RecordDonationAsync(RecordDonationDTO dto); // Ghi nhận hiến máu
     }
 }
+
