@@ -96,6 +96,8 @@ namespace DuyBranch.Services.Implementations
             //1 cách tự động
             var user = await _userRepo.GetByIdWithDetailsAsync(dto.DonorId);
             user.Donor.LastDonationDate = DateTime.Now;
+            await _userRepo.SaveChangesAsync();
+
             return true;
         }
     }
