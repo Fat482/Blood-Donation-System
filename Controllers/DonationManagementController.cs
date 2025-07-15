@@ -18,6 +18,11 @@ namespace DuyBranch.Controllers
             _donationService = donationService;
         }
 
+        /// <summary>
+        /// Xác nhận lịch hiến máu của người hiến máu.
+        /// </summary>
+        /// <param name="scheduleId"></param>
+        /// <returns></returns>
         [HttpPut("confirm/{scheduleId}")]
         public async Task<IActionResult> ConfirmDonationSchedule(int scheduleId)
         {
@@ -32,6 +37,11 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Ghi nhận kết quả kiểm tra sức khỏe của người hiến máu.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("health-screening")]
         public async Task<IActionResult> RecordHealthScreening([FromBody] HealthScreeningDTO dto)
         {
@@ -46,6 +56,11 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Ghi nhận quá trình hiến máu của người hiến máu.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("record-donation")]
         public async Task<IActionResult> RecordDonation([FromBody] RecordDonationDTO dto)
         {
