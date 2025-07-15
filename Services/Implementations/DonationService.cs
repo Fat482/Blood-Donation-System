@@ -12,17 +12,20 @@ namespace DuyBranch.Services.Implementations
         private readonly IDonationProcessRepository _donationRepo;
         private readonly IHealthScreeningRepository _screeningRepo;
         private readonly IEmailService _emailService;
+        private readonly IUserRepository _userRepo;
 
         public DonationService(
             IScheduleRepository scheduleRepo,
             IDonationProcessRepository donationRepo,
             IHealthScreeningRepository screeningRepo,
-            IEmailService emailService)
+            IEmailService emailService,
+            IUserRepository userRepo)
         {
             _scheduleRepo = scheduleRepo;
             _donationRepo = donationRepo;
             _screeningRepo = screeningRepo;
             _emailService = emailService;
+            _userRepo = userRepo;
         }
 
         public async Task<bool> ConfirmScheduleAsync(int scheduleId)
@@ -50,8 +53,6 @@ namespace DuyBranch.Services.Implementations
 
             return true;
         }
-
-
 
         public async Task<bool> RecordHealthScreeningAsync(HealthScreeningDTO dto)
         {
@@ -93,7 +94,8 @@ namespace DuyBranch.Services.Implementations
 
             //thêm 1 khúc code logic đển gán lastdonation cho donor
             //1 cách tự động
-
+            var user = await _userRepo.GetByIdWithDetailsAsync(dto.DonorId);
+            user.Donor.LastDonationDate = DateTime.Now;
             return true;
         }
     }
