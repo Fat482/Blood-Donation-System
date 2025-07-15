@@ -92,8 +92,6 @@ namespace DuyBranch.Services.Implementations
             schedule.Status = "Completed";
             await _scheduleRepo.UpdateAsync(schedule);
 
-            //thêm 1 khúc code logic đển gán lastdonation cho donor
-            //1 cách tự động
             var user = await _userRepo.GetByIdWithDetailsAsync(dto.DonorId);
             user.Donor.LastDonationDate = DateTime.Now;
             await _userRepo.SaveChangesAsync();
