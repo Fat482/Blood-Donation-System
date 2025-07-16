@@ -35,33 +35,32 @@ namespace DuyBranch.Services.Implementations
 
 
 
-        public async Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO dto)
+        public async Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO dto, int userId)
         {
-            // ✅ Chuyển Shift → StartTime, EndTime
             var (startTime, endTime) = dto.Shift.ToLower() switch
             {
                 "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
                 "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
-                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // lưu ý: qua ngày
+                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // qua ngày
                 _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận Morning, Afternoon, Night.")
             };
 
-            // Check conflict lịch trùng
             bool hasConflict = await _scheduleRepository
-                .IsScheduleConflictAsync(dto.UserId, dto.Date, startTime, endTime);
+                .IsScheduleConflictAsync(userId, dto.Date, startTime, endTime);
 
             if (hasConflict)
             {
                 return "Đã phát hiện xung đột lịch trình. Vui lòng chọn thời gian khác.";
             }
 
-            // Check donor có đủ 84 ngày chưa
-            if (dto.Role == "Donor")
+            if (dto.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase))
             {
-                var lastDonation = await _scheduleRepository.GetLastDonationByDonorIdAsync(dto.UserId);
+                var lastDonation = await _scheduleRepository.GetLastDonationByDonorIdAsync(userId);
                 if (lastDonation != null)
                 {
-                    var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) - lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
+                    var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) -
+                                         lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
+
                     if (daysSinceLast < 84)
                     {
                         return $"Bạn phải đợi ít nhất 84 ngày giữa các lần hiến. Lần gần nhất: {lastDonation.Date:dd/MM/yyyy}.";
@@ -69,8 +68,9 @@ namespace DuyBranch.Services.Implementations
                 }
             }
 
-            // Tìm staff đang trực đúng thời điểm và địa điểm
-            var availableStaff = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, startTime, endTime, dto.Location);
+            var availableStaff = await _scheduleRepository
+                .GetWorkshiftsByTimeAndLocationAsync(dto.Date, startTime, endTime, dto.Location);
+
             var selectedStaff = availableStaff.FirstOrDefault();
 
             if (selectedStaff == null)
@@ -78,7 +78,6 @@ namespace DuyBranch.Services.Implementations
                 return "Không có nhân viên trực trong khoảng thời gian và địa điểm này.";
             }
 
-            // Tạo lịch trình mới
             var schedule = new Schedule
             {
                 Date = dto.Date,
@@ -86,18 +85,22 @@ namespace DuyBranch.Services.Implementations
                 EndTime = endTime,
                 Location = dto.Location,
                 StaffId = selectedStaff.StaffId,
-                Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
-                DonorId = dto.Role == "Donor" ? dto.UserId : null,
-                RecipientId = dto.Role == "Recipient" ? dto.UserId : null,
-                Status = "Scheduled",
+                Type = dto.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase) ? "Donation" : "Transfusion",
+                DonorId = dto.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase) ? userId : null,
+                RecipientId = dto.Role.Equals("Recipient", StringComparison.OrdinalIgnoreCase) ? userId : null,
+                Status = "Pending", 
                 Notes = dto.Notes
             };
 
             await _scheduleRepository.AddScheduleAsync(schedule);
             bool success = await _scheduleRepository.SaveChangesAsync();
 
-            return success ? "Lịch trình được tạo thành công." : "Lịch trình đăng ký thất bại.";
+            return success
+                ? "Lịch trình được tạo thành công."
+                : "Lịch trình đăng ký thất bại.";
         }
+
+
 
 
         public async Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate)
@@ -109,11 +112,9 @@ namespace DuyBranch.Services.Implementations
             int dayOfWeek = (int)referenceDate.DayOfWeek;
             dayOfWeek = dayOfWeek == 0 ? 7 : dayOfWeek; // Nếu là Chủ nhật thì thành 7
 
-            // Tính ngày bắt đầu (thứ 2) và ngày kết thúc (chủ nhật) của tuần đó
             var startOfWeek = referenceDate.AddDays(-(dayOfWeek - 1));
             var endOfWeek = referenceDate.AddDays(7 - dayOfWeek);
 
-            // Lọc lịch nằm trong tuần
             return allSchedules
                 .Where(s => s.Date >= startOfWeek && s.Date <= endOfWeek)
                 .ToList();
