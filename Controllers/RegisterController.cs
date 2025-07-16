@@ -44,7 +44,7 @@ namespace DuyBranch.Controllers
                 return Ok(new
                 {
                     success = true,
-                    message = "Đăng ký người nhận máu thành công!"
+                    message = "Đăng ký tài khoản thành công!"
                 });
             }
             catch (InvalidOperationException ex)
