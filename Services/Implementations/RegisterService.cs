@@ -118,14 +118,14 @@ namespace DuyBranch.Services.Implementations
             }
         }
 
-        //public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
-        //{
-        //    if (id <= 0)
-        //    {
-        //        throw new ArgumentException("ID người nhận máu không hợp lệ", nameof(id));
-        //    }
-        //    return await _recipientRepository.GetRecipientByUserIdAsync(id);
-        //}
+        public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ArgumentException("ID người nhận máu không hợp lệ", nameof(id));
+            }
+            return await _recipientRepository.GetRecipientByUserIdAsync(id);
+        }
 
 
 
