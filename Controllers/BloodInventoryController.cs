@@ -19,7 +19,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Retrieves the current blood inventory, including all blood units and their statuses.
+        /// Lấy danh sách kho máu hiện tại.
         /// </summary>
         /// <returns></returns>
         [HttpGet("inventory")]
@@ -37,7 +37,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Retrieves a specific blood unit by its ID.
+        /// Lấy thông tin đơn vị máu theo ID.
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
@@ -66,9 +66,10 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Retrieves all blood units of a specific blood type.
+        /// Lấy danh sách đơn vị máu theo nhóm máu và phương pháp.
         /// </summary>
         /// <param name="bloodType"></param>
+        /// <param name="method"></param>
         /// <returns></returns>
         [HttpGet("by-blood-type/{bloodType}")]
         public async Task<IActionResult> GetByBloodType(string bloodType, string method)
@@ -90,7 +91,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Adds a new blood unit to the inventory.
+        /// Thêm một đơn vị máu mới vào kho.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -117,7 +118,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Updates the status of a specific blood unit by its ID.
+        /// Cập nhật thông tin đơn vị máu theo ID.
         /// </summary>
         /// <param name="id"></param>
         /// <param name="status"></param>
@@ -150,7 +151,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Automatically expires blood units that are past their expiration date.
+        /// Tự động cập nhật các đơn vị máu hết hạn.
         /// </summary>
         /// <returns></returns>
         [HttpPost("expire")]

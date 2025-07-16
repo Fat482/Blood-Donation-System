@@ -20,7 +20,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Sends a reset code to the user's email for changing their password.
+        /// Gưi mã xác thực đến email hoặc số điện thoại của người dùng để thay đổi mật khẩu.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -47,7 +47,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Verifies the reset code sent to the user's email for changing their password.
+        /// Mã xác thực mã reset code từ email hoặc số điện thoại của người dùng.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -79,7 +79,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Resets the user's password using the provided reset code and new password.
+        /// Khởi tạo lại mật khẩu cho người dùng bằng mã xác thực và mật khẩu mới.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -106,7 +106,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Changes the user's password using their current password and the new password.
+        /// Đôi mật khẩu hiện tại của người dùng sang mật khẩu mới.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>

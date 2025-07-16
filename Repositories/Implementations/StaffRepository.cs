@@ -59,7 +59,7 @@ namespace DuyBranch.Repositories.Implementations
                 .Include(u => u.UserRoles)
                 .Include(u => u.Staff)
                 .FirstOrDefaultAsync(u => u.UserId == id);
-           
+
             if (user == null)
                 return false;
 

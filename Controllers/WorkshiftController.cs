@@ -1,9 +1,10 @@
-﻿using System.Security.Claims;
-using DuyBranch.Models.DTO;
+﻿using DuyBranch.Models.DTO;
 using DuyBranch.Repositories.Interfaces;
+using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DuyBranch.Controllers
 {
@@ -14,14 +15,19 @@ namespace DuyBranch.Controllers
     public class WorkshiftController : ControllerBase
     {
         private readonly IWorkshiftService _workshiftService;
-        private readonly IScheduleRepository _scheduleRepository;
+        private readonly IScheduleService _scheduleService;
 
-        public WorkshiftController(IWorkshiftService workshiftService, IScheduleRepository scheduleRepository)
+        public WorkshiftController(IWorkshiftService workshiftService, IScheduleService scheduleService )
         {
             _workshiftService = workshiftService;
-            _scheduleRepository = scheduleRepository;
+            _scheduleService = scheduleService;
         }
 
+        /// <summary>
+        /// Gán ca làm việc cho nhân sự dựa trên thông tin trong DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("assign-workshift")]
         public async Task<IActionResult> AssignWorkshift([FromBody] AssignWorkshiftDTO dto)
         {
@@ -38,6 +44,11 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách ca làm việc theo tuần.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
         {
@@ -52,20 +63,19 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách tất cả ca làm việc theo ngày và địa điểm (nếu có).
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
         [HttpGet("get-all-workshifts")]
         public async Task<IActionResult> GetWorkshifts([FromQuery] DateOnly date, [FromQuery] string? location = null)
         {
             try
             {
-                var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
-
-                var filtered = workshifts
-                    .Where(w => w.Type == "Workshift" && w.Date == date);
-
-                if (!string.IsNullOrEmpty(location))
-                    filtered = filtered.Where(w => w.Location == location);
-
-                return Ok(filtered);
+                var workshifts = await _scheduleService.GetWorkshiftsByDateAndLocationAsync(date, location);
+                return Ok(workshifts);
             }
             catch (Exception ex)
             {
@@ -73,6 +83,10 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy ca làm việc cá nhân của người dùng đã đăng nhập.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-workshift")]
         public async Task<IActionResult> GetMyWorkshift()
@@ -97,5 +111,24 @@ namespace DuyBranch.Controllers
                 return StatusCode(500, $"Lỗi khi lấy ca làm việc cá nhân: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Lấy chi tiết ca làm việc theo ngày, ca và địa điểm.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="shift"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
+        [HttpGet("workshift-detail")]
+        [Authorize(Roles = "Admin,Staff")]
+        public async Task<IActionResult> GetWorkshiftDetail([FromQuery] DateOnly date, [FromQuery] string shift, [FromQuery] string location)
+        {
+            var result = await _workshiftService.GetWorkshiftDetailAsync(date, shift, location);
+            if (result == null)
+                return NotFound("Không tìm thấy ca làm việc.");
+
+            return Ok(result);
+        }
+
     }
 }

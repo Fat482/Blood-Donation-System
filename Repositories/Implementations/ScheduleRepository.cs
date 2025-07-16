@@ -162,6 +162,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
         {
             return await _context.Schedules
+                .Include(s => s.Donor)
                 .Where(s => s.Status == status)
                 .Select(s => new ScheduleDTO
                 {
@@ -169,15 +170,37 @@ namespace DuyBranch.Repositories.Implementations
                     Date = s.Date,
                     StartTime = s.StartTime,
                     EndTime = s.EndTime,
-                    Type = s.Type,
                     Location = s.Location,
                     Status = s.Status,
-                    Notes = s.Notes,
                     DonorId = s.DonorId,
-                    StaffId = s.StaffId
+                    DonorName = s.Donor != null ? s.Donor.FullName : null,
+                    BloodType = s.Donor != null ? s.Donor.Donor.BloodType : null, 
+                    Notes = s.Notes,
                 })
                 .ToListAsync();
         }
+        public async Task<List<Schedule>> GetWorkshiftsWithStaffByTimeAndLocationAsync(DateOnly date, TimeOnly startTime, TimeOnly endTime, string location)
+        {
+            return await _context.Schedules
+                .Include(s => s.Staff)
+                .ThenInclude(u => u.Staff) 
+                .Where(s =>
+                    s.Type == "Workshift" &&
+                    s.Date == date &&
+                    s.StartTime == startTime &&
+                    s.EndTime == endTime &&
+                    s.Location == location)
+                .ToListAsync();
+        }
+
+        public async Task<Schedule?> GetUserScheduleByIdAsync(int scheduleId, int userId)
+        {
+            return await _context.Schedules
+                .FirstOrDefaultAsync(s =>
+                    s.ScheduleId == scheduleId &&
+                    (s.DonorId == userId || s.RecipientId == userId));
+        }
+
 
     }
 }

@@ -16,8 +16,9 @@ namespace DuyBranch.Controllers
             _staffService = staffService;
             _emailTempService = emailTempService;
         }
+
         /// <summary>
-        /// Registers a new staff member in the system.
+        /// Đăng ký nhân viên mới với thông tin cá nhân và vai trò.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -56,7 +57,7 @@ namespace DuyBranch.Controllers
 
         }
         /// <summary>
-        /// Retrieves all email templates for staff members.
+        /// Lấy toàn bộ danh sách template email
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-templates")]
@@ -67,7 +68,7 @@ namespace DuyBranch.Controllers
             return Ok(templates);
         }
         /// <summary>
-        /// Retrieves a specific email template by its ID for staff members.
+        /// Lấy thông tin template theo ID
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
@@ -80,7 +81,7 @@ namespace DuyBranch.Controllers
             return Ok(template);
         }
         /// <summary>
-        /// Retrieves a specific email template by its name for staff members.
+        /// Lấy template email theo tên
         /// </summary>
         /// <param name="name"></param>
         /// <returns></returns>
@@ -93,7 +94,7 @@ namespace DuyBranch.Controllers
             return Ok(template);
         }
         /// <summary>
-        /// Creates a new email template for staff members.
+        /// Tạo mới một template email
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -104,8 +105,9 @@ namespace DuyBranch.Controllers
             var created = await _emailTempService.AddEmailAsync(dto);
             return Ok("Đã tạo template thành công");
         }
+
         /// <summary>
-        /// Updates an existing email template by its name for staff members.
+        /// Cập nhật template theo tên
         /// </summary>
         /// <param name="name"></param>
         /// <param name="dto"></param>
@@ -132,7 +134,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Deletes an email template by its ID for staff members.
+        /// Xóa template theo ID
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>

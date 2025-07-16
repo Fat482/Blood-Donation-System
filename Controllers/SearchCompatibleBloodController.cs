@@ -15,7 +15,7 @@ namespace DuyBranch.Controllers
 
 
         /// <summary>
-        /// Searches for compatible blood types based on the provided blood type.
+        /// Tìm kiếm nhóm máu tương thích dựa trên nhóm máu đã cho.
         /// </summary>
         /// <param name="bloodType"></param>
         /// <returns></returns>

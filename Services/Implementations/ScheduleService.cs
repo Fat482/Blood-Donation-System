@@ -42,10 +42,9 @@ namespace DuyBranch.Services.Implementations
         {
             var (startTime, endTime) = dto.Shift.ToLower() switch
             {
-                "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
-                "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
-                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // qua ngày
-                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận Morning, Afternoon, Night.")
+                "morning" => (new TimeOnly(8, 0), new TimeOnly(11, 0)),
+                "afternoon" => (new TimeOnly(16, 0), new TimeOnly(19, 0)),
+                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận buổi sáng và buổi chiều")
             };
 
             bool hasConflict = await _scheduleRepository
@@ -184,7 +183,33 @@ namespace DuyBranch.Services.Implementations
             return _scheduleRepository.GetSchedulesByStatusAsync(status);
         }
 
+        public async Task<IEnumerable<ScheduleDTO>> GetWorkshiftsByDateAndLocationAsync(DateOnly date, string? location = null)
+        {
+            var schedules = await _scheduleRepository.GetAllSchedulesAsync();
 
+            var filtered = schedules
+                .Where(w => w.Type == "Workshift" && w.Date == date);
+
+            if (!string.IsNullOrEmpty(location))
+                filtered = filtered.Where(w => w.Location == location);
+
+            return filtered;
+        }
+
+        public async Task<string> CancelUserScheduleAsync(int scheduleId, int userId)
+        {
+            var schedule = await _scheduleRepository.GetUserScheduleByIdAsync(scheduleId, userId);
+            if (schedule == null)
+                return "Không tìm thấy lịch phù hợp để hủy.";
+
+            if (schedule.Status != "Pending")
+                return "Không thể hủy lịch đã được xác nhận hoặc đã hoàn thành.";
+
+            schedule.Status = "Canceled";
+
+            var success = await _scheduleRepository.SaveChangesAsync();
+            return success ? "Hủy lịch thành công." : "Hủy lịch thất bại.";
+        }
 
     }
 }

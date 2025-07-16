@@ -20,7 +20,7 @@ public class ArticleController : ControllerBase
     }
 
     /// <summary>
-    /// Get all articles.
+    /// Lấy danh sách tất cả các bài viết.
     /// </summary>
     /// <returns></returns>
     [HttpGet]
@@ -32,10 +32,10 @@ public class ArticleController : ControllerBase
         var articles = await _articleService.GetAllAsync(isStaff);
         return Ok(articles);
     }
-    
+
 
     /// <summary>
-    /// Gets an article by its ID.
+    /// Lấy bài viết theo ID.
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
@@ -53,7 +53,7 @@ public class ArticleController : ControllerBase
     }
 
     /// <summary>
-    /// Get all articles with Pending status.
+    /// Lấy tất cả các bài viết đang chờ phê duyệt.
     /// </summary>
     /// <returns></returns>
     [HttpGet("pending")]
@@ -69,7 +69,7 @@ public class ArticleController : ControllerBase
 
 
     /// <summary>
-    /// Creates a new article.
+    /// Tạo mới một bài viết.
     /// </summary>
     /// <param name="dto"></param>
     /// <returns></returns>
@@ -95,7 +95,7 @@ public class ArticleController : ControllerBase
     }
 
     /// <summary>
-    /// Updates an existing article by its ID.
+    /// Câp nhật một bài viết theo ID.
     /// </summary>
     /// <param name="id"></param>
     /// <param name="dto"></param>
@@ -116,9 +116,10 @@ public class ArticleController : ControllerBase
     }
 
     /// <summary>
-    /// Approves an article by its ID.
+    /// Phê duyệt hoặc từ chối một bài viết theo ID.
     /// </summary>
     /// <param name="id"></param>
+    /// <param name="status"></param>
     /// <returns></returns>
     [HttpPut("{id}/status")]
     [Authorize(Roles = "Staff,Admin")]
@@ -133,9 +134,8 @@ public class ArticleController : ControllerBase
         return Ok("The article status has been updated successfully.");
     }
 
-
     /// <summary>
-    /// Deletes an article by its ID.
+    /// Xóa một bài viết theo ID.
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>

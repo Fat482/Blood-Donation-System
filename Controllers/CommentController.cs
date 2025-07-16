@@ -18,6 +18,11 @@ namespace DuyBranch.Controllers
             _service = service;
         }
 
+        /// <summary>
+        /// Tạo mới một bình luận cho bài viết.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> Create([FromBody] CommentCreateDTO dto)
@@ -27,6 +32,11 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Lấy danh sách bình luận theo ID bài viết.
+        /// </summary>
+        /// <param name="articleId"></param>
+        /// <returns></returns>
         [HttpGet("article/{articleId}")]
         public async Task<IActionResult> GetByArticle(int articleId)
         {
@@ -34,6 +44,11 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Cập nhật bình luận theo ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpDelete("{id}")]
         [Authorize]
         public async Task<IActionResult> Delete(int id)

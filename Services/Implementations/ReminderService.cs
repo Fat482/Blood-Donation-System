@@ -23,7 +23,7 @@ namespace DuyBranch.Services.Implementations
         }
         public async Task<DonationEligibilityDTO> CheckDonationReminderAsync(int userId)
         {
-            if (userId <= 0)
+            if (userId < 0)
             {
                 throw new ArgumentException("ID người dùng không hợp lệ.");
             }
