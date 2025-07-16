@@ -193,6 +193,14 @@ namespace DuyBranch.Repositories.Implementations
                 .ToListAsync();
         }
 
+        public async Task<Schedule?> GetUserScheduleByIdAsync(int scheduleId, int userId)
+        {
+            return await _context.Schedules
+                .FirstOrDefaultAsync(s =>
+                    s.ScheduleId == scheduleId &&
+                    (s.DonorId == userId || s.RecipientId == userId));
+        }
+
 
     }
 }

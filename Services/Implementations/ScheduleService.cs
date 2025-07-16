@@ -196,5 +196,20 @@ namespace DuyBranch.Services.Implementations
             return filtered;
         }
 
+        public async Task<string> CancelUserScheduleAsync(int scheduleId, int userId)
+        {
+            var schedule = await _scheduleRepository.GetUserScheduleByIdAsync(scheduleId, userId);
+            if (schedule == null)
+                return "Không tìm thấy lịch phù hợp để hủy.";
+
+            if (schedule.Status != "Pending")
+                return "Không thể hủy lịch đã được xác nhận hoặc đã hoàn thành.";
+
+            schedule.Status = "Canceled";
+
+            var success = await _scheduleRepository.SaveChangesAsync();
+            return success ? "Hủy lịch thành công." : "Hủy lịch thất bại.";
+        }
+
     }
 }
