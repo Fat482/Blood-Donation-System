@@ -33,6 +33,7 @@ namespace DuyBranch.Controllers
         {
             try
             {
+
                 if (loginDTO == null)
                 {
                     return BadRequest("Thông tin đăng nhập không được để trống!");
@@ -43,6 +44,9 @@ namespace DuyBranch.Controllers
                 {
                     return Unauthorized("Tên đăng nhập hoặc mật khẩu không đúng!");
                 }
+                return Unauthorized("Invalid credentials. try again");
+            }
+
 
                 return Ok(result);
             }
