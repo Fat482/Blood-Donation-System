@@ -1,9 +1,10 @@
-﻿using System.Security.Claims;
-using DuyBranch.Models.DTO;
+﻿using DuyBranch.Models.DTO;
 using DuyBranch.Repositories.Interfaces;
+using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DuyBranch.Controllers
 {
@@ -14,12 +15,12 @@ namespace DuyBranch.Controllers
     public class WorkshiftController : ControllerBase
     {
         private readonly IWorkshiftService _workshiftService;
-        private readonly IScheduleRepository _scheduleRepository;
+        private readonly IScheduleService _scheduleService;
 
-        public WorkshiftController(IWorkshiftService workshiftService, IScheduleRepository scheduleRepository)
+        public WorkshiftController(IWorkshiftService workshiftService, IScheduleService scheduleService )
         {
             _workshiftService = workshiftService;
-            _scheduleRepository = scheduleRepository;
+            _scheduleService = scheduleService;
         }
 
         [HttpPost("assign-workshift")]
@@ -57,21 +58,15 @@ namespace DuyBranch.Controllers
         {
             try
             {
-                var workshifts = await _scheduleRepository.GetAllSchedulesAsync();
-
-                var filtered = workshifts
-                    .Where(w => w.Type == "Workshift" && w.Date == date);
-
-                if (!string.IsNullOrEmpty(location))
-                    filtered = filtered.Where(w => w.Location == location);
-
-                return Ok(filtered);
+                var workshifts = await _scheduleService.GetWorkshiftsByDateAndLocationAsync(date, location);
+                return Ok(workshifts);
             }
             catch (Exception ex)
             {
                 return StatusCode(500, $"Không thể lấy danh sách ca làm việc: {ex.Message}");
             }
         }
+
 
         [Authorize]
         [HttpGet("get-my-workshift")]
@@ -97,5 +92,17 @@ namespace DuyBranch.Controllers
                 return StatusCode(500, $"Lỗi khi lấy ca làm việc cá nhân: {ex.Message}");
             }
         }
+
+        [HttpGet("workshift-detail")]
+        [Authorize(Roles = "Admin,Staff")]
+        public async Task<IActionResult> GetWorkshiftDetail([FromQuery] DateOnly date, [FromQuery] string shift, [FromQuery] string location)
+        {
+            var result = await _workshiftService.GetWorkshiftDetailAsync(date, shift, location);
+            if (result == null)
+                return NotFound("Không tìm thấy ca làm việc.");
+
+            return Ok(result);
+        }
+
     }
 }

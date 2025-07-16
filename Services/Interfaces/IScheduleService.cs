@@ -15,7 +15,6 @@ namespace DuyBranch.Services.Interfaces
         Task CreateWorkshiftAsync(CreateWorkshiftDTO createWorkshiftDTO);
 
         Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status);
-
-
+        Task<IEnumerable<ScheduleDTO>> GetWorkshiftsByDateAndLocationAsync(DateOnly date, string? location = null);
     }
 }

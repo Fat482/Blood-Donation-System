@@ -178,6 +178,20 @@ namespace DuyBranch.Repositories.Implementations
                 })
                 .ToListAsync();
         }
+        public async Task<List<Schedule>> GetWorkshiftsWithStaffByTimeAndLocationAsync(DateOnly date, TimeOnly startTime, TimeOnly endTime, string location)
+        {
+            return await _context.Schedules
+                .Include(s => s.Staff)
+                .ThenInclude(u => u.Staff) 
+                .Where(s =>
+                    s.Type == "Workshift" &&
+                    s.Date == date &&
+                    s.StartTime == startTime &&
+                    s.EndTime == endTime &&
+                    s.Location == location)
+                .ToListAsync();
+        }
+
 
     }
 }

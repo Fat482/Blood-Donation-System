@@ -19,6 +19,6 @@ namespace DuyBranch.Repositories.Interfaces
         IQueryable<Schedule> GetQuery();
 
         Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status);
-
+        Task<List<Schedule>> GetWorkshiftsWithStaffByTimeAndLocationAsync(DateOnly date, TimeOnly startTime, TimeOnly endTime, string location);
     }
 }

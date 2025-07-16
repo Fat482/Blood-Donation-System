@@ -184,7 +184,18 @@ namespace DuyBranch.Services.Implementations
             return _scheduleRepository.GetSchedulesByStatusAsync(status);
         }
 
+        public async Task<IEnumerable<ScheduleDTO>> GetWorkshiftsByDateAndLocationAsync(DateOnly date, string? location = null)
+        {
+            var schedules = await _scheduleRepository.GetAllSchedulesAsync();
 
+            var filtered = schedules
+                .Where(w => w.Type == "Workshift" && w.Date == date);
+
+            if (!string.IsNullOrEmpty(location))
+                filtered = filtered.Where(w => w.Location == location);
+
+            return filtered;
+        }
 
     }
 }
