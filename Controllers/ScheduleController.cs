@@ -51,6 +51,7 @@ namespace DuyBranch.Controllers
         [HttpPost("schedule")]
         public async Task<IActionResult> RegisterSchedule([FromBody] ScheduleRegistrationDTO dto)
         {
+
             if (!ModelState.IsValid)
             {
                 return BadRequest("Dữ liệu đăng ký không hợp lệ.");
@@ -58,7 +59,14 @@ namespace DuyBranch.Controllers
 
             try
             {
-                var result = await _scheduleService.RegisterScheduleAsync(dto);
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                {
+                    return BadRequest("Không xác định được người dùng. Vui lòng đăng nhập lại.");
+                }
+                int userID = int.Parse(userIdClaim.Value);
+
+                var result = await _scheduleService.RegisterScheduleAsync(dto, userId);
                 return Ok(new { message = result });
             }
             catch (Exception ex)
