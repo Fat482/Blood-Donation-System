@@ -42,10 +42,9 @@ namespace DuyBranch.Services.Implementations
         {
             var (startTime, endTime) = dto.Shift.ToLower() switch
             {
-                "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
-                "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
-                //"night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // qua ngày
-                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận buổi sáng và buổi chiều!")
+                "morning" => (new TimeOnly(8, 0), new TimeOnly(11, 0)),
+                "afternoon" => (new TimeOnly(16, 0), new TimeOnly(19, 0)),
+                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận buổi sáng và buổi chiều")
             };
 
             bool hasConflict = await _scheduleRepository
