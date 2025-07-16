@@ -1,8 +1,12 @@
 ﻿using DuyBranch.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DuyBranch.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
+
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -16,6 +20,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-all")]
+        [Authorize(Roles ="Staff")]
         public async Task<IActionResult> GetAllUsers()
         {
             var result = await _userService.GetAllUsersAsync();
@@ -29,6 +34,7 @@ namespace DuyBranch.Controllers
         /// <param name="isActive"></param>
         /// <returns></returns>
         [HttpPut("toggle-status/{id:int}")]
+        [Authorize(Roles = "Donor,Recipient,Staff")]
         public async Task<IActionResult> ToggleStatus(int id, [FromQuery] bool isActive)
         {
             var success = await _userService.ToggleUserActiveStatusAsync(id, isActive);
@@ -38,7 +44,7 @@ namespace DuyBranch.Controllers
             return Ok(new
             {
                 success = true,
-                message = isActive ? "Khôi phục tài khoản thành công." : "Xóa mềm tài khoản thành công."
+                message = isActive ? "Khôi phục tài khoản thành công." : "Xóa tài khoản thành công."
             });
         }
     }
