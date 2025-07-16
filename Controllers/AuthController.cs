@@ -1,8 +1,6 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,26 +12,20 @@ namespace DuyBranch.Controllers
     {
         private readonly IJwtService _jwtService;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AuthController"/> class.
-        /// </summary>
-        /// <param name="jwtService"></param>
         public AuthController(IJwtService jwtService)
         {
             _jwtService = jwtService;
         }
+
         /// <summary>
         /// Handles user login and returns a JWT token if successful.
         /// </summary>
-        /// <param name="loginDTO"></param>
-        /// <returns></returns>
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDTO>> Login(LoginDTO loginDTO)
         {
             try
             {
-
                 if (loginDTO == null)
                 {
                     return BadRequest("Thông tin đăng nhập không được để trống!");
@@ -44,11 +36,8 @@ namespace DuyBranch.Controllers
                 {
                     return Unauthorized("Tên đăng nhập hoặc mật khẩu không đúng!");
                 }
-                return Unauthorized("Invalid credentials. try again");
-            }
 
-
-                return Ok(result);
+                return Ok(result); // ✅ Đặt đúng trong try
             }
             catch (SecurityTokenException ex)
             {
@@ -63,8 +52,6 @@ namespace DuyBranch.Controllers
         /// <summary>
         /// Logs out the user by invalidating the JWT token.
         /// </summary>
-        /// <param name="logoutService"></param>
-        /// <returns></returns>
         [Authorize]
         [HttpPost("logout")]
         public async Task<IActionResult> Logout([FromServices] ILogoutService logoutService)
@@ -90,7 +77,5 @@ namespace DuyBranch.Controllers
                 return StatusCode(500, $"Lỗi hệ thống khi đăng xuất: {ex.Message}");
             }
         }
-
-
     }
 }
