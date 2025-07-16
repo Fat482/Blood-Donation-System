@@ -162,8 +162,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-all-staffs")]
-        [Authorize(Roles = "Staff")]
-        [Authorize(Policy ="AdminOnly")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> GetAllStaffs()
         {
             var staffs = await _staffService.GetAllStaffAsync();
@@ -179,7 +178,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpPut("update")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> UpdateStaff([FromBody] StaffDTO dto)
         {
             var success = await _staffService.UpdateStaffAsync(dto);
@@ -198,7 +197,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpDelete("{id:int}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> DeleteStaff(int id)
         {
             var success = await _staffService.DeleteStaffAsync(id);
@@ -217,7 +216,7 @@ namespace DuyBranch.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("search/by-name")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> SearchByFullName([FromQuery] string name)
         {
             var results = await _staffService.SearchStaffByFullNameAsync(name);
@@ -232,7 +231,7 @@ namespace DuyBranch.Controllers
         /// Tìm nhân viên theo từ khóa email
         /// </summary>
         [HttpGet("search-by-email")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> SearchStaffByEmailKeyword([FromQuery] string keyword)
         {
             var results = await _staffService.SearchStaffByEmailAsync(keyword);

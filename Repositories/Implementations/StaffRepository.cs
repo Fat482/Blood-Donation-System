@@ -55,8 +55,16 @@ namespace DuyBranch.Repositories.Implementations
         }
         public async Task<bool> DeleteStaffAsync(int id)
         {
-            var user = await _context.Users.FindAsync(id);
-            if (user == null) return false;
+            var user = await _context.Users
+                .Include(u => u.UserRoles)
+                .Include(u => u.Staff)
+                .FirstOrDefaultAsync(u => u.UserId == id);
+           
+            if (user == null)
+                return false;
+
+            if (!user.UserRoles.Any(r => r.Role == "Staff"))
+                return false;
 
             user.IsActive = false;
             await _context.SaveChangesAsync();
