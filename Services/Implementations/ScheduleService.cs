@@ -2,16 +2,19 @@
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
+using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace DuyBranch.Services.Implementations
 {
     public class ScheduleService : IScheduleService
     {
         private readonly IScheduleRepository _scheduleRepository;
+        private readonly IConfiguration _configuration;
 
-        public ScheduleService(IScheduleRepository scheduleRepository)
+        public ScheduleService(IScheduleRepository scheduleRepository, IConfiguration configuration)
         {
             _scheduleRepository = scheduleRepository;
+            _configuration = configuration;
         }
 
         public Task<List<ScheduleDTO>> GetAllSchedulesAsync()
@@ -53,6 +56,8 @@ namespace DuyBranch.Services.Implementations
                 return "Đã phát hiện xung đột lịch trình. Vui lòng chọn thời gian khác.";
             }
 
+            int minDays = _configuration.GetValue<int>("BloodDonationRules:MinDaysBetweenDonations", 84);
+
             if (dto.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase))
             {
                 var lastDonation = await _scheduleRepository.GetLastDonationByDonorIdAsync(userId);
@@ -61,9 +66,9 @@ namespace DuyBranch.Services.Implementations
                     var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) -
                                          lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
 
-                    if (daysSinceLast < 84)
+                    if (daysSinceLast < minDays)
                     {
-                        return $"Bạn phải đợi ít nhất 84 ngày giữa các lần hiến. Lần gần nhất: {lastDonation.Date:dd/MM/yyyy}.";
+                        return $"Bạn phải đợi ít nhất {minDays} ngày giữa các lần hiến. Lần gần nhất: {lastDonation.Date:dd/MM/yyyy}.";
                     }
                 }
             }

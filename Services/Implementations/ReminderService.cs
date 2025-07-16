@@ -1,21 +1,25 @@
-﻿using System;
-using System.Threading.Tasks;
-using DuyBranch.Data;
+﻿using DuyBranch.Data;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using MimeKit.Tnef;
+using System;
+using System.Threading.Tasks;
+using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace DuyBranch.Services.Implementations
 {
     public class ReminderService : IReminderService
     {
         private readonly IReminderRepository _reminderRepository;
+        private readonly IConfiguration _configuration;
 
-        public ReminderService(IReminderRepository reminderRepository)
+        public ReminderService(IReminderRepository reminderRepository, IConfiguration configuration)
         {
             _reminderRepository = reminderRepository;
+            _configuration = configuration;
         }
         public async Task<DonationEligibilityDTO> CheckDonationReminderAsync(int userId)
         {
@@ -38,9 +42,11 @@ namespace DuyBranch.Services.Implementations
                 };
             }
 
+            int minDays = _configuration.GetValue<int>("BloodDonationRules:MinDaysBetweenDonations", 84);
+
             var lastDonationDate = donor.LastDonationDate;
             var daysSinceLastDonation = lastDonationDate.HasValue ? (DateTime.UtcNow.AddHours(7) - lastDonationDate.Value).TotalDays : 0;
-            var nextEligibleDate = lastDonationDate.HasValue ? lastDonationDate.Value.AddDays(84) : (DateTime?)null;
+            var nextEligibleDate = lastDonationDate.HasValue ? lastDonationDate.Value.AddDays(minDays) : (DateTime?)null;
 
             var result = new DonationEligibilityDTO
             {
@@ -49,7 +55,8 @@ namespace DuyBranch.Services.Implementations
                 IsReminderSent = false
             };
 
-            if (daysSinceLastDonation >= 84)
+
+            if (daysSinceLastDonation >= minDays)
             {
                 result.CanDonateAgain = true;
                 result.Message = "Bạn có thể hiến máu ngay bây giờ!";
@@ -57,8 +64,9 @@ namespace DuyBranch.Services.Implementations
             }
             else
             {
+                int daysRemaining = minDays - (int)daysSinceLastDonation;
                 result.CanDonateAgain = false;
-                result.Message = $"Bạn cần đợi thêm {84 - (int)daysSinceLastDonation} ngày để đủ điều kiện hiến máu.";
+                result.Message = $"Bạn cần đợi thêm {daysRemaining} ngày để đủ điều kiện hiến máu.";
                 result.IsReminderSent = false;
             }
 
