@@ -61,7 +61,7 @@ namespace DuyBranch.Services.Implementations
             var unit = await _bloodUnitRepository.GetByIdAsync(id);
             if (unit == null)
             {
-                throw new KeyNotFoundException($"Blood unit with ID {id} not found.");
+                throw new KeyNotFoundException($"Đơn vị máu có ID {id} không tìm thấy.");
             }
 
             unit.Status = status;

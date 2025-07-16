@@ -5,8 +5,10 @@ namespace DuyBranch.Services.Interfaces
     public interface IWorkshiftService
     {
         Task<bool> AssignWorkshiftAsync(AssignWorkshiftDTO dto);
-        Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date, string? location = null);
+        Task<List<ScheduleDTO>> GetWorkshiftsAsync(DateOnly date);
         Task<List<ScheduleDTO>> GetWorkshiftByWeekAsync(DateOnly referenceDate);
+
+        Task<List<ScheduleDTO>> GetAllWorkshiftByUserId(int userId);
 
     }
 

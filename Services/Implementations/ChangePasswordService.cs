@@ -76,5 +76,27 @@ namespace DuyBranch.Services.Implementations
 
             _cache.Remove(dto.EmailOrPhone); // Xoá mã sau khi đổi
         }
+
+        public async Task ChangePasswordWithCurrentAsync(ChangePasswordWithCurrentDTO dto)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            if (user == null)
+            {
+                throw new Exception("Người dùng không tồn tại.");
+            }
+
+            if (!BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.Password))
+            {
+                throw new Exception("Mật khẩu hiện tại không đúng.");
+            }
+
+            if (dto.NewPassword != dto.ConfirmPassword)
+            {
+                throw new Exception("Mật khẩu mới và xác nhận không khớp.");
+            }
+
+            user.Password = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+            await _context.SaveChangesAsync();
+        }
     }
 }

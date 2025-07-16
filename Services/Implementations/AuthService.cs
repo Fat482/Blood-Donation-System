@@ -24,7 +24,7 @@ namespace DuyBranch.Services.Implementations
         {
             if (loginDTO == null)
             {
-                return new AuthResultDTO { Success = false, Message = "Login data is required." };
+                return new AuthResultDTO { Success = false, Message = "Dữ liệu đăng nhập là bắt buộc" };
             }
 
             var user = await _context.Users
@@ -32,8 +32,8 @@ namespace DuyBranch.Services.Implementations
 
             if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password))
             {
-                return new AuthResultDTO { Success = false, Message = "Invalid email or password." };
-            }
+                return new AuthResultDTO { Success = false, Message = "Email hoặc mật khẩu không hợp lệ."};
+                }
 
             var userRoleName = await _context.UserRoles
                 .Where(ur => ur.UserId == user.UserId)
@@ -42,7 +42,7 @@ namespace DuyBranch.Services.Implementations
 
             if (string.IsNullOrEmpty(userRoleName))
             {
-                return new AuthResultDTO { Success = false, Message = "User has no assigned role." };
+                return new AuthResultDTO { Success = false, Message = "Người dùng không được chỉ định vai trò." };
             }
 
 
@@ -50,7 +50,7 @@ namespace DuyBranch.Services.Implementations
             return new AuthResultDTO
             {
                 Success = true,
-                Message = "Login successful.",
+                Message = "Đăng nhập thành công.",
                 UserID = user.UserId,
                 Role = userRoleName,
                 FullName = user.FullName,

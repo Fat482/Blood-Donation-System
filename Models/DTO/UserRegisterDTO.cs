@@ -2,7 +2,7 @@
 
 namespace DuyBranch.Models.DTO
 {
-    public class DonorRegisterDTO
+    public class UserRegisterDTO
     {
         [Required]
         [MinLength(6, ErrorMessage = "Password must be at least 6 characters long.")]
@@ -12,7 +12,7 @@ namespace DuyBranch.Models.DTO
         [Required]
         [StringLength(100, ErrorMessage = "FullName must not exceed 100 characters.")]
         public string FullName { get; set; } = null!;
-        [Required]
+
         public DateOnly? DateOfBirth { get; set; } 
 
         [StringLength(1, ErrorMessage = "Gender must be a single character.")]
@@ -40,6 +40,8 @@ namespace DuyBranch.Models.DTO
         [RegularExpression("^(A|B|AB|O)[+-]$", ErrorMessage = "Invalid BloodType. Must be one of: A+, A-, B+, B-, AB+, AB-, O+, O-.")]
         public string BloodType { get; set; } = null!;
 
+        [StringLength(255, ErrorMessage = "MedicalCondition must not exceed 255 characters.")]
+        public string? MedicalCondition { get; set; }
         public DateTime? LastDonationDate { get; set; }
     }
 }

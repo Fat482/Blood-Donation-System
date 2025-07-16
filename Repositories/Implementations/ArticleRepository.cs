@@ -1,6 +1,7 @@
 ﻿using DuyBranch.Data;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,81 +14,54 @@ public class ArticleRepository : IArticleRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<ArticleDto>> GetAllAsync()
+    public async Task<List<Article>> GetAllAsync()
     {
-        return await _context.Articles
-            .Include(a => a.User)
-            .Select(a => new ArticleDto
-            {
-                ArticleId = a.ArticleId,
-                Title = a.Title,
-                Content = a.Content,
-                UserId = a.UserId,
-                CreatedAt = a.CreatedAt,
-                UpdatedAt = a.UpdatedAt,
-                Category = a.Category,
-                UserFullName = a.User.FullName
-            })
-            .ToListAsync();
+        return await _context.Articles.Include(a => a.User).ThenInclude(ur => ur.UserRoles).ToListAsync();
     }
 
-    public async Task<ArticleDto?> GetByIdAsync(int id)
+    public async Task<Article?> GetByIdAsync(int id)
     {
         return await _context.Articles
-            .Where(a => a.ArticleId == id)
-            .Select(a => new ArticleDto
-            {
-                ArticleId = a.ArticleId,
-                Title = a.Title,
-                Content = a.Content,
-                UserId = a.UserId,
-                CreatedAt = a.CreatedAt,
-                UpdatedAt = a.UpdatedAt,
-                Category = a.Category,
-                UserFullName = a.User != null ? a.User.FullName : ""
-            })
-            .FirstOrDefaultAsync();
+            .Include(a => a.User).ThenInclude(ur => ur.UserRoles)
+            .FirstOrDefaultAsync(a => a.ArticleId == id);
     }
-
 
     public async Task<Article> AddAsync(Article article)
     {
         _context.Articles.Add(article);
-        await _context.SaveChangesAsync();
-        return article;
-    }
-
-    public async Task UpdateAsync(int id, ArticleUpdateDto dto)
-    {
-        var article = await _context.Articles.FindAsync(id);
-
-        if (article == null)
-            throw new InvalidOperationException("Article not found");
-
-        article.Title = dto.Title;
-        article.Content = dto.Content;
-        article.Category = dto.Category;
-        article.UserId = dto.UserId;
-        article.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        return _context.Articles
+            .Include(a => a.User).ThenInclude(ur => ur.UserRoles)
+            .FirstOrDefault(a => a.ArticleId == article.ArticleId) ?? article;
     }
 
-
-
-    public async Task DeleteAsync(int id)
+    public async Task<bool> UpdateAsync(Article article)
     {
-        var article = await _context.Articles.FindAsync(id);
-        if (article != null)
-        {
-            _context.Articles.Remove(article);
-            await _context.SaveChangesAsync();
-        }
-    }
-    public async Task<Article?> GetEntityByIdAsync(int id)
-    {
-        return await _context.Articles.FindAsync(id); // Hoặc Include(...) nếu cần
-    }
+        var existingArticle = await _context.Articles.FindAsync(article.ArticleId);
+        if (existingArticle == null || !existingArticle.IsActive)
+            return false;
 
+        existingArticle.Title = article.Title;
+        existingArticle.Content = article.Content;
+        existingArticle.Category = article.Category;
+        existingArticle.UpdatedAt = DateTime.UtcNow;
+        existingArticle.Status = article.Status;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+    public async Task<bool> DeleteAsync(int articleId)
+    {
+        var article = await _context.Articles.FindAsync(articleId);
+        if (article == null || article.IsActive == false)
+            return false;
+
+        article.IsActive = false;
+        _context.Articles.Update(article);
+        await _context.SaveChangesAsync();
+        return true;
+    }
 
 }

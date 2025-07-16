@@ -17,13 +17,14 @@ public partial class User
 
     public string? Phone { get; set; }
 
-    public string? Email { get; set; }
+    public string Email { get; set; } = null!;
 
     public string? Address { get; set; }
 
     public decimal? Latitude { get; set; }
 
     public decimal? Longitude { get; set; }
+    public bool IsActive { get; set; } = true;
 
     public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
 
@@ -34,6 +35,8 @@ public partial class User
     public virtual ICollection<BloodTransfusion> BloodTransfusionStaffs { get; set; } = new List<BloodTransfusion>();
 
     public virtual ICollection<BloodUnit> BloodUnits { get; set; } = new List<BloodUnit>();
+
+    public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
 
     public virtual ICollection<DonationProcess> DonationProcessDonors { get; set; } = new List<DonationProcess>();
 

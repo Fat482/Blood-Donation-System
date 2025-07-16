@@ -16,6 +16,16 @@ public partial class Article
     public DateTime? CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+
     public string? Category { get; set; }
+
+    public string Status { get; set; } = null!;
+
+    public bool IsActive { get; set; }
+
+    public int? ApprovedBy { get; set; }
+
+    public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
     public virtual User User { get; set; } = null!;
 }

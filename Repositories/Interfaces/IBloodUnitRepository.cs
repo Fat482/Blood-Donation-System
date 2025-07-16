@@ -1,5 +1,6 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 
 namespace DuyBranch.Repositories.Interfaces
 {
@@ -12,5 +13,8 @@ namespace DuyBranch.Repositories.Interfaces
         Task<List<BloodUnit>> GetUnitsToExpireAsync(int expiryDays);
         Task<List<BloodInventory>> GetInventoryAsync();
         Task SaveChangesAsync();
+        Task<int> GetAvailableBloodUnitCountAsync(string bloodType);
+        Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity);
+        Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, string? componentType = null);
     }
 }

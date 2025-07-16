@@ -37,7 +37,7 @@
                 Quantity = dto.Quantity,
                 RequestDate = DateTime.UtcNow,
                 EmergencyLevel = dto.EmergencyLevel.ToString(),
-                Status = BloodRequestStatus.Pending.ToString()
+                Status = "Pending"
             };
             await _bloodReqRepo.AddAsync(req);
             await _bloodReqRepo.SaveChangesAsync();
@@ -68,15 +68,15 @@
             // 1. Kiểm tra schedule
             var schedule = await _scheduleRepo.GetAsync(dto.ScheduleId);
             if (schedule == null || schedule.DonorId != dto.DonorId || schedule.Status != "Scheduled")
-                throw new InvalidOperationException("Invalid or already processed schedule.");
+                throw new InvalidOperationException("Lịch trình không hợp lệ hoặc đã được xử lý.");
 
             // 2. Lấy nhóm máu của donor
             var donor = await _donorRepo.GetAsync(dto.DonorId);
             if (donor == null)
-                throw new KeyNotFoundException("Donor not found.");
+                throw new KeyNotFoundException("Không tìm thấy người hiến tặng.");
 
             if (string.IsNullOrWhiteSpace(donor.BloodType))
-                throw new InvalidOperationException("Donor must have a valid BloodType before recording donation.");
+                throw new InvalidOperationException("Người hiến máu phải có nhóm máu hợp lệ trước khi ghi nhận hiến máu.");
 
             // 3. Tạo BloodUnit
             var bloodUnit = new BloodUnit

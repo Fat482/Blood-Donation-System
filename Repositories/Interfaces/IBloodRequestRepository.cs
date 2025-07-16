@@ -9,9 +9,10 @@ namespace DuyBranch.Repositories.Interfaces
         public Task<List<BloodRequest>> GetAllBloodRequestsAsync();
 
         public Task<BloodRequest?> CreateBloodRequestAsync(BloodRequest bloodRequest);
-        Task<BloodRequest> CreateBloodRequestForMember(int recipientId, int quantity);
-        Task DeleteBloodRequestAsync(int id);
+        Task CancelBloodRequestAsync(int id);
         Task UpdateBloodRequestAsync(int id, BloodRequest request);
-   
+        Task<User?> CreateUserAsync(User user);
+        Task<List<BloodRequest>> GetPendingRequestsAsync();
+
     }
 }

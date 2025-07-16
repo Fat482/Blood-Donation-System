@@ -1,6 +1,8 @@
 ﻿using DuyBranch.Data;
+using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,10 +26,6 @@ namespace DuyBranch.Repositories.Implementations
 
         public async Task<BloodUnitDTO?> GetByIdAsync(int id)
         {
-            //return _context.BloodUnits
-            //            //.Include(u => u.Donor)
-            //            .FirstOrDefaultAsync(u => u.BloodUnitId == id);
-
             return await _context.BloodUnits
                     .Where(b => b.BloodUnitId == id)
                     .Include(b => b.Donor)
@@ -66,8 +64,6 @@ namespace DuyBranch.Repositories.Implementations
                     })
                     .ToListAsync();
         }
-
-
         public async Task<List<BloodInventory>> GetInventoryAsync()
         {
             return await _context.BloodInventories
@@ -93,5 +89,48 @@ namespace DuyBranch.Repositories.Implementations
         {
             return _context.SaveChangesAsync();
         }
+
+        public async Task<int> GetAvailableBloodUnitCountAsync(string bloodType)
+        {
+            var currentDate = DateTime.Now;
+            return await _context.BloodUnits
+                .CountAsync(bu => bu.BloodType.ToUpper() == bloodType.Trim().ToUpper()
+                               && bu.Status == "Available"
+                               && bu.ExpiryDate >= currentDate);
+        }
+
+        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity)
+        {
+            var units = await _context.BloodUnits
+                .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+                         && b.Status == "Available"
+                         && b.ExpiryDate >= DateTime.Now)
+                .OrderBy(b => b.ExpiryDate)
+                .Take(quantity)
+                .ToListAsync();
+
+            foreach (var unit in units)
+            {
+                unit.Status = "Used";
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+
+        public async Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, string? componentType = null)
+        {
+            var query = _context.BloodUnits
+                .Where(b => compatibleBloodTypes.Contains(b.BloodType)
+                         && b.Status == "Available"
+                         && b.ExpiryDate >= DateTime.Now);
+
+            if (componentType != null)
+            {
+                query = query.Where(b => b.ComponentType == componentType);
+            }
+            return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
+        }
+
     }
 }

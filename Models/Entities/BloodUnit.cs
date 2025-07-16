@@ -15,7 +15,7 @@ public partial class BloodUnit
 
     public int DonorId { get; set; }
 
-    public string? Status { get; set; }
+    public string Status { get; set; } = null!;
 
     public string ComponentType { get; set; } = null!;
 

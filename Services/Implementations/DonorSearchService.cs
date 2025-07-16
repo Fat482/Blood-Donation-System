@@ -3,6 +3,7 @@ using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace DuyBranch.Services.Implementations
 {
@@ -16,23 +17,37 @@ namespace DuyBranch.Services.Implementations
     public class DonorSearchService : IDonorSearchService
     {
         private readonly BloodDonationSystemContext _context;
-        public DonorSearchService(BloodDonationSystemContext context)
+        private readonly IGeocodingService _geocodingService;
+        public DonorSearchService(BloodDonationSystemContext context, IGeocodingService geocodingService)
         {
             _context = context;
+            _geocodingService = geocodingService;
         }
-        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int UserId, decimal rangeInKm)
+        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int UserId, decimal rangeInKm, string address, ClaimsPrincipal User, string? inputBloodType = null)
         {
-            // lấy thông tin recipient 
-            var recipient = await _context.Recipients
-                .Include(r => r.User)
-                .FirstOrDefaultAsync(r => r.UserId == UserId);
-            if (recipient == null || recipient.User.Latitude == null || recipient.User.Longitude == null)
+            bool isRecipient = User.IsInRole("Recipient");
+            bool isStaff = User.IsInRole("Staff");
+            if (!isRecipient && !isStaff) throw new UnauthorizedAccessException("Người dùng chưa có thông tin trong hệ thống");
+            string? recipientBloodType;
+            if (isRecipient)
             {
-                return []; // Trả về danh sách rỗng nếu không tìm thấy recipient hoặc thông tin vị trí không đầy đủ
+                recipientBloodType = await _context.Recipients
+                    .Where(r => r.UserId == UserId)
+                    .Select(r => r.BloodType)
+                    .FirstOrDefaultAsync();
+                if (recipientBloodType == null) throw new InvalidOperationException("Người nhận máu chưa khai báo nhóm máu");
             }
+            else
+            {
+                if (string.IsNullOrEmpty(inputBloodType))
+                    throw new InvalidOperationException("Nhân viên phải nhập nhóm máu");
+
+                recipientBloodType = inputBloodType;
+            }
+
             // lấy danh sách nhóm máu tương thích với recipient
             var compatibleBloodType = await _context.BloodCompatibilities
-                .Where(bc => bc.BloodTypeRecipient == recipient.BloodType && bc.IsCompatible)
+                .Where(bc => bc.BloodTypeRecipient == recipientBloodType && bc.IsCompatible)
                 .Select(bc => bc.BloodTypeDonor)
                 .ToListAsync();
             var now = DateTime.UtcNow;
@@ -44,12 +59,17 @@ namespace DuyBranch.Services.Implementations
                             && d.User.Longitude != null
                             && (d.LastDonationDate == null || EF.Functions.DateDiffDay(d.LastDonationDate.Value, now) >= 84))
                 .ToListAsync();
+            if (!donors.Any()) throw new InvalidOperationException("Không có người có nhóm máu phù hợp hoặc chưa hồi phục");
+            var (lat, lng) = await _geocodingService.GetCoordinatesAsync(address);
+            if (lat == null || lng == null) throw new InvalidOperationException("Không xác định được toạ độ từ địa chỉ.");
+            decimal lng_value = (decimal)lng;
+            decimal lat_value = (decimal)lat;
             var result = new List<DonorResultDTO>();
             foreach (var donor in donors)
             {
                 var distance = GeoHelper.CalculateDistance(
-                    recipient.User.Latitude.Value,
-                    recipient.User.Longitude.Value,
+                    lat_value,
+                    lng_value,
                     donor.User.Latitude.Value,
                     donor.User.Longitude.Value
                     );
@@ -68,6 +88,5 @@ namespace DuyBranch.Services.Implementations
             }
             return result.OrderBy(d => d.DistanceInKm).ToList();
         }
-
     }
 }

@@ -1,5 +1,6 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
+using DuyBranch.Models.Enums;
 
 namespace DuyBranch.Services.Interfaces
 {
@@ -7,12 +8,14 @@ namespace DuyBranch.Services.Interfaces
     public interface IBloodRequestService
     {
         Task<BloodRequestDTO?> GetBloodRequestByIdAsync(int id);
-        Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync();
-        Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto);
-        Task<BloodRequestDTO?> CreateBloodRequestForMemberAsync(int id, CreateBloodRequestForMemberDTO dto);
-        Task DeleteBloodRequestAsync(int id);
-        Task<bool> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto);
+        Task<List<BloodRequestDTO>> GetAllBloodRequestsAsync(int userId, string role);
+        Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto, int staffId);
+        Task<bool> CancelBloodRequestAsync(int id); 
+        Task<BloodRequestDTO> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto);
+        //Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note);
+        Task<(bool Success, string Message)> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note);
+        Task<BloodRequestDTO?> CreateEmergencyBloodRequestAsync(CreateEmergencyBloodRequestDTO dto, int staffId);
+        Task<List<BloodRequestDTO>> GetPendingRequestsSortedAsync();
+
     }
-
-
 }

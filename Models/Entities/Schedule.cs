@@ -19,7 +19,7 @@ public partial class Schedule
 
     public int? RecipientId { get; set; }
 
-    public int StaffId { get; set; }
+    public int? StaffId { get; set; }
 
     public string Status { get; set; } = null!;
 
@@ -33,5 +33,5 @@ public partial class Schedule
 
     public virtual User? Recipient { get; set; }
 
-    public virtual User Staff { get; set; } = null!;
+    public virtual User? Staff { get; set; } = null!;
 }

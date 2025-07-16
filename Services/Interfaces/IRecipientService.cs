@@ -1,12 +1,12 @@
 ﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
 
 namespace DuyBranch.Services.Interfaces
 {
     public interface IRecipientService
     {
-        Task<bool> RegisterRecipientAsync(RecipientRegisterDTO dto);
-        Task<Recipient?> GetRecipientByUserIdAsync(int id);
-        Task<List<SearchRecipientDTO>> GetRecipientAsyncByKeyword(string keyword);
+        Task<List<RecipientDTO>> GetAllRecipientsAsync();
+        Task<List<RecipientDTO>> GetAllRecipientsIsActiveAsync();
+        Task<RecipientDTO?> GetRecipientByUserIdAsync(int id);
+        Task<List<RecipientDTO>> GetRecipientAsyncByKeyword(string keyword);
     }
 }

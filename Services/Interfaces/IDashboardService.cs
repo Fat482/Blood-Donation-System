@@ -4,8 +4,11 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IDashboardService
     {
-        Task<IEnumerable<DonationSummaryDTO>> GetDonationsByMonthAsync(int year);
-        Task<IEnumerable<InventoryItemDTO>> GetInventoryByAreaAsync(string? area);
+        Task<DashboardSummaryDto> GetSummaryAsync();
+        Task<List<BloodInventoryDto>> GetInventoryAsync();
+        Task<List<MonthlyDonationTrendDto>> GetMonthlyTrendAsync(int monthsBack = 6);
+        Task<List<EmergencyRequestDto>> GetUrgentRequestsAsync(int take = 5);
+        Task<List<RecentDonationDto>> GetRecentDonationsAsync(int take = 5);
         Task<byte[]> ExportDonationsExcelAsync(DateOnly from, DateOnly to);
     }
 }

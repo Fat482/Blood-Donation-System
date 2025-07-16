@@ -1,4 +1,5 @@
-﻿using DuyBranch.Data;
+﻿using DocumentFormat.OpenXml.Drawing;
+using DuyBranch.Data;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
 using DuyBranch.Repositories.Interfaces;
@@ -25,7 +26,7 @@ namespace DuyBranch.Repositories.Implementations
                 .Include(s => s.Donor)
                 .Include(s => s.Recipient)
                 .Include(s => s.Staff)
-                .Select(s  => new ScheduleDTO
+                .Select(s => new ScheduleDTO
                 {
                     ScheduleId = s.ScheduleId,
                     Date = s.Date,
@@ -55,12 +56,11 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<Schedule>> GetWorkshiftsByTimeAndLocationAsync(DateOnly date, TimeOnly start, TimeOnly end, string location)
         {
             return await _context.Schedules
-                .Include(s => s.Staff)
                 .Where(s =>
                     s.Date == date &&
                     s.StartTime == start &&
                     s.EndTime == end &&
-                    s.Location == location &&
+                    s.Location.ToLower() == location.ToLower() &&
                     s.Type == "Workshift")
                 .ToListAsync();
         }
@@ -115,6 +115,68 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<bool> SaveChangesAsync()
         {
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<List<ScheduleDTO>> GetAllWorkshiftByUserIdAsync(int userId)
+        {
+            return await _context.Schedules
+                .Where(s =>
+                    s.StaffId == userId &&
+                    s.Type == "Workshift")
+                .Select(s => new ScheduleDTO
+                {
+                    ScheduleId = s.ScheduleId,
+                    Date = s.Date,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Type = s.Type,
+                    Location = s.Location,
+                    Status = s.Status,
+                    StaffName = s.Staff != null ? s.Staff.FullName : null,
+                    Notes = s.Notes
+                })
+                .ToListAsync();
+        }
+
+        public async Task<Schedule?> GetByIdAsync(int id) => await _context.Set<Schedule>().FindAsync(id);
+
+        public async Task UpdateAsync(Schedule entity)
+        {
+            _context.Set<Schedule>().Update(entity);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> WorkshiftExistsAsync(DateOnly date, TimeOnly start, string Location)
+        {
+            return await _context.Schedules.AnyAsync(s =>
+            s.Date == date &&
+            s.StartTime == start &&
+            s.Location == Location &&
+            s.Type == "Workshift");
+
+        }
+        public IQueryable<Schedule> GetQuery()
+        {
+            return _context.Schedules.AsQueryable();
+        }
+        public async Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
+        {
+            return await _context.Schedules
+                .Where(s => s.Status == status)
+                .Select(s => new ScheduleDTO
+                {
+                    ScheduleId = s.ScheduleId,
+                    Date = s.Date,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Type = s.Type,
+                    Location = s.Location,
+                    Status = s.Status,
+                    Notes = s.Notes,
+                    DonorId = s.DonorId,
+                    StaffId = s.StaffId
+                })
+                .ToListAsync();
         }
 
     }
