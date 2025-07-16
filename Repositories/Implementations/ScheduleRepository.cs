@@ -169,12 +169,11 @@ namespace DuyBranch.Repositories.Implementations
                     Date = s.Date,
                     StartTime = s.StartTime,
                     EndTime = s.EndTime,
-                    Type = s.Type,
                     Location = s.Location,
                     Status = s.Status,
-                    Notes = s.Notes,
                     DonorId = s.DonorId,
-                    StaffId = s.StaffId
+                    DonorName = s.Donor != null ? s.Donor.FullName : null,
+                    Notes = s.Notes,
                 })
                 .ToListAsync();
         }
