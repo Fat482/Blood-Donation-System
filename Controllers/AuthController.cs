@@ -37,7 +37,7 @@ namespace DuyBranch.Controllers
                     return Unauthorized("Tên đăng nhập hoặc mật khẩu không đúng!");
                 }
 
-                return Ok(result); // ✅ Đặt đúng trong try
+                return Ok(result); 
             }
             catch (SecurityTokenException ex)
             {
