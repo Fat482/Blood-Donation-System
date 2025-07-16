@@ -120,14 +120,25 @@ namespace DuyBranch.Controllers
         /// <param name="location"></param>
         /// <returns></returns>
         [HttpGet("workshift-detail")]
-        [Authorize(Roles = "Admin,Staff")]
+        [Authorize(Roles = "Staff")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> GetWorkshiftDetail([FromQuery] DateOnly date, [FromQuery] string shift, [FromQuery] string location)
         {
-            var result = await _workshiftService.GetWorkshiftDetailAsync(date, shift, location);
-            if (result == null)
-                return NotFound("Không tìm thấy ca làm việc.");
+            try
+            {
+                if (string.IsNullOrWhiteSpace(shift) || string.IsNullOrWhiteSpace(location))
+                    return BadRequest("Thiếu thông tin ca hoặc địa điểm.");
 
-            return Ok(result);
+                var result = await _workshiftService.GetWorkshiftDetailAsync(date, shift, location);
+                if (result == null)
+                    return NotFound("Không tìm thấy ca làm việc phù hợp với yêu cầu.");
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi hệ thống khi lấy chi tiết ca làm việc: {ex.Message}");
+            }
         }
 
     }
