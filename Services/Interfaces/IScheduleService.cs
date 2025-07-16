@@ -5,7 +5,7 @@ namespace DuyBranch.Services.Interfaces
 {
     public interface IScheduleService
     {
-        Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO scheduleRegistrationDTO );
+        Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO scheduleRegistrationDTO, int userId);
 
         Task<List<ScheduleDTO>> GetAllSchedulesAsync();
         Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate);
