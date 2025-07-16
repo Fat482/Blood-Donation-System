@@ -35,7 +35,7 @@ namespace DuyBranch.Repositories.Implementations
             var request = await _context.BloodRequests.FindAsync(id);
             if (request != null)
             {
-                request.Status = "Cancelled";
+                request.Status = "Cacelled";
                 _context.BloodRequests.Update(request);
                 await _context.SaveChangesAsync();
             }

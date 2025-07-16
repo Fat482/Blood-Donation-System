@@ -9,7 +9,6 @@ namespace DuyBranch.Models.DTO
         public int RecipientID { get; set; }
        
         [Required]
-        [EnumDataType(typeof(BloodTypeEnum))]
         public string BloodType { get; set; }
         
         [Required(ErrorMessage = "Blood component type is required.")]

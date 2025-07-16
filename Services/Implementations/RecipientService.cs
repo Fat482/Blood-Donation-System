@@ -129,10 +129,13 @@ namespace DuyBranch.Services.Implementations
             {
                 UserId = u.UserId,
                 FullName = u.User.FullName,
+                DateOfBirth = u.User.DateOfBirth,
+                Gender = u.User.Gender,
                 BloodType = u.BloodType,
                 Email = u.User.Email,
                 Phone = u.User.Phone,
                 Address = u.User.Address,
+                MedicalCondition = u.MedicalCondition,
                 IsActive = u.User.IsActive
             }).ToList();
         }

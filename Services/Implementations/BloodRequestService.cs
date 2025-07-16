@@ -102,7 +102,7 @@ namespace DuyBranch.Services
 
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                   componentType == "WholeBlood" ||
+                   componentType == "Whole Blood" ||
                     (componentType == "RedBloodCells" && x.IsRbcCompatible) ||
                     (componentType == "Plasma" && x.IsPLasmaCompatible) ||
                     (componentType == "Platelets" && x.IsPlateletsCompatible)
@@ -151,7 +151,6 @@ namespace DuyBranch.Services
                 RequestBy = createdRequest.RequestBy
             };
         }
-
         public async Task<bool> CancelBloodRequestAsync(int id)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -161,7 +160,6 @@ namespace DuyBranch.Services
             await _bloodRequestRepository.CancelBloodRequestAsync(id);
             return true;
         }
-
         public async Task<BloodRequestDTO?> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto)
         {
             var existingRequest = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -183,7 +181,7 @@ namespace DuyBranch.Services
 
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    dto.BloodComponentType == "WholeBlood" ||
+                    dto.BloodComponentType == "Whole Blood" ||
                     (dto.BloodComponentType == "RedBloodCells" && x.IsRbcCompatible) ||
                     (dto.BloodComponentType == "Plasma"&& x.IsPLasmaCompatible) ||
                     (dto.BloodComponentType == "Platelets" && x.IsPlateletsCompatible)
@@ -212,21 +210,22 @@ namespace DuyBranch.Services
                 RecipientEmail = recipient.User?.Email ?? ""
             };
         }
-
-        public async Task<bool> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note)
+        public async Task<(bool Success, string Message)> ApproveBloodRequestAsync(int requestId, int staffId, string status, string note)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
             if (request == null || request.Status != "Pending")
             {
-                Console.WriteLine("Yêu cầu rỗng hoặc không ở trạng thái đang chờ xử lí");
-                return false;
+                //Console.WriteLine("Yêu cầu không tồn tại hoặc không ở trạng thái đang chờ xử lý");
+                //return false;
+                return (false, "Yêu cầu không hợp lệ hoặc không ở trạng thái chờ.");
             }
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(request.RecipientId);
             if (recipient == null)
             {
-                Console.WriteLine("Người nhận máu không tồn tại");
-                return false;
+                //Console.WriteLine("Không tìm thấy người nhận máu");
+                //return false;
+                return (false, "Không tìm thấy người nhận máu.");
             }
 
             var bloodComponent = request.BloodComponentType?.Trim();
@@ -234,7 +233,7 @@ namespace DuyBranch.Services
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
             var compatibleTypes = compatibility.CanReceiveFromList
                 .Where(x =>
-                    string.Equals(bloodComponent, "WholeBlood", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(bloodComponent, "Whole Blood", StringComparison.OrdinalIgnoreCase) ||
                     (string.Equals(bloodComponent, "RedBloodCells", StringComparison.OrdinalIgnoreCase) && x.IsRbcCompatible) ||
                     (string.Equals(bloodComponent, "Plasma", StringComparison.OrdinalIgnoreCase) && x.IsPLasmaCompatible) ||
                     (string.Equals(bloodComponent, "Platelets", StringComparison.OrdinalIgnoreCase) && x.IsPlateletsCompatible))
@@ -250,8 +249,13 @@ namespace DuyBranch.Services
 
             if (selectedUnits.Count < request.Quantity)
             {
-                Console.WriteLine($"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}");
-                return false;
+                //Console.WriteLine($"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}");
+                
+                request.IsAvailable = false;
+                request.Status = "LowStock";
+                await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
+                //return false;
+                return (false, $"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}.");
             }
 
 
@@ -277,7 +281,8 @@ namespace DuyBranch.Services
 
             await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
 
-            return true;
+            //return true;
+            return (true, "Duyệt yêu cầu thành công và đã ghi nhận truyền máu.");
         }
         public async Task<BloodRequestDTO?> CreateEmergencyBloodRequestAsync(CreateEmergencyBloodRequestDTO dto, int staffId)
         {
@@ -379,7 +384,6 @@ namespace DuyBranch.Services
                 RequestBy = createdRequest.RequestBy
             };
         }
-
         public async Task<List<BloodRequestDTO>> GetPendingRequestsSortedAsync()
         {
             var pendingRequests = await _bloodRequestRepository.GetPendingRequestsAsync();

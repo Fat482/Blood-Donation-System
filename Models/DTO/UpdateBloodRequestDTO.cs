@@ -8,7 +8,6 @@ namespace DuyBranch.Models.DTO
         [Required]
         public int RecipientID { get; set; }
         [Required]
-        [EnumDataType(typeof(BloodTypeEnum))]
         public string BloodType { get; set; }
 
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100.")]

@@ -44,23 +44,6 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Tìm BloodRequest bằng id
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [Authorize(Roles = "Staff")]
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetBloodRequest(int id)
-        {
-            var dto = await _bloodRequestService.GetBloodRequestByIdAsync(id);
-
-            if (dto == null)
-                return NotFound();
-
-            return Ok(dto);
-        }
-
-        /// <summary>
         /// Tạo yêu cầu máu cho User
         /// </summary>
         [Authorize(Roles = "Staff")]
@@ -102,7 +85,7 @@ namespace DuyBranch.Controllers
                    subject,
                    body
                );
-            return CreatedAtAction(nameof(GetBloodRequest), new { id = createdRequest.RequestID }, createdRequest);
+            return Ok(createdRequest);
         }
 
         /// <summary>
@@ -122,9 +105,6 @@ namespace DuyBranch.Controllers
         /// <summary>
         /// Update a blood request by ID for staff
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="dto"></param>
-        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateBloodRequestDTO dto)
@@ -138,18 +118,22 @@ namespace DuyBranch.Controllers
         ///   /// <summary>
         /// Approve a blood request and record the transfusion for staff
         /// </summary>
-        /// <param name="keyword"></param>
-        /// <returns></returns>
-        [Authorize(Roles = "Staff")]
+        [Authorize(Roles = "Staff, Admin")]
         [HttpPost("approve/{id}")]
         public async Task<IActionResult> ApproveBloodRequest(int id, [FromQuery] ApproveBloodRequestDTO dto)
         {
             var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-            var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
-            if (!result) return BadRequest("Approval failed");
+            //var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
+            //if (!result) return BadRequest("Approval failed");
 
-            return Ok("Request approved and transfusion recorded successfully");
+            //return Ok("Request approved and transfusion recorded successfully");
+            var (success, message) = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
+
+            if (!success)
+                return BadRequest(new { message });
+
+            return Ok(new { message });
         }
 
         /// <summary>
@@ -192,7 +176,7 @@ namespace DuyBranch.Controllers
                 if (created == null)
                     return BadRequest("Không thể tạo yêu cầu khẩn cấp.");
 
-                return CreatedAtAction(nameof(GetBloodRequest), new { id = created.RequestID }, created);
+                return Ok(created);
             }
             catch (InvalidOperationException ex)
             {
@@ -213,6 +197,10 @@ namespace DuyBranch.Controllers
             return Ok(requests);
         }
 
+
+        /// <summary>
+        /// Lấy danh sách tất cả người nhận máu đang hoạt động
+        /// </summary>
         [HttpGet("recipient")]
         [Authorize(Roles = "Staff,Admin")]
         public async Task<IActionResult> GetAllRecipientsIsActive()
