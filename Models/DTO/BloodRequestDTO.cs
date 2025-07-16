@@ -1,5 +1,4 @@
-﻿using DuyBranch.Models.Enums;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DuyBranch.Models.DTO
