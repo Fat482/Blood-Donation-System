@@ -37,12 +37,25 @@ namespace DuyBranch.Services.Implementations
 
         public async Task<string> RegisterScheduleAsync(ScheduleRegistrationDTO dto)
         {
-            bool hasConflict = await _scheduleRepository.IsScheduleConflictAsync(dto.UserId, dto.Date, dto.StartTime, dto.EndTime);
+            // ✅ Chuyển Shift → StartTime, EndTime
+            var (startTime, endTime) = dto.Shift.ToLower() switch
+            {
+                "morning" => (new TimeOnly(6, 0), new TimeOnly(14, 0)),
+                "afternoon" => (new TimeOnly(14, 0), new TimeOnly(22, 0)),
+                "night" => (new TimeOnly(22, 0), new TimeOnly(6, 0)), // lưu ý: qua ngày
+                _ => throw new ArgumentException("Ca không hợp lệ. Chỉ chấp nhận Morning, Afternoon, Night.")
+            };
+
+            // Check conflict lịch trùng
+            bool hasConflict = await _scheduleRepository
+                .IsScheduleConflictAsync(dto.UserId, dto.Date, startTime, endTime);
 
             if (hasConflict)
             {
                 return "Đã phát hiện xung đột lịch trình. Vui lòng chọn thời gian khác.";
             }
+
+            // Check donor có đủ 84 ngày chưa
             if (dto.Role == "Donor")
             {
                 var lastDonation = await _scheduleRepository.GetLastDonationByDonorIdAsync(dto.UserId);
@@ -51,11 +64,13 @@ namespace DuyBranch.Services.Implementations
                     var daysSinceLast = (dto.Date.ToDateTime(new TimeOnly(0, 0)) - lastDonation.Date.ToDateTime(new TimeOnly(0, 0))).TotalDays;
                     if (daysSinceLast < 84)
                     {
-                        return $"Bạn phải đợi ít nhất 84 ngày giữa các lần hiến tặng. Lần hiến tặng cuối cùng là vào {lastDonation.Date}.";
+                        return $"Bạn phải đợi ít nhất 84 ngày giữa các lần hiến. Lần gần nhất: {lastDonation.Date:dd/MM/yyyy}.";
                     }
                 }
             }
-            var availableStaff = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, dto.StartTime, dto.EndTime, dto.Location);
+
+            // Tìm staff đang trực đúng thời điểm và địa điểm
+            var availableStaff = await _scheduleRepository.GetWorkshiftsByTimeAndLocationAsync(dto.Date, startTime, endTime, dto.Location);
             var selectedStaff = availableStaff.FirstOrDefault();
 
             if (selectedStaff == null)
@@ -63,11 +78,12 @@ namespace DuyBranch.Services.Implementations
                 return "Không có nhân viên trực trong khoảng thời gian và địa điểm này.";
             }
 
+            // Tạo lịch trình mới
             var schedule = new Schedule
             {
                 Date = dto.Date,
-                StartTime = dto.StartTime,
-                EndTime = dto.EndTime,
+                StartTime = startTime,
+                EndTime = endTime,
                 Location = dto.Location,
                 StaffId = selectedStaff.StaffId,
                 Type = dto.Role == "Donor" ? "Donation" : "Transfusion",
@@ -80,8 +96,9 @@ namespace DuyBranch.Services.Implementations
             await _scheduleRepository.AddScheduleAsync(schedule);
             bool success = await _scheduleRepository.SaveChangesAsync();
 
-            return success ? "Lịch trình được tạo thành công." : "Lịch trình đăng kí thất bại";
+            return success ? "Lịch trình được tạo thành công." : "Lịch trình đăng ký thất bại.";
         }
+
 
         public async Task<List<ScheduleDTO>> GetSchedulesByWeekAsync(DateOnly referenceDate)
         {
@@ -120,7 +137,7 @@ namespace DuyBranch.Services.Implementations
         {
             var (startTime, endTime) = GetShiftTimes(dto.Shift);
 
-            // Optional: cấm tạo ca trong quá khứ
+            
             var today = DateOnly.FromDateTime(DateTime.Now);
             if (dto.Date < today)
                 throw new InvalidOperationException("Không thể tạo ca làm việc cho ngày trong quá khứ.");
@@ -156,6 +173,10 @@ namespace DuyBranch.Services.Implementations
             };
         }
 
+        public Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
+        {
+            return _scheduleRepository.GetSchedulesByStatusAsync(status);
+        }
 
 
 

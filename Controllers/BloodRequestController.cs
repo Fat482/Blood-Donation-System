@@ -17,10 +17,10 @@ namespace DuyBranch.Controllers
     public class BloodRequestController : ControllerBase
     {
         private readonly IBloodRequestService _bloodRequestService;
-        private readonly IRecipientService _recipientService;
+        private readonly IRegisterService _recipientService;
         private readonly IEmailService _emailService;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService)
+        public BloodRequestController(IBloodRequestService bloodRequestService, IRegisterService recipientService, IEmailService emailService)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;

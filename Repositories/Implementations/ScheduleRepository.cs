@@ -159,6 +159,25 @@ namespace DuyBranch.Repositories.Implementations
         {
             return _context.Schedules.AsQueryable();
         }
+        public async Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
+        {
+            return await _context.Schedules
+                .Where(s => s.Status == status)
+                .Select(s => new ScheduleDTO
+                {
+                    ScheduleId = s.ScheduleId,
+                    Date = s.Date,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Type = s.Type,
+                    Location = s.Location,
+                    Status = s.Status,
+                    Notes = s.Notes,
+                    DonorId = s.DonorId,
+                    StaffId = s.StaffId
+                })
+                .ToListAsync();
+        }
 
     }
 }

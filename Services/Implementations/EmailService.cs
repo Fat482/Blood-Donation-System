@@ -20,9 +20,9 @@ namespace DuyBranch.Services.Implementations
             string formattedDate = date.ToString("dd/MM/yyyy");
             string body = $@"
         <p>Chào bạn,</p>
-        <p>Đơn đăng ký hiến máu của bạn với mã <strong>#{value}</strong> đã được <strong>duyệt</strong>.</p>
+        <p>Đơn đăng ký hiến máu c
+        <ul>ủa bạn với mã <strong>#{value}</strong> đã được <strong>duyệt</strong>.</p>
         <p>Thông tin chi tiết:</p>
-        <ul>
             <li><strong>Ngày hiến máu:</strong> {formattedDate}</li>
             <li><strong>Địa điểm:</strong> {location}</li>
         </ul>

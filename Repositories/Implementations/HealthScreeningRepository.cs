@@ -15,5 +15,10 @@ namespace DuyBranch.Repositories.Implementations
             await _context.Set<HealthScreening>().AddAsync(screening);
             await _context.SaveChangesAsync();
         }
+
+        public async Task SaveChangesAsync() // Implement phương thức này
+        {
+            await _context.SaveChangesAsync();
+        }
     }
 }

@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DuyBranch.Services.Implementations
 {
-    public class RecipientService : IRecipientService
+    public class RegisterService : IRegisterService
     {
         private readonly IUserRepository _userRepository;
         private readonly IEmailTempRenderer _emailTempRenderer;
@@ -18,7 +18,7 @@ namespace DuyBranch.Services.Implementations
         private readonly IRecipientRepository _recipientRepository;
         private readonly CommonMethod _commonMethod;
 
-        public RecipientService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer,
+        public RegisterService(IUserRepository userRepository, IEmailTempRenderer emailTempRenderer,
             BloodDonationSystemContext context, IGeocodingService geocodingService, IRecipientRepository recipientRepository, CommonMethod commonMethod)
         {
             _userRepository = userRepository;
@@ -29,7 +29,7 @@ namespace DuyBranch.Services.Implementations
             _commonMethod = commonMethod;
         }
 
-        public async Task<bool> RegisterRecipientAsync(RecipientRegisterDTO dto)
+        public async Task<bool> RegisterUserAsync(UserRegisterDTO dto)
         {
             if (dto == null)
             {
@@ -69,13 +69,13 @@ namespace DuyBranch.Services.Implementations
                 };
                 await _userRepository.AddUserAsync(newUser);
                 await _userRepository.SaveChangesAsync();
-                var userRole = new UserRole
+                var roles = new List<UserRole>
                 {
-                    UserId = newUser.UserId,
-                    Role = "Recipient"
+                    new UserRole { UserId = newUser.UserId, Role = "Recipient" },
+                    new UserRole { UserId = newUser.UserId, Role = "Donor" }
                 };
-                await _userRepository.AddUserRoleAsync(userRole);
-                await _userRepository.SaveChangesAsync();
+                await _context.UserRoles.AddRangeAsync(roles);
+                await _context.SaveChangesAsync();
                 var newRecipient = new Recipient
                 {
                     UserId = newUser.UserId,
@@ -83,7 +83,13 @@ namespace DuyBranch.Services.Implementations
                     MedicalCondition = dto.MedicalCondition
                 };
                 await _userRepository.AddRecipientAsync(newRecipient);
-
+                var newDonor = new Donor
+                {
+                    UserId = newUser.UserId,
+                    BloodType = dto.BloodType,
+                    LastDonationDate = dto.LastDonationDate
+                };
+                await _userRepository.AddDonorAsync(newDonor);
                 var saved = await _userRepository.SaveChangesAsync();
                 if (!saved) throw new InvalidOperationException("Không thể lưu dữ liệu mới vào cơ sở dữ liệu.");
 
