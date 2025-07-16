@@ -162,6 +162,7 @@ namespace DuyBranch.Repositories.Implementations
         public async Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status)
         {
             return await _context.Schedules
+                .Include(s => s.Donor)
                 .Where(s => s.Status == status)
                 .Select(s => new ScheduleDTO
                 {
@@ -173,6 +174,7 @@ namespace DuyBranch.Repositories.Implementations
                     Status = s.Status,
                     DonorId = s.DonorId,
                     DonorName = s.Donor != null ? s.Donor.FullName : null,
+                    BloodType = s.Donor != null ? s.Donor.Donor.BloodType : null, 
                     Notes = s.Notes,
                 })
                 .ToListAsync();

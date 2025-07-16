@@ -15,6 +15,7 @@
         public string? StaffName { get; set; }
         public string? DonorName { get; set; }
         public string? RecipientName { get; set; }
+        public string? BloodType { get; set; }
         public string? Notes { get; set; }
     }
 }
