@@ -1,6 +1,7 @@
 ﻿using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Enums;
+using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -17,10 +18,10 @@ namespace DuyBranch.Controllers
     public class BloodRequestController : ControllerBase
     {
         private readonly IBloodRequestService _bloodRequestService;
-        private readonly IRegisterService _recipientService;
+        private readonly IRecipientService _recipientService;
         private readonly IEmailService _emailService;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService, IRegisterService recipientService, IEmailService emailService)
+        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;
@@ -137,7 +138,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Get recipient information by keyword for staff
+        /// Tìm kiếm recipient bằng keyword email hoặc fullname
         /// </summary>
         /// <param name="keyword"></param>
         /// <returns></returns>
@@ -187,7 +188,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách sắp xếp theo mức độ khẩn cấp
+        /// Lấy danh sách request đang xử lí sắp xếp theo mức độ khẩn cấp
         /// </summary>
         [HttpGet("pending")]
         [Authorize(Roles = "Staff,Admin")]

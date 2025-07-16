@@ -14,6 +14,15 @@ namespace DuyBranch.Repositories.Implementations
         {
             _context = context;
         }
+        public async Task<List<User>> GetAllRecipientsAsync()
+        {
+            return await _context.Users
+                .Include(u => u.Recipient)
+                .Include(u => u.UserRoles)
+                .Where(u => u.UserRoles.Any(r => r.Role == "Recipient"))
+                .ToListAsync();
+        }
+
 
         public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
         {
@@ -27,8 +36,8 @@ namespace DuyBranch.Repositories.Implementations
           keyword = keyword?.Trim().ToLower() ?? string.Empty;
             return await _context.Recipients
                 .Include(r => r.User)
-                .Where(r => r.User.FullName.ToLower().Contains(keyword) ||
-                            r.User.Email.ToLower().Contains(keyword)  )
+                .Where(r => r.User.IsActive &&( r.User.FullName.ToLower().Contains(keyword) ||
+                            r.User.Email.ToLower().Contains(keyword)))
                 .ToListAsync();
         }
 

@@ -2,7 +2,6 @@
 using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Implementations;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -119,65 +118,16 @@ namespace DuyBranch.Services.Implementations
             }
         }
 
-        public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
-        {
-            if (id <= 0)
-            {
-                throw new ArgumentException("ID người nhận máu không hợp lệ", nameof(id));
-            }
-            return await _recipientRepository.GetRecipientByUserIdAsync(id);
-        }
+        //public async Task<Recipient?> GetRecipientByUserIdAsync(int id)
+        //{
+        //    if (id <= 0)
+        //    {
+        //        throw new ArgumentException("ID người nhận máu không hợp lệ", nameof(id));
+        //    }
+        //    return await _recipientRepository.GetRecipientByUserIdAsync(id);
+        //}
 
-        public async Task<List<RecipientDTO>> GetRecipientAsyncByKeyword(string keyword)
-        {
-            var users = await _recipientRepository.GetRecipientAsyncByKeyword(keyword);
-            return users.Select(u => new RecipientDTO
-            {
-                UserId = u.UserId,
-                FullName = u.User.FullName,
-                DateOfBirth = u.User.DateOfBirth,
-                Gender = u.User.Gender,
-                BloodType = u.BloodType,
-                Email = u.User.Email,
-                Phone = u.User.Phone,
-                Address = u.User.Address,
-                MedicalCondition = u.MedicalCondition,
-                IsActive = u.User.IsActive
-            }).ToList();
-        }
 
-        public async Task<List<RecipientDTO>> GetAllRecipientsAsync()
-        {
-            var users = await _recipientRepository.GetAllRecipientsAsync();
 
-            return users.Select(u => new RecipientDTO
-            {
-                UserId = u.UserId,
-                FullName = u.FullName,
-                Email = u.Email,
-                Phone = u.Phone,
-                Address = u.Address,
-                BloodType = u.Recipient?.BloodType ?? "Không rõ"
-            }).ToList();
-        }
-
-        public async Task<List<RecipientDTO>> GetAllRecipientsIsActiveAsync()
-        {
-            var users = await _recipientRepository.GetAllRecipientsIsActiveAsync();
-
-            return users.Select(u => new RecipientDTO
-            {
-                UserId = u.UserId,
-                FullName = u.FullName,
-                Email = u.Email,
-                DateOfBirth = u.DateOfBirth,
-                Gender = u.Gender ?? "Không rõ",
-                MedicalCondition = u.Recipient?.MedicalCondition ?? "Không rõ",
-                Phone = u.Phone,
-                Address = u.Address ?? "Không rõ",
-                BloodType = u.Recipient?.BloodType ?? "Không rõ",
-                IsActive =u.IsActive
-            }).ToList();
-        }
     }
 }
