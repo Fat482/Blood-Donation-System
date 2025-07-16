@@ -18,8 +18,10 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Handles user login and returns a JWT token if successful.
+        /// Đăng nhập người dùng và trả về JWT token.
         /// </summary>
+        /// <param name="loginDTO"></param>
+        /// <returns></returns>
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDTO>> Login(LoginDTO loginDTO)
@@ -50,8 +52,10 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Logs out the user by invalidating the JWT token.
+        /// Đăng xuất người dùng và hủy hiệu lực token.
         /// </summary>
+        /// <param name="logoutService"></param>
+        /// <returns></returns>
         [Authorize]
         [HttpPost("logout")]
         public async Task<IActionResult> Logout([FromServices] ILogoutService logoutService)

@@ -19,7 +19,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Creates a new workshift based on the provided details in the DTO.
+        /// Tạo mới một ca làm việc dựa trên thông tin trong DTO.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -43,7 +43,7 @@ namespace DuyBranch.Controllers
 
 
         /// <summary>
-        /// Registers a new schedule for blood donation based on the provided details in the DTO.
+        /// Tạo mới một lịch hẹn dựa trên thông tin trong DTO.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -75,6 +75,10 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách tất cả lịch hẹn.
+        /// </summary>
+        /// <returns></returns>
         [Authorize(Roles = "Staff")]
         [Authorize(Policy = "AdminOnly")]
         [HttpGet("get-all-schedule")]
@@ -91,6 +95,11 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Láy danh sách lịch hẹn theo tuần dựa trên ngày tham chiếu.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetSchedulesByWeek([FromQuery] DateOnly date)
         {
@@ -105,6 +114,12 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách lịch hẹn theo tháng dựa trên năm và tháng.
+        /// </summary>
+        /// <param name="year"></param>
+        /// <param name="month"></param>
+        /// <returns></returns>
         [HttpGet("month")]
         public async Task<IActionResult> GetSchedulesByMonth([FromQuery] int year, [FromQuery] int month)
         {
@@ -119,6 +134,10 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy lịch hẹn của người dùng hiện tại.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-schedule")]
         public async Task<IActionResult> GetMySchedule()
@@ -145,9 +164,9 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách lịch hẹn có trạng thái 'Pending'
+        /// Lấy danh sách lịch hẹn đang chờ xác nhận ('Pending')
         /// </summary>
-
+        /// <returns></returns>
         [HttpGet("pending")]
         public async Task<ActionResult<List<ScheduleDTO>>> GetPendingSchedules()
         {
@@ -156,9 +175,9 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Lấy danh sách lịch hẹn đã được xác nhận ('Confirmed')
+        /// Lấy danh sách lịch hẹn đã xác nhận ('Confirmed')
         /// </summary>
-
+        /// <returns></returns>
         [HttpGet("confirmed")]
         public async Task<ActionResult<List<ScheduleDTO>>> GetConfirmedSchedules()
         {
@@ -166,6 +185,11 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Hủy lịch hẹn của người dùng hiện tại.
+        /// </summary>
+        /// <param name="scheduleId"></param>
+        /// <returns></returns>
         [HttpDelete("cancel/{scheduleId}")]
         [Authorize(Roles = "Donor,Recipient")]
         public async Task<IActionResult> CancelSchedule(int scheduleId)

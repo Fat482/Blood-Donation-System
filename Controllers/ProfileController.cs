@@ -20,8 +20,9 @@ namespace DuyBranch.Controllers
         {
             return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
         }
+
         /// <summary>
-        /// Retrieves the profile of the currently authenticated user.
+        /// Lấy thông tin hồ sơ của người dùng hiện tại.
         /// </summary>
         /// <returns></returns>
         [HttpGet("get-profile")]
@@ -33,8 +34,9 @@ namespace DuyBranch.Controllers
 
             return profile == null ? NotFound("Không tìm thấy hồ sơ") : Ok(profile);
         }
+
         /// <summary>
-        /// Updates the profile of the currently authenticated user with the provided details.
+        /// Cập nhật thông tin hồ sơ của người dùng hiện tại.
         /// </summary>
         /// <param name="dto"></param>
         /// <returns></returns>
@@ -47,8 +49,9 @@ namespace DuyBranch.Controllers
 
             return ok ? Ok("Cập nhật thành công") : BadRequest("Cập nhật thất bại");
         }
+
         /// <summary>
-        /// Retrieves all user profiles for staff members, including details about each user.
+        /// Lấy tất cả hồ sơ người dùng (chỉ dành cho Staff).
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -58,8 +61,9 @@ namespace DuyBranch.Controllers
             var list = await _memProfileService.ViewAllUserProfile();
             return Ok(list);
         }
+
         /// <summary>
-        /// Deletes a user profile by its ID. This action is restricted to staff members.
+        /// Xóa hồ sơ người dùng theo ID (chỉ dành cho Staff).
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>

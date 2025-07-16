@@ -18,7 +18,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Checks if the user is eligible for a donation reminder based on their donation history.
+        /// Kiểm tra lời nhắc hiến máu cho người dùng hiện tại.
         /// </summary>
         /// <returns></returns>
         [Authorize]

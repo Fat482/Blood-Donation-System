@@ -13,8 +13,9 @@ namespace DuyBranch.Controllers
         {
             _bloodTransfusionService = bloodTransfusionService;
         }
+
         /// <summary>
-        /// Retrieves all blood transfusions, including details about the blood units and recipients.
+        /// Lấy danh sách tất cả các lần truyền máu, bao gồm thông tin về đơn vị máu và người nhận.
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -25,7 +26,7 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Retrieves a specific blood transfusion by its ID, including details about the blood unit and recipient.
+        /// Lấy thông tin truyền máu theo ID.
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>

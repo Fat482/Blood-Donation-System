@@ -11,6 +11,10 @@ namespace DuyBranch.Controllers
             _userService = userService;
         }
 
+        /// <summary>
+        /// Lấy tất cả người dùng trong hệ thống.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("get-all")]
         public async Task<IActionResult> GetAllUsers()
         {
@@ -18,6 +22,12 @@ namespace DuyBranch.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Mở/khóa tài khoản người dùng.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="isActive"></param>
+        /// <returns></returns>
         [HttpPut("toggle-status/{id:int}")]
         public async Task<IActionResult> ToggleStatus(int id, [FromQuery] bool isActive)
         {

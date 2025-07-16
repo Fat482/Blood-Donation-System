@@ -23,6 +23,11 @@ namespace DuyBranch.Controllers
             _scheduleService = scheduleService;
         }
 
+        /// <summary>
+        /// Gán ca làm việc cho nhân sự dựa trên thông tin trong DTO.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
         [HttpPost("assign-workshift")]
         public async Task<IActionResult> AssignWorkshift([FromBody] AssignWorkshiftDTO dto)
         {
@@ -39,6 +44,11 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách ca làm việc theo tuần.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <returns></returns>
         [HttpGet("week")]
         public async Task<IActionResult> GetWorkshiftByWeek([FromQuery] DateOnly date)
         {
@@ -53,6 +63,12 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy danh sách tất cả ca làm việc theo ngày và địa điểm (nếu có).
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
         [HttpGet("get-all-workshifts")]
         public async Task<IActionResult> GetWorkshifts([FromQuery] DateOnly date, [FromQuery] string? location = null)
         {
@@ -67,7 +83,10 @@ namespace DuyBranch.Controllers
             }
         }
 
-
+        /// <summary>
+        /// Lấy ca làm việc cá nhân của người dùng đã đăng nhập.
+        /// </summary>
+        /// <returns></returns>
         [Authorize]
         [HttpGet("get-my-workshift")]
         public async Task<IActionResult> GetMyWorkshift()
@@ -93,6 +112,13 @@ namespace DuyBranch.Controllers
             }
         }
 
+        /// <summary>
+        /// Lấy chi tiết ca làm việc theo ngày, ca và địa điểm.
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="shift"></param>
+        /// <param name="location"></param>
+        /// <returns></returns>
         [HttpGet("workshift-detail")]
         [Authorize(Roles = "Admin,Staff")]
         public async Task<IActionResult> GetWorkshiftDetail([FromQuery] DateOnly date, [FromQuery] string shift, [FromQuery] string location)
