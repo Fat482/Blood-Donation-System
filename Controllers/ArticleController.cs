@@ -157,6 +157,4 @@ public class ArticleController : ControllerBase
         await _articleService.DeleteAsync(id);
         return Ok("Article deleted successfully.");
     }
-
-
 }
