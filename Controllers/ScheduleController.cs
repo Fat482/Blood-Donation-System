@@ -194,16 +194,29 @@ namespace DuyBranch.Controllers
         [Authorize(Roles = "Donor,Recipient")]
         public async Task<IActionResult> CancelSchedule(int scheduleId)
         {
-            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!int.TryParse(userIdStr, out int userId))
-                return Unauthorized("Không xác định được người dùng.");
+            try
+            {
+                var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (!int.TryParse(userIdStr, out int userId))
+                    return Unauthorized("Không xác định được người dùng từ token.");
 
-            var result = await _scheduleService.CancelUserScheduleAsync(scheduleId, userId);
-            if (result == "Hủy lịch thành công.")
-                return Ok(new { success = true, message = result });
+                var result = await _scheduleService.CancelUserScheduleAsync(scheduleId, userId);
 
-            return BadRequest(new { success = false, message = result });
+                if (result == "Hủy lịch thành công.")
+                    return Ok(new { success = true, message = result });
+
+                return BadRequest(new { success = false, message = result });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Đã xảy ra lỗi hệ thống khi hủy lịch: {ex.Message}"
+                });
+            }
         }
+
 
     }
 }

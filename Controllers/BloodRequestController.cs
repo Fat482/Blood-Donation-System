@@ -1,6 +1,5 @@
 ﻿using DuyBranch.Helper;
 using DuyBranch.Models.DTO;
-using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
@@ -197,21 +196,6 @@ namespace DuyBranch.Controllers
             var requests = await _bloodRequestService.GetPendingRequestsSortedAsync();
             return Ok(requests);
         }
-
-
-        /// <summary>
-        /// Lấy danh sách tất cả người nhận máu đang hoạt động
-        /// </summary>
-        [HttpGet("recipient")]
-        [Authorize(Roles = "Staff,Admin")]
-        public async Task<IActionResult> GetAllRecipientsIsActive()
-        {
-            var recipients = await _recipientService.GetAllRecipientsIsActiveAsync();
-            if (recipients == null || !recipients.Any())
-                return NotFound("Không tìm thấy bệnh nhân");
-            return Ok(recipients);
-        }
-        
        
     }
 }

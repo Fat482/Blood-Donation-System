@@ -1,4 +1,5 @@
 ﻿using DuyBranch.Models.DTO;
+using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,12 +11,13 @@ namespace DuyBranch.Controllers
     [Route("api/[controller]")]
     public class RecipientsController : ControllerBase
     {
-        
+        private readonly IRecipientService _recipientService;
         private readonly IDonorSearchService _donorSearchService;
 
-        public RecipientsController(IDonorSearchService donorSearchService)
+        public RecipientsController(IDonorSearchService donorSearchService, IRecipientService recipientService)
         {
             _donorSearchService = donorSearchService;
+            _recipientService = recipientService;
         }
 
         /// <summary>
@@ -76,7 +78,20 @@ namespace DuyBranch.Controllers
             }
         }
 
-     
+        /// <summary>
+        /// Lấy danh sách tất cả người nhận máu đang hoạt động
+        /// </summary>
+        [HttpGet("recipient")]
+        [Authorize(Roles = "Staff,Admin")]
+        public async Task<IActionResult> GetAllRecipientsIsActive()
+        {
+            var recipients = await _recipientService.GetAllRecipientsIsActiveAsync();
+            if (recipients == null || !recipients.Any())
+                return NotFound("Không tìm thấy bệnh nhân");
+            return Ok(recipients);
+        }
+
+
 
     }
 }

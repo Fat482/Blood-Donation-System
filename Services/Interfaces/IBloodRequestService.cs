@@ -1,6 +1,5 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
-using DuyBranch.Models.Enums;
 
 namespace DuyBranch.Services.Interfaces
 {
