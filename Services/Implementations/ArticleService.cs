@@ -3,7 +3,6 @@ using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
-using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using DuyBranch.Services.Interfaces;
 namespace DuyBranch.Services.Implementations
@@ -23,7 +22,7 @@ namespace DuyBranch.Services.Implementations
             if (!isStaff)
             {
                 articles = articles
-                    .Where(a => a.Status == ArticleStatusEnum.Approved.ToString() && a.IsActive)
+                    .Where(a => a.Status == "Approved" && a.IsActive)
                     .ToList();
             }
 
@@ -37,9 +36,7 @@ namespace DuyBranch.Services.Implementations
                 UpdatedAt = articles.UpdatedAt,
                 Category = articles.Category,
                 UserFullName = articles.User?.FullName ?? "",
-                Status = Enum.TryParse<ArticleStatusEnum>(articles.Status, out var parsedStatus)
-            ? parsedStatus
-            : ArticleStatusEnum.Pending,
+                Status =articles.Status,
                 Role = articles.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
             }).ToList();
         }
@@ -47,7 +44,7 @@ namespace DuyBranch.Services.Implementations
         {
             var article = await _articleRepository.GetByIdAsync(id);
 
-            if (!isStaff && (!article.IsActive || article.Status != ArticleStatusEnum.Approved.ToString()))
+            if (!isStaff && (!article.IsActive || article.Status != "Approved"))
                 return null;
 
             return new ArticleDTO
@@ -61,9 +58,7 @@ namespace DuyBranch.Services.Implementations
                 UpdatedAt = article.UpdatedAt,
                 Category = article.Category,
                 UserFullName = article.User?.FullName ?? "",
-                Status = Enum.TryParse<ArticleStatusEnum>(article.Status, out var parsedStatus)
-                    ? parsedStatus
-                    : ArticleStatusEnum.Pending,
+                Status = article.Status,
                 Role = article.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
             };
         }
@@ -92,9 +87,7 @@ namespace DuyBranch.Services.Implementations
                 UpdatedAt = createdArticle.UpdatedAt,
                 Category = createdArticle.Category,
                 UserFullName = createdArticle.User?.FullName ?? "",
-                Status = Enum.TryParse<ArticleStatusEnum>(createdArticle.Status, out var parsedStatus)
-                    ? parsedStatus
-                    : ArticleStatusEnum.Pending,
+                Status = createdArticle.Status,
                 Role = role
             };
         }
@@ -122,7 +115,7 @@ namespace DuyBranch.Services.Implementations
             if (article == null || !article.IsActive)
                 return false;
 
-            if (status != ArticleStatusEnum.Approved.ToString() && status != ArticleStatusEnum.Rejected.ToString())
+            if (status !="Approved" && status != "Rejected")
             {
                 return false;
             }
@@ -138,7 +131,6 @@ namespace DuyBranch.Services.Implementations
         {
             return await _articleRepository.GetByIdAsync(id);
         }
-
         public async Task<List<ArticleDTO>> GetAllPendingAsync(bool isStaff)
         {
             var articles = await _articleRepository.GetAllAsync();
@@ -146,7 +138,7 @@ namespace DuyBranch.Services.Implementations
             if (isStaff)
             {
                 articles = articles
-                    .Where(a => a.Status == ArticleStatusEnum.Pending.ToString() && a.IsActive)
+                    .Where(a => a.Status == "Pending" && a.IsActive)
                     .ToList();
             }
             return articles.Select(articles => new ArticleDTO
@@ -159,9 +151,7 @@ namespace DuyBranch.Services.Implementations
                 UpdatedAt = articles.UpdatedAt,
                 Category = articles.Category,
                 UserFullName = articles.User?.FullName ?? "",
-                Status = Enum.TryParse<ArticleStatusEnum>(articles.Status, out var parsedStatus)
-                    ? parsedStatus
-                    : ArticleStatusEnum.Pending,
+                Status = articles.Status,
                 Role = articles.User?.UserRoles?.FirstOrDefault()?.Role ?? "Member"
             }).ToList();
         }

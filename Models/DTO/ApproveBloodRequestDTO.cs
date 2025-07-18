@@ -1,6 +1,4 @@
-﻿using DuyBranch.Models.Enums;
-
-namespace DuyBranch.Models.DTO
+﻿namespace DuyBranch.Models.DTO
 {
     public class ApproveBloodRequestDTO
     {

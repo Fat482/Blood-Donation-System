@@ -1,5 +1,4 @@
-﻿using DuyBranch.Models.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace DuyBranch.Models.DTO
 {

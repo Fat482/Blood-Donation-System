@@ -1,6 +1,5 @@
 ﻿using DuyBranch.Data;
 using DuyBranch.Models.Entities;
-using DuyBranch.Models.Enums;
 using DuyBranch.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 

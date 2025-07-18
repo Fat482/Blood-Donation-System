@@ -1,6 +1,5 @@
 ﻿using DuyBranch.Models.DTO;
 using DuyBranch.Models.Entities;
-using DuyBranch.Models.Enums;
 using DuyBranch.Services.Implementations;
 using DuyBranch.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -123,9 +122,14 @@ public class ArticleController : ControllerBase
     /// <returns></returns>
     [HttpPut("{id}/status")]
     [Authorize(Roles = "Staff,Admin")]
-    public async Task<IActionResult> Approve(int id, [FromQuery] ArticleApprovalStatusEnum status)
+    public async Task<IActionResult> Approve(int id, [FromQuery] string status)
     {
-        var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value); 
+        var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+        status = status.Trim();
+
+        if (status != "Approved" && status != "Rejected")
+            return BadRequest("Status must be either 'Approved' or 'Rejected'.");
 
         var success = await _articleService.ApproveOrRejectAsync(id, status.ToString(), staffId);
         if (!success)
@@ -153,6 +157,4 @@ public class ArticleController : ControllerBase
         await _articleService.DeleteAsync(id);
         return Ok("Article deleted successfully.");
     }
-
-
 }
