@@ -181,6 +181,16 @@ public partial class BloodDonationSystemContext : DbContext
             entity.HasOne(d => d.Donor).WithMany(p => p.BloodUnits)
                 .HasForeignKey(d => d.DonorId)
                 .HasConstraintName("FK_BloodUnit_Donor");
+
+            //phat
+            entity.Property(e => e.ReservedForRequestId).HasColumnName("ReservedForRequestId");
+
+            entity.HasOne(d => d.ReservedForRequest)
+                .WithMany()
+                .HasForeignKey(d => d.ReservedForRequestId)
+                .OnDelete(DeleteBehavior.SetNull) 
+                .HasConstraintName("FK_BloodUnit_ReservedForRequest");
+
         });
 
         modelBuilder.Entity<Comment>(entity =>

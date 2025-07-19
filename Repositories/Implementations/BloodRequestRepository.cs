@@ -71,5 +71,6 @@ namespace DuyBranch.Repositories.Implementations
                 .ToListAsync();
 
         }
+
     }
 }
