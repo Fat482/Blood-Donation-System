@@ -131,5 +131,9 @@ namespace DuyBranch.Repositories.Implementations
             return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
         }
 
+        public async Task<BloodUnit?> FindEntityByIdAsync(int id)
+        {
+            return await _context.BloodUnits.FindAsync(id);
+        }
     }
 }
