@@ -61,16 +61,16 @@ public partial class BloodDonationSystemContext : DbContext
         return strConn;
     }
 
+    //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    //    => optionsBuilder.UseSqlServer(GetConnectionString());
+    ////=> optionsBuilder.UseSqlServer("Server=(local);uid=sa;pwd=12345;database=BloodDonationSystem;TrustServerCertificate=True;");
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseSqlServer(GetConnectionString());
-        //=> optionsBuilder.UseSqlServer("Server=(local);uid=sa;pwd=12345;database=BloodDonationSystem;TrustServerCertificate=True;");
-        //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    //{
-    //    if (!optionsBuilder.IsConfigured)
-    //    {
-    //        optionsBuilder.UseSqlServer("Server=(local);uid=sa;pwd=12345;database=BloodDonationSystem;TrustServerCertificate=True;");
-    //    }
-    //}
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlServer("Server=(local);uid=sa;pwd=12345;database=BloodDonationSystem;TrustServerCertificate=True;");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
