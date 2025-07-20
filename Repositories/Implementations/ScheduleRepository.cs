@@ -58,8 +58,8 @@ namespace DuyBranch.Repositories.Implementations
             return await _context.Schedules
                 .Where(s =>
                     s.Date == date &&
-                    s.StartTime == start &&
-                    s.EndTime == end &&
+                    s.StartTime <= start &&
+                    s.EndTime >= end &&
                     s.Location.ToLower() == location.ToLower() &&
                     s.Type == "Workshift")
                 .ToListAsync();
