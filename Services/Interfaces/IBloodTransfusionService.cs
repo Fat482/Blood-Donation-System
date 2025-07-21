@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Services.Interfaces
+namespace BloodDonationSupportSystem.Services.Interfaces
 {
     public interface IBloodTransfusionService
     {

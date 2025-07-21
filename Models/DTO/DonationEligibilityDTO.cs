@@ -1,6 +1,6 @@
-﻿using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Models.DTO
+namespace BloodDonationSupportSystem.Models.DTO
 {
     public class DonationEligibilityDTO
     {

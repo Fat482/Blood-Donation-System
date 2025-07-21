@@ -1,9 +1,9 @@
-﻿using DuyBranch.Models;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models;
+using BloodDonationSupportSystem.Services.Interfaces;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class GeocodingService : IGeocodingService
     {

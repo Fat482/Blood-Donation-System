@@ -1,8 +1,8 @@
-﻿using DuyBranch.Helper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Implementations;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Helper;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Implementations;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
-namespace DuyBranch.Controllers
+namespace BloodDonationSupportSystem.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

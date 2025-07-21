@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Repositories.Interfaces
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IBloodUnitRepository
     {
@@ -15,6 +15,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task<int> GetAvailableBloodUnitCountAsync(string bloodType);
         Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity, int requestId);
         Task<List<BloodUnit>> GetCompatibleUnitsAsync(List<string> compatibleBloodTypes, string? componentType = null);
+        Task<BloodUnit?> FindEntityByIdAsync(int id);
         Task<List<BloodUnit>> GetUnitsReservedForRequestAsync(int requestId);
 
 

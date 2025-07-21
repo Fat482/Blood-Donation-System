@@ -1,15 +1,15 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using MimeKit.Tnef;
 using System;
 using System.Threading.Tasks;
 using static Org.BouncyCastle.Math.EC.ECCurve;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class ReminderService : IReminderService
     {

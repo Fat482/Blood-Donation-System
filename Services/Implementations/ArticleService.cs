@@ -1,13 +1,12 @@
-﻿
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
-namespace DuyBranch.Services.Implementations
-{
 
+namespace BloodDonationSupportSystem.Services.Implementations
+{
     public class ArticleService : IArticleService
     {
         private readonly IArticleRepository _articleRepository;

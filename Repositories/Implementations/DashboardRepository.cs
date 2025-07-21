@@ -1,10 +1,10 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Models.DTO;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
-namespace DuyBranch.Repositories.Implementations;
+namespace BloodDonationSupportSystem.Repositories.Implementations;
 
 public class DashboardRepository : IDashboardRepository
 {

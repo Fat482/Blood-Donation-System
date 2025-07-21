@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Repositories.Interfaces
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IScheduleRepository
     {
@@ -19,5 +19,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task<List<ScheduleDTO>> GetSchedulesByStatusAsync(string status);
         Task<List<Schedule>> GetWorkshiftsWithStaffByTimeAndLocationAsync(DateOnly date, TimeOnly startTime, TimeOnly endTime, string location);
         Task<Schedule?> GetUserScheduleByIdAsync(int scheduleId, int userId);
+        Task<Schedule?> GetScheduleWithDonorAsync(int scheduleId);
+
     }
 }

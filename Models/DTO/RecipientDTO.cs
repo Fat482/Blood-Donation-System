@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Models.DTO
+﻿namespace BloodDonationSupportSystem.Models.DTO
 {
     public class RecipientDTO
     {

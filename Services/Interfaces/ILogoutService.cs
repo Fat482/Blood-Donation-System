@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Services.Interfaces
+﻿namespace BloodDonationSupportSystem.Services.Interfaces
 {
     public interface ILogoutService
     {

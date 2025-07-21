@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Services.Implementations;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Services.Implementations;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
