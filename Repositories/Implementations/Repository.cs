@@ -1,8 +1,8 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class Repository<T> : IRepository<T> where T : class
     {

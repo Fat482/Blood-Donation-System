@@ -1,11 +1,11 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Helper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Helper;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class ChangePasswordService : IChangePasswordService
     {

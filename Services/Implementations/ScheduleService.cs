@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using static Org.BouncyCastle.Math.EC.ECCurve;
 
 namespace BloodDonationSupportSystem.Services.Implementations

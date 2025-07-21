@@ -1,6 +1,6 @@
-﻿using DuyBranch.Models.DTO;
+﻿using BloodDonationSupportSystem.Models.DTO;
 
-namespace DuyBranch.Services.Interfaces
+namespace BloodDonationSupportSystem.Services.Interfaces
 {
     public interface IBloodDonationService
     {

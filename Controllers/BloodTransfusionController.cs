@@ -1,8 +1,8 @@
-﻿using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DuyBranch.Controllers
+namespace BloodDonationSupportSystem.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

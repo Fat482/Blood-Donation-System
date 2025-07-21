@@ -1,10 +1,10 @@
-﻿using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.Extensions.Options;
 using System.Net.Mail;
 using System.Net;
-using DuyBranch.Models.Integration;
+using BloodDonationSupportSystem.Models.Integration;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class EmailService : IEmailService
     {

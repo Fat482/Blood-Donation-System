@@ -1,8 +1,8 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class RecipientService : IRecipientService
     {

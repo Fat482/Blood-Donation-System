@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DuyBranch.Models.DTO
+namespace BloodDonationSupportSystem.Models.DTO
 {
     public class BloodRequestDTO
     {
