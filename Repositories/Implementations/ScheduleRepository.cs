@@ -201,6 +201,14 @@ namespace DuyBranch.Repositories.Implementations
                     (s.DonorId == userId || s.RecipientId == userId));
         }
 
+        public async Task<Schedule?> GetScheduleWithDonorAsync(int scheduleId)
+        {
+            return await _context.Schedules
+                .Include(s => s.Donor)
+                .FirstOrDefaultAsync(s => s.ScheduleId == scheduleId);
+        }
+
+
 
     }
 }

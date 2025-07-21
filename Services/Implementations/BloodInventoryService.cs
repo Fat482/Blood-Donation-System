@@ -58,7 +58,8 @@ namespace DuyBranch.Services.Implementations
 
         public async Task UpdateStatusAsync(int id, string status)
         {
-            var unit = await _bloodUnitRepository.GetByIdAsync(id);
+            var unit = await _bloodUnitRepository.FindEntityByIdAsync(id); 
+
             if (unit == null)
             {
                 throw new KeyNotFoundException($"Đơn vị máu có ID {id} không tìm thấy.");
@@ -67,5 +68,6 @@ namespace DuyBranch.Services.Implementations
             unit.Status = status;
             await _bloodUnitRepository.SaveChangesAsync();
         }
+
     }
 }

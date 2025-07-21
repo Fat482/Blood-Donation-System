@@ -30,10 +30,8 @@ namespace DuyBranch.Services.Implementations
 
         public async Task ConfirmScheduleAsync(int scheduleId)
         {
-            var schedule = await _scheduleRepo.GetQuery()
-                .Where(s => s.ScheduleId == scheduleId)
-                .Include(s => s.Donor) // Donor là User
-                .FirstOrDefaultAsync();
+            var schedule = await _scheduleRepo.GetScheduleWithDonorAsync(scheduleId);
+
 
             if (schedule == null)
                 throw new KeyNotFoundException("Lịch hẹn không tồn tại.");
