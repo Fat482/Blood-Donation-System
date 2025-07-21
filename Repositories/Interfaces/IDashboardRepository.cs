@@ -1,6 +1,6 @@
-﻿using DuyBranch.Models.DTO;
+﻿using BloodDonationSupportSystem.Models.DTO;
 
-namespace DuyBranch.Repositories.Interfaces
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IDashboardRepository
     {

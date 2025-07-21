@@ -1,6 +1,6 @@
-﻿using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Repositories.Interfaces
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IBloodRequestRepository
     {
@@ -13,6 +13,7 @@ namespace DuyBranch.Repositories.Interfaces
         Task UpdateBloodRequestAsync(int id, BloodRequest request);
         Task<User?> CreateUserAsync(User user);
         Task<List<BloodRequest>> GetPendingRequestsAsync();
+
 
     }
 }

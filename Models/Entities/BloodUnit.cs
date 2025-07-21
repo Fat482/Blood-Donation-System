@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace DuyBranch.Models.Entities;
+namespace BloodDonationSupportSystem.Models.Entities;
 
 public partial class BloodUnit
 {
@@ -22,4 +22,7 @@ public partial class BloodUnit
     public virtual ICollection<BloodTransfusion> BloodTransfusions { get; set; } = new List<BloodTransfusion>();
 
     public virtual User Donor { get; set; } = null!;
+    public int? ReservedForRequestId { get; set; }
+    public virtual BloodRequest? ReservedForRequest { get; set; }
+
 }

@@ -1,11 +1,11 @@
 ﻿using DocumentFormat.OpenXml.Drawing;
-using DuyBranch.Data;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
+using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class ScheduleRepository : IScheduleRepository
     {
@@ -58,8 +58,8 @@ namespace DuyBranch.Repositories.Implementations
             return await _context.Schedules
                 .Where(s =>
                     s.Date == date &&
-                    s.StartTime == start &&
-                    s.EndTime == end &&
+                    s.StartTime <= start &&
+                    s.EndTime >= end &&
                     s.Location.ToLower() == location.ToLower() &&
                     s.Type == "Workshift")
                 .ToListAsync();
@@ -200,6 +200,14 @@ namespace DuyBranch.Repositories.Implementations
                     s.ScheduleId == scheduleId &&
                     (s.DonorId == userId || s.RecipientId == userId));
         }
+
+        public async Task<Schedule?> GetScheduleWithDonorAsync(int scheduleId)
+        {
+            return await _context.Schedules
+                .Include(s => s.Donor)
+                .FirstOrDefaultAsync(s => s.ScheduleId == scheduleId);
+        }
+
 
 
     }

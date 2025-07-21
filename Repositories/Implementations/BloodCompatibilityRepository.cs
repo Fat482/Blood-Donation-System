@@ -1,8 +1,8 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Models.DTO;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class BloodCompatibilityRepository : IBloodCompatibilityRepository
     {

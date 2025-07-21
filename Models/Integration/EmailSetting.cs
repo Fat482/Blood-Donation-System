@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Models.Integration
+﻿namespace BloodDonationSupportSystem.Models.Integration
 {
     public class EmailSetting
     {

@@ -1,7 +1,7 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class UnitOfWork : IUnitOfWork
     {

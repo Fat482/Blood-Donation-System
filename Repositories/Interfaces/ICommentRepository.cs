@@ -1,5 +1,5 @@
-﻿using DuyBranch.Models.Entities;
-namespace DuyBranch.Repositories.Interfaces
+﻿using BloodDonationSupportSystem.Models.Entities;
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface ICommentRepository
     {

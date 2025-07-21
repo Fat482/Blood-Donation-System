@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Helper
+﻿namespace BloodDonationSupportSystem.Helper
 {
     public class GeoHelper
     {

@@ -1,11 +1,11 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Helper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Helper;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class BloodUnitRepository : IBloodUnitRepository
     {
@@ -98,15 +98,24 @@ namespace DuyBranch.Repositories.Implementations
                                && bu.ExpiryDate >= currentDate);
         }
 
-        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity)
+        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity, int requestId)
         {
+            //var units = await _context.BloodUnits
+            //    .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+            //             && b.Status == "Available"
+            //             && b.ExpiryDate >= DateTime.Now)
+            //    .OrderBy(b => b.ExpiryDate)
+            //    .Take(quantity)
+            //    .ToListAsync();
+
             var units = await _context.BloodUnits
-                .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
-                         && b.Status == "Available"
-                         && b.ExpiryDate >= DateTime.Now)
-                .OrderBy(b => b.ExpiryDate)
-                .Take(quantity)
-                .ToListAsync();
+                   .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+                            && b.Status == "Available"
+                            && b.ReservedForRequestId == requestId
+                            && b.ExpiryDate >= DateTime.Now)
+                   .OrderBy(b => b.ExpiryDate)
+                   .Take(quantity)
+                   .ToListAsync();
 
             foreach (var unit in units)
             {
@@ -129,6 +138,17 @@ namespace DuyBranch.Repositories.Implementations
                 query = query.Where(b => b.ComponentType == componentType);
             }
             return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
+        }
+
+        public async Task<BloodUnit?> FindEntityByIdAsync(int id)
+        {
+            return await _context.BloodUnits.FindAsync(id);
+        }
+        public async Task<List<BloodUnit>> GetUnitsReservedForRequestAsync(int requestId)
+        {
+            return await _context.BloodUnits
+                .Where(u => u.ReservedForRequestId == requestId)
+                .ToListAsync();
         }
 
     }

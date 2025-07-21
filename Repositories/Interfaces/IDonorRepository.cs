@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.Entities;
+﻿using BloodDonationSupportSystem.Models.Entities;
 using System.Threading.Tasks;
 
-namespace DuyBranch.Repositories.Interfaces
+namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IDonorRepository
     {
