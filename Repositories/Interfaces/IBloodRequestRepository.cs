@@ -14,5 +14,6 @@ namespace BloodDonationSupportSystem.Repositories.Interfaces
         Task<User?> CreateUserAsync(User user);
         Task<List<BloodRequest>> GetPendingRequestsAsync();
 
+
     }
 }

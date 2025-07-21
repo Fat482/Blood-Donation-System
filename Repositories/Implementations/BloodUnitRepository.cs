@@ -98,15 +98,24 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
                                && bu.ExpiryDate >= currentDate);
         }
 
-        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity)
+        public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity, int requestId)
         {
+            //var units = await _context.BloodUnits
+            //    .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+            //             && b.Status == "Available"
+            //             && b.ExpiryDate >= DateTime.Now)
+            //    .OrderBy(b => b.ExpiryDate)
+            //    .Take(quantity)
+            //    .ToListAsync();
+
             var units = await _context.BloodUnits
-                .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
-                         && b.Status == "Available"
-                         && b.ExpiryDate >= DateTime.Now)
-                .OrderBy(b => b.ExpiryDate)
-                .Take(quantity)
-                .ToListAsync();
+                   .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
+                            && b.Status == "Available"
+                            && b.ReservedForRequestId == requestId
+                            && b.ExpiryDate >= DateTime.Now)
+                   .OrderBy(b => b.ExpiryDate)
+                   .Take(quantity)
+                   .ToListAsync();
 
             foreach (var unit in units)
             {
@@ -135,5 +144,12 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
         {
             return await _context.BloodUnits.FindAsync(id);
         }
+        public async Task<List<BloodUnit>> GetUnitsReservedForRequestAsync(int requestId)
+        {
+            return await _context.BloodUnits
+                .Where(u => u.ReservedForRequestId == requestId)
+                .ToListAsync();
+        }
+
     }
 }

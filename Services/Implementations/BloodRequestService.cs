@@ -95,11 +95,9 @@ namespace BloodDonationSupportSystem.Services
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
             if (recipient == null) return null;
 
-            var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
-
             var componentType = dto.BloodComponentType;
 
-            var compatibleTypes = compatibility.CanReceiveFromList
+            var compatibleTypes = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType).CanReceiveFromList
                 .Where(x =>
                    componentType == "Whole Blood" ||
                     (componentType == "RedBloodCells" && x.IsRbcCompatible) ||
@@ -109,8 +107,16 @@ namespace BloodDonationSupportSystem.Services
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
 
+
+            // Lấy các bịch máu phù hợp, chưa được giữ chỗ
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
-            bool isAvailable = compatibleUnits.Count >= dto.Quantity;
+            var reservableUnits = compatibleUnits
+                .Where(u => u.ReservedForRequestId == null)
+                .OrderBy(u => u.ExpiryDate)
+                .Take(dto.Quantity)
+                .ToList();
+
+            bool isAvailable = reservableUnits.Count >= dto.Quantity;
 
             var request = new BloodRequest
             {
@@ -132,6 +138,14 @@ namespace BloodDonationSupportSystem.Services
             createdRequest.IsAvailable = isAvailable;
             await _bloodRequestRepository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
 
+            if (isAvailable)
+            {
+                foreach (var unit in reservableUnits)
+                {
+                    unit.ReservedForRequestId = createdRequest.RequestId;
+                }
+                await _bloodUnitRepository.SaveChangesAsync();
+            }
 
             return new BloodRequestDTO
             {
@@ -156,9 +170,21 @@ namespace BloodDonationSupportSystem.Services
             if (request == null || request.Status == "Cancelled")
                 return false;
 
-            await _bloodRequestRepository.CancelBloodRequestAsync(id);
+            //await _bloodRequestRepository.CancelBloodRequestAsync(id);
+
+            request.Status = "Cancelled";
+            await _bloodRequestRepository.UpdateBloodRequestAsync(id, request);
+
+            var reservedUnits = await _bloodUnitRepository.GetUnitsReservedForRequestAsync(id);
+            foreach (var unit in reservedUnits)
+            {
+                unit.ReservedForRequestId = null;
+            }
+
+            await _bloodUnitRepository.SaveChangesAsync();
             return true;
         }
+
         public async Task<BloodRequestDTO?> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto)
         {
             var existingRequest = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -171,11 +197,12 @@ namespace BloodDonationSupportSystem.Services
             existingRequest.Status = string.IsNullOrWhiteSpace(dto.Status) ? "Pending" : dto.Status;
             existingRequest.EmergencyLevel = string.IsNullOrWhiteSpace(dto.EmergencyLevel) ? "Normal" : dto.EmergencyLevel;
             existingRequest.Description = dto.Description ?? string.Empty;
-            existingRequest.BloodComponentType = dto.BloodComponentType;
+            existingRequest.BloodComponentType = dto.BloodComponentType.Trim();
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
             if (recipient == null) return null;
 
+            
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
 
             var compatibleTypes = compatibility.CanReceiveFromList
@@ -189,7 +216,13 @@ namespace BloodDonationSupportSystem.Services
                 .ToList();
 
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
-            existingRequest.IsAvailable = compatibleUnits.Count >= dto.Quantity;
+            var reservableUnits = compatibleUnits
+                    .Where(u => u.ReservedForRequestId == null)
+                    .OrderBy(u => u.ExpiryDate)
+                    .Take(dto.Quantity)
+                    .ToList();
+
+            existingRequest.IsAvailable = reservableUnits.Count >= dto.Quantity;
 
             await _bloodRequestRepository.UpdateBloodRequestAsync(id, existingRequest);
             return new BloodRequestDTO
@@ -214,19 +247,32 @@ namespace BloodDonationSupportSystem.Services
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(requestId);
             if (request == null || request.Status != "Pending")
             {
-                //Console.WriteLine("Yêu cầu không tồn tại hoặc không ở trạng thái đang chờ xử lý");
-                //return false;
                 return (false, "Yêu cầu không hợp lệ hoặc không ở trạng thái chờ.");
             }
 
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(request.RecipientId);
             if (recipient == null)
             {
-                //Console.WriteLine("Không tìm thấy người nhận máu");
-                //return false;
                 return (false, "Không tìm thấy người nhận máu.");
             }
 
+            if (status == "Rejected")
+            {
+                // Gỡ giữ chỗ các đơn vị máu nếu có
+                var reservedUnits = await _bloodUnitRepository.GetUnitsReservedForRequestAsync(requestId);
+                foreach (var unit in reservedUnits)
+                {
+                    unit.ReservedForRequestId = null;
+                }
+
+                request.Status = "Rejected";
+                request.IsAvailable = false;
+                await _bloodUnitRepository.SaveChangesAsync();
+                await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
+                return (true, "Đã từ chối yêu cầu và hủy giữ máu.");
+            }
+
+            
             var bloodComponent = request.BloodComponentType?.Trim();
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
@@ -247,13 +293,9 @@ namespace BloodDonationSupportSystem.Services
                 .ToList();
 
             if (selectedUnits.Count < request.Quantity)
-            {
-                //Console.WriteLine($"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}");
-                
+            {                
                 request.IsAvailable = false;
-                request.Status = "LowStock";
                 await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
-                //return false;
                 return (false, $"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}.");
             }
 
@@ -268,7 +310,7 @@ namespace BloodDonationSupportSystem.Services
                     RecipientId = request.RecipientId,
                     StaffId = staffId,
                     TransfusionDate = DateTime.Now,
-                    Notes = string.IsNullOrWhiteSpace(note) ? $"Tự động chấp thuận cho yêu cầu #{request.RequestId}" : note,
+                    Notes = string.IsNullOrWhiteSpace(note) ? "Yêu cầu đã được phê duyệt và thực hiện truyền máu." : note,
                     RequestId = request.RequestId
                 };
 
@@ -277,10 +319,9 @@ namespace BloodDonationSupportSystem.Services
 
             request.Status = "Approved";
             request.IsAvailable = true;
-
+            await _bloodUnitRepository.SaveChangesAsync();
             await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
 
-            //return true;
             return (true, "Duyệt yêu cầu thành công và đã ghi nhận truyền máu.");
         }
         public async Task<BloodRequestDTO?> CreateEmergencyBloodRequestAsync(CreateEmergencyBloodRequestDTO dto, int staffId)
@@ -347,7 +388,13 @@ namespace BloodDonationSupportSystem.Services
 
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
 
-            bool isAvailable = compatibleUnits.Count >= dto.Quantity;
+            var reservableUnits = compatibleUnits
+                .Where(u => u.ReservedForRequestId == null)
+                .OrderBy(u => u.ExpiryDate)
+                .Take(dto.Quantity)
+                .ToList();
+
+            bool isAvailable = reservableUnits.Count >= dto.Quantity;
 
             var request = new BloodRequest
             {
@@ -365,6 +412,16 @@ namespace BloodDonationSupportSystem.Services
 
             var createdRequest = await _bloodRequestRepository.CreateBloodRequestAsync(request);
             if (createdRequest == null) return null;
+
+            if (isAvailable)
+            {
+                foreach (var unit in reservableUnits)
+                {
+                    unit.ReservedForRequestId = createdRequest.RequestId;
+                }
+
+                await _bloodUnitRepository.SaveChangesAsync();
+            }
 
             return new BloodRequestDTO
             {
