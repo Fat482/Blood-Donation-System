@@ -5,7 +5,7 @@ namespace BloodDonationSupportSystem.Services.Interfaces
 {
     public interface IDonorSearchService
     {
-        Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int recipientUserId, decimal rangeInKm, string address, ClaimsPrincipal User, string? inputBloodType = null);
+        Task<List<DonorResultDTO>> FindMatchingDonorsAsync(decimal rangeInKm, string address, string? inputBloodType = null, string? compatibilityFilter = null);
 
     }
 }

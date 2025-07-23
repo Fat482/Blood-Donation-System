@@ -23,33 +23,39 @@ namespace BloodDonationSupportSystem.Services.Implementations
             _context = context;
             _geocodingService = geocodingService;
         }
-        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(int UserId, decimal rangeInKm, string address, ClaimsPrincipal User, string? inputBloodType = null)
+        public async Task<List<DonorResultDTO>> FindMatchingDonorsAsync(decimal rangeInKm, string address, string? inputBloodType = null, string? filterCompatibilityType = null)
         {
-            bool isRecipient = User.IsInRole("Recipient");
-            bool isStaff = User.IsInRole("Staff");
-            if (!isRecipient && !isStaff) throw new UnauthorizedAccessException("Người dùng chưa có thông tin trong hệ thống");
-            string? recipientBloodType;
-            if (isRecipient)
+            
+            if (string.IsNullOrEmpty(inputBloodType))
+                throw new InvalidOperationException("Nhân viên phải nhập nhóm máu");
+
+            var compatibilitiesQuery = _context.BloodCompatibilities
+                .Where(bc => bc.BloodTypeRecipient == inputBloodType);
+            if (!string.IsNullOrEmpty(filterCompatibilityType))
             {
-                recipientBloodType = await _context.Recipients
-                    .Where(r => r.UserId == UserId)
-                    .Select(r => r.BloodType)
-                    .FirstOrDefaultAsync();
-                if (recipientBloodType == null) throw new InvalidOperationException("Người nhận máu chưa khai báo nhóm máu");
+                switch (filterCompatibilityType)
+                {
+                    case "red_cell":
+                        compatibilitiesQuery = compatibilitiesQuery.Where(bc => bc.IsCompatible);
+                        break;
+                    case "plasma":
+                        compatibilitiesQuery = compatibilitiesQuery.Where(bc => bc.IsPlasmaCompatible);
+                        break;
+                    case "platelet":
+                        compatibilitiesQuery = compatibilitiesQuery.Where(bc => bc.IsPlateletsCompatible);
+                        break;
+                    default:
+                        throw new InvalidOperationException("Loại tương thích không hợp lệ");
+                }
             }
             else
             {
-                if (string.IsNullOrEmpty(inputBloodType))
-                    throw new InvalidOperationException("Nhân viên phải nhập nhóm máu");
-
-                recipientBloodType = inputBloodType;
+                compatibilitiesQuery = compatibilitiesQuery.Where(bc => bc.IsCompatible);
             }
-
-            // lấy danh sách nhóm máu tương thích với recipient
-            var compatibleBloodType = await _context.BloodCompatibilities
-                .Where(bc => bc.BloodTypeRecipient == recipientBloodType && bc.IsCompatible)
-                .Select(bc => bc.BloodTypeDonor)
-                .ToListAsync();
+                // lấy danh sách nhóm máu tương thích với recipient
+                var compatibleBloodType = await compatibilitiesQuery
+                    .Select(bc => bc.BloodTypeDonor)
+                    .ToListAsync();
             var now = DateTime.UtcNow;
             // lấy danh sách người hiến có nhóm máu trong danh sách trên trong phạm vi rangeInKm
             var donors = await _context.Donors
