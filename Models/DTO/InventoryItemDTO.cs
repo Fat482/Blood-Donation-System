@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace DuyBranch.Models.DTO
+namespace BloodDonationSupportSystem.Models.DTO
 {
     public class InventoryItemDTO
     {

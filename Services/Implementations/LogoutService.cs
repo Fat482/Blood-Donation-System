@@ -1,7 +1,7 @@
-﻿using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class LogoutService : ILogoutService
     {

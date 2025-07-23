@@ -1,9 +1,9 @@
 ﻿// Helpers/MappingProfile.cs
 using AutoMapper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
 
-namespace DuyBranch.Helper;
+namespace BloodDonationSupportSystem.Helper;
 
 public class MappingProfile : Profile
 {

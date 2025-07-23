@@ -1,10 +1,10 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class DonationService : IDonationService
     {
@@ -30,10 +30,8 @@ namespace DuyBranch.Services.Implementations
 
         public async Task ConfirmScheduleAsync(int scheduleId)
         {
-            var schedule = await _scheduleRepo.GetQuery()
-                .Where(s => s.ScheduleId == scheduleId)
-                .Include(s => s.Donor) // Donor là User
-                .FirstOrDefaultAsync();
+            var schedule = await _scheduleRepo.GetScheduleWithDonorAsync(scheduleId);
+
 
             if (schedule == null)
                 throw new KeyNotFoundException("Lịch hẹn không tồn tại.");

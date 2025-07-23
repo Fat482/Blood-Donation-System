@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace DuyBranch.Models.Entities;
+namespace BloodDonationSupportSystem.Models.Entities;
 
 public partial class BloodCompatibility
 {

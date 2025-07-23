@@ -1,4 +1,4 @@
-﻿namespace DuyBranch.Repositories.Interfaces
+﻿namespace BloodDonationSupportSystem.Repositories.Interfaces
 {
     public interface IRepository<T> where T : class
     {

@@ -1,10 +1,10 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using static Org.BouncyCastle.Math.EC.ECCurve;
 
-namespace DuyBranch.Services.Implementations
+namespace BloodDonationSupportSystem.Services.Implementations
 {
     public class ScheduleService : IScheduleService
     {
@@ -55,7 +55,7 @@ namespace DuyBranch.Services.Implementations
                 return "Đã phát hiện xung đột lịch trình. Vui lòng chọn thời gian khác.";
             }
 
-            int minDays = _configuration.GetValue<int>("BloodDonationRules:MinDaysBetweenDonations", 84);
+            int minDays = int.TryParse(_configuration["BloodDonationRules:MinDaysBetweenDonations"], out var parsed) ? parsed : 84;
 
             if (dto.Role.Equals("Donor", StringComparison.OrdinalIgnoreCase))
             {

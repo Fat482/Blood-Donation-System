@@ -1,11 +1,11 @@
-﻿using DuyBranch.Models.DTO;
-using DuyBranch.Services.Implementations;
-using DuyBranch.Services.Interfaces;
+﻿using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Services.Implementations;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace DuyBranch.Controllers
+namespace BloodDonationSupportSystem.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

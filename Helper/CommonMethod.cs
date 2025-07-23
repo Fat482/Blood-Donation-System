@@ -1,7 +1,7 @@
-﻿using DuyBranch.Data;
+﻿using BloodDonationSupportSystem.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Helper
+namespace BloodDonationSupportSystem.Helper
 {
     public class CommonMethod
     {

@@ -1,7 +1,7 @@
-﻿using DuyBranch.Models.DTO;
+﻿using BloodDonationSupportSystem.Models.DTO;
 using System.Security.Claims;
 
-namespace DuyBranch.Services.Interfaces
+namespace BloodDonationSupportSystem.Services.Interfaces
 {
     public interface IDonorSearchService
     {

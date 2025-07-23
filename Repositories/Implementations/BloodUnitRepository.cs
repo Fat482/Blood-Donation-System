@@ -1,11 +1,11 @@
-﻿using DuyBranch.Data;
-using DuyBranch.Helper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Interfaces;
+﻿using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Helper;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace DuyBranch.Repositories.Implementations
+namespace BloodDonationSupportSystem.Repositories.Implementations
 {
     public class BloodUnitRepository : IBloodUnitRepository
     {
@@ -140,6 +140,10 @@ namespace DuyBranch.Repositories.Implementations
             return await query.OrderBy(b => b.ExpiryDate).ToListAsync();
         }
 
+        public async Task<BloodUnit?> FindEntityByIdAsync(int id)
+        {
+            return await _context.BloodUnits.FindAsync(id);
+        }
         public async Task<List<BloodUnit>> GetUnitsReservedForRequestAsync(int requestId)
         {
             return await _context.BloodUnits

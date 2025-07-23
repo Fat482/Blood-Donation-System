@@ -1,17 +1,17 @@
 ﻿using DocumentFormat.OpenXml.Wordprocessing;
-using DuyBranch.Data;
-using DuyBranch.Helper;
-using DuyBranch.Models.DTO;
-using DuyBranch.Models.Entities;
-using DuyBranch.Repositories.Implementations;
-using DuyBranch.Repositories.Interfaces;
-using DuyBranch.Services.Interfaces;
+using BloodDonationSupportSystem.Data;
+using BloodDonationSupportSystem.Helper;
+using BloodDonationSupportSystem.Models.DTO;
+using BloodDonationSupportSystem.Models.Entities;
+using BloodDonationSupportSystem.Repositories.Implementations;
+using BloodDonationSupportSystem.Repositories.Interfaces;
+using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace DuyBranch.Services
+namespace BloodDonationSupportSystem.Services
 {
     public class BloodRequestService : IBloodRequestService
     {

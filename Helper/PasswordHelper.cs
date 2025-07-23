@@ -1,5 +1,5 @@
 ﻿using BCrypt.Net;
-namespace DuyBranch.Helper
+namespace BloodDonationSupportSystem.Helper
 {
     //duy wibu
     public class PasswordHelper
