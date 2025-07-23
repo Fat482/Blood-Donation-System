@@ -21,14 +21,15 @@ namespace DuyBranch.Controllers
         }
 
         /// <summary>
-        /// Tìm donor phù hợp trong bán kính chỉ định cho recipient đang đăng nhập.
+        /// Tìm donor phù hợp trong bán kính chỉ định.
         /// </summary>
         [HttpGet("find-matching-donors")]
-        [Authorize(Roles = "Recipient,Staff")]
+        [Authorize(Roles = "Staff")]
         public async Task<IActionResult> FindMatchingDonors(
             [FromQuery] decimal rangeInKm,
             [FromQuery] string address,
-            [FromQuery] string? bloodType = null)
+            [FromQuery] string? bloodType = null,
+            [FromQuery] string? compatibilityFilter = null)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
 
@@ -44,7 +45,7 @@ namespace DuyBranch.Controllers
             try
             {
                 var donors = await _donorSearchService.FindMatchingDonorsAsync(
-                                recipientUserId, rangeInKm, address, User, bloodType);
+                                rangeInKm, address, bloodType, compatibilityFilter);
 
                 return Ok(new
                 {
