@@ -71,7 +71,8 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
                 BloodType = x.BloodType,
                 ComponentType = x.ComponentType,
                 UnitsAvailable = x.UnitsAvailable,
-                NearestExpiryDate = x.NearestExpiryDate
+                NearestExpiryDate = x.NearestExpiryDate,
+                TotalVolumeMl = x.TotalVolumeMl
             }).ToListAsync();
         }
 

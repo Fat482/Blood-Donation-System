@@ -13,19 +13,21 @@ namespace BloodDonationSupportSystem.Services.Implementations
         private readonly IHealthScreeningRepository _screeningRepo;
         private readonly IEmailService _emailService;
         private readonly IUserRepository _userRepo;
-
+        private readonly IBloodUnitRepository _bloodUnitRepo;
         public DonationService(
             IScheduleRepository scheduleRepo,
             IDonationProcessRepository donationRepo,
             IHealthScreeningRepository screeningRepo,
             IEmailService emailService,
-            IUserRepository userRepo)
+            IUserRepository userRepo,
+            IBloodUnitRepository bloodUnitRepo)
         {
             _scheduleRepo = scheduleRepo;
             _donationRepo = donationRepo;
             _screeningRepo = screeningRepo;
             _emailService = emailService;
             _userRepo = userRepo;
+            _bloodUnitRepo = bloodUnitRepo;
         }
 
         public async Task ConfirmScheduleAsync(int scheduleId)
@@ -109,8 +111,21 @@ namespace BloodDonationSupportSystem.Services.Implementations
 
             user.Donor.LastDonationDate = DateTime.Now;
             await _userRepo.SaveChangesAsync();
+
+            var bloodType = user.Donor.BloodType;
+            var newBloodUnit = new BloodUnit
+            {
+                BloodType = bloodType,
+                DonationDate = DateTime.Now,
+                ExpiryDate = DateTime.Now.AddDays(35),
+                DonorId = dto.DonorId,
+                Status = "Available",
+                ComponentType = "Whole Blood",
+                Volumn = dto.Volume,
+                ReservedForRequestId = null
+            };
+            await _bloodUnitRepo.AddAsync(newBloodUnit);
+            await _bloodUnitRepo.SaveChangesAsync();
         }
-
-
     }
 }
