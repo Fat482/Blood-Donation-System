@@ -83,6 +83,7 @@ namespace BloodDonationSupportSystem.Services.Implementations
                 UserId = u.UserId,
                 FullName = u.FullName,
                 DateOfBirth = u.DateOfBirth,
+                Email = u.Email,
                 Phone = u.Phone,
                 Address = u.Address,
                 Gender = u.Gender,
@@ -95,12 +96,13 @@ namespace BloodDonationSupportSystem.Services.Implementations
         public async Task<UserProfileDTO?> ViewOwnProfileAsync(int id)
         {
             var user = await _userRepository.GetByIdWithDetailsAsync(id);
+            if(user == null) return null;
             var donationHistory = await _donorRepository.GetDonationHistory(user.UserId);
-            if (user == null) return null;
             return new UserProfileDTO
             {
                 UserId = user.UserId,
                 FullName = user.FullName,
+                Email = user.Email,
                 DateOfBirth = user.DateOfBirth,
                 BloodType = user.Donor?.BloodType ?? user.Recipient?.BloodType,
                 Gender = user.Gender,
