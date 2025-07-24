@@ -10,6 +10,6 @@ public partial class BloodInventory
     public string ComponentType { get; set; } = null!;
 
     public int? UnitsAvailable { get; set; }
-
+    public int? TotalVolumeML { get; set; }
     public DateOnly? NearestExpiryDate { get; set; }
 }
