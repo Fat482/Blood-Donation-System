@@ -110,6 +110,7 @@ public partial class BloodDonationSystemContext : DbContext
                 .HasNoKey()
                 .ToView("BloodInventory");
 
+            entity.Property(e => e.TotalVolumeML); 
             entity.Property(e => e.BloodType).HasMaxLength(3);
             entity.Property(e => e.ComponentType).HasMaxLength(50);
         });
