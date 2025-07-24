@@ -31,16 +31,6 @@ namespace BloodDonationSupportSystem.Controllers
             [FromQuery] string? bloodType = null,
             [FromQuery] string? compatibilityFilter = null)
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-
-            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var recipientUserId))
-            {
-                return Unauthorized(new
-                {
-                    success = false,
-                    message = "Token không hợp lệ hoặc ID người dùng không tìm thấy."
-                });
-            }
 
             try
             {
