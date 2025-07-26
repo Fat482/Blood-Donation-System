@@ -11,7 +11,7 @@ public partial class BloodInventory
 
     public int? UnitsAvailable { get; set; }
 
-    public int? TotalVolumeMl { get; set; }
+    public int? TotalVolumeML { get; set; }
 
     public DateOnly? NearestExpiryDate { get; set; }
 

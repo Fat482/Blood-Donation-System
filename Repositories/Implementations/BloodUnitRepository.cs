@@ -72,7 +72,7 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
                 ComponentType = x.ComponentType,
                 UnitsAvailable = x.UnitsAvailable,
                 NearestExpiryDate = x.NearestExpiryDate,
-                TotalVolumeMl = x.TotalVolumeMl
+                TotalVolumeML = x.TotalVolumeML
             }).ToListAsync();
         }
 

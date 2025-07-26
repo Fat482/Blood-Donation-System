@@ -112,16 +112,17 @@ namespace BloodDonationSupportSystem.Services.Implementations
             user.Donor.LastDonationDate = DateTime.Now;
             await _userRepo.SaveChangesAsync();
 
+            // Thêm BloodUnit
             var bloodType = user.Donor.BloodType;
             var newBloodUnit = new BloodUnit
             {
                 BloodType = bloodType,
-                DonationDate = DateTime.Now,
-                ExpiryDate = DateTime.Now.AddDays(35),
+                DonationDate = DateTime.UtcNow,
+                ExpiryDate = DateTime.UtcNow.AddDays(35),
                 DonorId = dto.DonorId,
                 Status = "Available",
                 ComponentType = "Whole Blood",
-                Volumn = dto.Volume,
+                Volume = dto.Volume,
                 ReservedForRequestId = null
             };
             await _bloodUnitRepo.AddAsync(newBloodUnit);
