@@ -101,14 +101,6 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
 
         public async Task MarkBloodUnitsAsUsedAsync(string bloodType, int quantity, int requestId)
         {
-            //var units = await _context.BloodUnits
-            //    .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
-            //             && b.Status == "Available"
-            //             && b.ExpiryDate >= DateTime.Now)
-            //    .OrderBy(b => b.ExpiryDate)
-            //    .Take(quantity)
-            //    .ToListAsync();
-
             var units = await _context.BloodUnits
                    .Where(b => b.BloodType.ToUpper() == bloodType.ToUpper()
                             && b.Status == "Available"

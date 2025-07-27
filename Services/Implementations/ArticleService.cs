@@ -67,10 +67,10 @@ namespace BloodDonationSupportSystem.Services.Implementations
             {
                 Title = dto.Title,
                 Content = dto.Content,
-                UserId = userId, // Lấy UserId từ token
+                UserId = userId,
                 Category = dto.Category,
                 CreatedAt = DateTime.UtcNow,
-                Status = role == "Staff" ? "Approved" : "Pending", // Nếu là Staff thì duyệt luôn, nếu Member thì để Pending
+                Status = role == "Staff" ? "Approved" : "Pending",
                 IsActive = true
             };
 

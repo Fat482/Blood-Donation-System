@@ -53,14 +53,12 @@ namespace BloodDonationSupportSystem.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // Lấy staffId từ token
             var staffIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
             if (staffIdClaim == null)
                 return Unauthorized();
 
             int staffId = int.Parse(staffIdClaim.Value);
 
-            // Truyền staffId vào service
             var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto, staffId);
             if (createdRequest == null)
                 return BadRequest("Failed to create blood request.");
@@ -124,10 +122,6 @@ namespace BloodDonationSupportSystem.Controllers
         {
             var staffId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 
-            //var result = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
-            //if (!result) return BadRequest("Approval failed");
-
-            //return Ok("Request approved and transfusion recorded successfully");
             var (success, message) = await _bloodRequestService.ApproveBloodRequestAsync(id, staffId, dto.Status, dto.Notes);
 
             if (!success)
@@ -162,7 +156,6 @@ namespace BloodDonationSupportSystem.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // Lấy staffId từ token
             var staffIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (staffIdClaim == null)
                 return Unauthorized();
@@ -171,7 +164,6 @@ namespace BloodDonationSupportSystem.Controllers
 
             try
             {
-                // Gọi service để tạo yêu cầu khẩn cấp
                 var created = await _bloodRequestService.CreateEmergencyBloodRequestAsync(dto, staffId);
                 if (created == null)
                     return BadRequest("Không thể tạo yêu cầu khẩn cấp.");
@@ -180,7 +172,6 @@ namespace BloodDonationSupportSystem.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                // Xử lý lỗi do email/SĐT trùng
                 return BadRequest(new { message = ex.Message });
             }
 
