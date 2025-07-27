@@ -25,6 +25,5 @@ public partial class BloodUnit
     public virtual User Donor { get; set; } = null!;
     public int? ReservedForRequestId { get; set; }
     public virtual BloodRequest? ReservedForRequest { get; set; }
-    public int Volumn { get; set; }
 
 }
