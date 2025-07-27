@@ -34,7 +34,7 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
             var request = await _context.BloodRequests.FindAsync(id);
             if (request != null)
             {
-                request.Status = "Cacelled";
+                request.Status = "Cancelled";
                 _context.BloodRequests.Update(request);
                 await _context.SaveChangesAsync();
             }
