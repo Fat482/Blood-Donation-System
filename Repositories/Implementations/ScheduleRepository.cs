@@ -78,6 +78,7 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
             return await _context.Schedules.AnyAsync(s =>
                 (s.DonorId == userId || s.StaffId == userId) &&
                 s.Date == date &&
+                s.Status != "Cancelled" &&
                 (
                     (start >= s.StartTime && start < s.EndTime) ||
                     (end > s.StartTime && end <= s.EndTime) ||
