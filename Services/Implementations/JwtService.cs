@@ -25,11 +25,15 @@ namespace BloodDonationSupportSystem.Services.Implementations
         public async Task<BaseLoginResponseDTO?> AuthenticateAsync(LoginDTO loginDTO)
         {
             if (string.IsNullOrWhiteSpace(loginDTO?.Email) || string.IsNullOrWhiteSpace(loginDTO.Password))
+            {
                 return null;
+            }
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
             if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password) || !user.IsActive)
+            {
                 return null;
+            }
 
             var userRoleName = await _context.UserRoles
                 .Where(ur => ur.UserId == user.UserId)
