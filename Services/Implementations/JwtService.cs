@@ -28,7 +28,7 @@ namespace BloodDonationSupportSystem.Services.Implementations
                 return null;
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == loginDTO.Email);
-            if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password))
+            if (user == null || !PasswordHelper.VerifyPassword(loginDTO.Password, user.Password) || !user.IsActive)
                 return null;
 
             var userRoleName = await _context.UserRoles
