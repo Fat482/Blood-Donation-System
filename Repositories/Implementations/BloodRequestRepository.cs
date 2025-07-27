@@ -55,14 +55,12 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
                 await _context.SaveChangesAsync();
             }
         }
-
         public async Task<User?> CreateUserAsync(User user)
         {
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
             return user;
         }
-
         public async Task<List<BloodRequest>> GetPendingRequestsAsync()
         {
             return await _context.BloodRequests

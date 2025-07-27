@@ -90,78 +90,6 @@ namespace BloodDonationSupportSystem.Services
 
             return result;
         }
-        public async Task<BloodRequestDTO?> CreateBloodRequestAsync(CreateBloodRequestDTO dto, int staffId)
-        {
-            var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
-            if (recipient == null) return null;
-
-            var componentType = dto.BloodComponentType;
-
-            var compatibleTypes = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType).CanReceiveFromList
-                .Where(x =>
-                   componentType == "Whole Blood" ||
-                    (componentType == "RedBloodCells" && x.IsRbcCompatible) ||
-                    (componentType == "Plasma" && x.IsPLasmaCompatible) ||
-                    (componentType == "Platelets" && x.IsPlateletsCompatible)
-                )
-                .Select(x => x.MatchWithBloodType)
-                .ToList();
-
-            var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
-            var reservableUnits = compatibleUnits
-                .Where(u => u.ReservedForRequestId == null)
-                .OrderBy(u => u.ExpiryDate)
-                .Take(dto.Quantity)
-                .ToList();
-
-            bool isAvailable = reservableUnits.Count >= dto.Quantity;
-
-            var request = new BloodRequest
-            {
-                RecipientId = dto.RecipientID,
-                BloodType = dto.BloodType,
-                Quantity = dto.Quantity,
-                RequestDate = DateTime.Now,
-                EmergencyLevel = dto.EmergencyLevel,
-                Status = "Pending",
-                Description = dto.Description ?? string.Empty,
-                BloodComponentType = dto.BloodComponentType,
-                RequestBy = staffId
-            };
-
-            var createdRequest = await _bloodRequestRepository.CreateBloodRequestAsync(request);
-            if (createdRequest == null) return null;
-
-
-            createdRequest.IsAvailable = isAvailable;
-            await _bloodRequestRepository.UpdateBloodRequestAsync(createdRequest.RequestId, createdRequest);
-
-            if (isAvailable)
-            {
-                foreach (var unit in reservableUnits)
-                {
-                    unit.ReservedForRequestId = createdRequest.RequestId;
-                }
-                await _bloodUnitRepository.SaveChangesAsync();
-            }
-
-            return new BloodRequestDTO
-            {
-                RequestID = createdRequest.RequestId,
-                RecipientID = createdRequest.RecipientId,
-                BloodType = createdRequest.BloodType,
-                BloodComponentType = createdRequest.BloodComponentType,
-                Quantity = createdRequest.Quantity,
-                RequestDate = createdRequest.RequestDate,
-                RecipientFullName = createdRequest.Recipient?.FullName ?? "",
-                RecipientEmail = createdRequest.Recipient?.Email ?? "",
-                EmergencyLevel = createdRequest.EmergencyLevel,
-                Status = createdRequest.Status,
-                Description = createdRequest.Description,
-                IsAvailable = isAvailable,
-                RequestBy = createdRequest.RequestBy
-            };
-        }
         public async Task<bool> CancelBloodRequestAsync(int id)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -180,7 +108,6 @@ namespace BloodDonationSupportSystem.Services
             await _bloodUnitRepository.SaveChangesAsync();
             return true;
         }
-
         public async Task<BloodRequestDTO?> UpdateBloodRequestAsync(int id, UpdateBloodRequestDTO dto)
         {
             var existingRequest = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -461,7 +388,6 @@ namespace BloodDonationSupportSystem.Services
 
             return sorted;
         }
-
         private int GetEmergencyPriority(string level)
         {
             return level switch

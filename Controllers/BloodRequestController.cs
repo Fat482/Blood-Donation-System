@@ -19,12 +19,14 @@ namespace BloodDonationSupportSystem.Controllers
         private readonly IBloodRequestService _bloodRequestService;
         private readonly IRecipientService _recipientService;
         private readonly IEmailService _emailService;
+        private readonly IEmailTempRenderer _emailTempRenderer;
 
-        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService)
+        public BloodRequestController(IBloodRequestService bloodRequestService, IRecipientService recipientService, IEmailService emailService, IEmailTempRenderer emailTempRenderer)
         {
             _bloodRequestService = bloodRequestService;
             _recipientService = recipientService;
             _emailService = emailService;
+            _emailTempRenderer = emailTempRenderer;
         }
 
         /// <summary>
@@ -41,49 +43,6 @@ namespace BloodDonationSupportSystem.Controllers
 
             var bloodRequests = await _bloodRequestService.GetAllBloodRequestsAsync(userId, role);
             return Ok(bloodRequests);
-        }
-
-        /// <summary>
-        /// Tạo yêu cầu máu cho User
-        /// </summary>
-        [Authorize(Roles = "Staff")]
-        [HttpPost]
-        public async Task<IActionResult> CreateBloodRequest([FromBody] CreateBloodRequestDTO dto)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var staffIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (staffIdClaim == null)
-                return Unauthorized();
-
-            int staffId = int.Parse(staffIdClaim.Value);
-
-            var createdRequest = await _bloodRequestService.CreateBloodRequestAsync(dto, staffId);
-            if (createdRequest == null)
-                return BadRequest("Failed to create blood request.");
-
-            string subject = "Blood Request Confirmation";
-            string body = $@"
-                <p>Kính gửi {createdRequest.RecipientFullName},</p>
-
-                <p>Yêu cầu máu của bạn đã được gửi thành công.</p>
-
-                <p><strong>Details:</strong><br/>
-                - Nhóm máu: {createdRequest.BloodType}<br/>
-                - Số lượng: {createdRequest.Quantity}<br/>
-                - Mức độ khẩn cấp: {createdRequest.EmergencyLevel}<br/>
-                - Trạng thái: {createdRequest.Status}<br/>
-                - Ngày gửi yêu cầu: {createdRequest.RequestDate:yyyy-MM-dd}</p>
-
-                <p>Cám ơn.</p>
-            ";
-            await _emailService.SendEmailAsync(
-                   createdRequest.RecipientEmail,
-                   subject,
-                   body
-               );
-            return Ok(createdRequest);
         }
 
         /// <summary>
@@ -168,6 +127,23 @@ namespace BloodDonationSupportSystem.Controllers
                 if (created == null)
                     return BadRequest("Không thể tạo yêu cầu khẩn cấp.");
 
+                var model = new
+                {
+                    RecipientName = created.RecipientFullName,
+                    BloodType = created.BloodType,
+                    Quantity = created.Quantity,
+                    EmergencyLevel = created.EmergencyLevel,
+                    Status = created.Status,
+                    RequestDate = $"{created.RequestDate:yyyy-MM-dd}"
+                };
+
+                await _emailTempRenderer.SendRenderedEmailTemplateAsync(
+                    "BloodRequestConfirmation",
+                    created.RecipientEmail,
+                    model
+                );
+
+
                 return Ok(created);
             }
             catch (InvalidOperationException ex)
@@ -187,6 +163,6 @@ namespace BloodDonationSupportSystem.Controllers
             var requests = await _bloodRequestService.GetPendingRequestsSortedAsync();
             return Ok(requests);
         }
-       
+
     }
 }
