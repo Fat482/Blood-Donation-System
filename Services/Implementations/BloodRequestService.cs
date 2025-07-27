@@ -107,8 +107,6 @@ namespace BloodDonationSupportSystem.Services
                 .Select(x => x.MatchWithBloodType)
                 .ToList();
 
-
-            // Lấy các bịch máu phù hợp, chưa được giữ chỗ
             var compatibleUnits = await _bloodUnitRepository.GetCompatibleUnitsAsync(compatibleTypes, dto.BloodComponentType);
             var reservableUnits = compatibleUnits
                 .Where(u => u.ReservedForRequestId == null)
@@ -169,8 +167,6 @@ namespace BloodDonationSupportSystem.Services
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
             if (request == null || request.Status == "Cancelled")
                 return false;
-
-            //await _bloodRequestRepository.CancelBloodRequestAsync(id);
 
             request.Status = "Cancelled";
             await _bloodRequestRepository.UpdateBloodRequestAsync(id, request);
@@ -258,7 +254,6 @@ namespace BloodDonationSupportSystem.Services
 
             if (status == "Rejected")
             {
-                // Gỡ giữ chỗ các đơn vị máu nếu có
                 var reservedUnits = await _bloodUnitRepository.GetUnitsReservedForRequestAsync(requestId);
                 foreach (var unit in reservedUnits)
                 {
@@ -445,7 +440,7 @@ namespace BloodDonationSupportSystem.Services
             var pendingRequests = await _bloodRequestRepository.GetPendingRequestsAsync();
 
             var sorted = pendingRequests
-                .OrderBy(r => GetEmergencyPriority(r.EmergencyLevel)) // sắp xếp theo độ ưu tiên
+                .OrderBy(r => GetEmergencyPriority(r.EmergencyLevel))
                 .Select(r => new BloodRequestDTO
                 {
                     RequestID = r.RequestId,

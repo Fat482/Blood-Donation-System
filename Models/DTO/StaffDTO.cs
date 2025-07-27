@@ -8,5 +8,7 @@
         public string Phone { get; set; }
         public string Position { get; set; } 
         public bool IsActive { get; set; }
+        public string Address { get; set; } = string.Empty; 
+
     }
 }

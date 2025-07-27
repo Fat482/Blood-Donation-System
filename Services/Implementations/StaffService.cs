@@ -6,6 +6,7 @@ using BloodDonationSupportSystem.Models.Entities;
 using BloodDonationSupportSystem.Repositories.Interfaces;
 using BloodDonationSupportSystem.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using DocumentFormat.OpenXml.Packaging;
 
 namespace BloodDonationSupportSystem.Services.Implementations
 {
@@ -54,7 +55,6 @@ namespace BloodDonationSupportSystem.Services.Implementations
 
                 var newUser = new User
                 {
-                    //UserId = _commonMethod.GenerateID(), phát sửa
                     FullName = dto.FullName,
                     Email = dto.Email,
                     Phone = dto.Phone,
@@ -110,7 +110,6 @@ namespace BloodDonationSupportSystem.Services.Implementations
             }
         }
 
-        //phát sửa
         public async Task<List<StaffDTO>> GetAllStaffAsync()
         {
             var users = await _staffRepository.GetAllStaffAsync();
@@ -179,6 +178,8 @@ namespace BloodDonationSupportSystem.Services.Implementations
             user.Phone = dto.Phone;
             user.IsActive = dto.IsActive;
             user.Staff.Position = dto.Position;
+            user.Address = dto.Address;
+            user.Email = dto.Email;
 
             return await _staffRepository.UpdateStaffAsync(user);
         }
