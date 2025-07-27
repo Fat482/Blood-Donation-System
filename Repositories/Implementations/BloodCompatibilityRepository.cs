@@ -36,7 +36,7 @@ namespace BloodDonationSupportSystem.Repositories.Implementations
                     IsPlateletsCompatible = rcb.IsPlateletsCompatible
                 })
                 .ToList();
-            //Console.Write($"Found {donorCompatibleBlood.Count} donors, {recipientCompatibleBlood.Count} recipients for bloodtype: {bloodType}"); for debugging purposes
+            Console.Write($"Found {donorCompatibleBlood.Count} donors, {recipientCompatibleBlood.Count} recipients for bloodtype: {bloodType}"); //for debugging purposes
             return new BloodCompatibilityResultDTO
             {
                 CanDonateToList = donorCompatibleBlood,

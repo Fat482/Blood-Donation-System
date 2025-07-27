@@ -45,7 +45,7 @@ namespace BloodDonationSupportSystem.Services.Implementations
                 string fullAddress = _commonMethod.ComposeFullAddress(dto.Address, dto.District);
 
                 if (string.IsNullOrEmpty(fullAddress))
-                    throw new InvalidOperationException("Địa chỉ không hợp lệ.");
+                    throw new InvalidOperationException("Địa chỉ không hợp lệ.");   
 
                 var (lat, lng) = await _geocodingService.GetCoordinatesAsync(fullAddress);
 
@@ -68,20 +68,14 @@ namespace BloodDonationSupportSystem.Services.Implementations
                 };
                 await _userRepository.AddUserAsync(newUser);
                 await _userRepository.SaveChangesAsync();
-                var roles = new List<UserRole>
+                var roles = new UserRole
                 {
-                    new UserRole { UserId = newUser.UserId, Role = "Recipient" },
-                    new UserRole { UserId = newUser.UserId, Role = "Donor" }
+                    UserId = newUser.UserId, 
+                    Role = "Donor" 
                 };
                 await _context.UserRoles.AddRangeAsync(roles);
                 await _context.SaveChangesAsync();
-                var newRecipient = new Recipient
-                {
-                    UserId = newUser.UserId,
-                    BloodType = dto.BloodType,
-                    MedicalCondition = dto.MedicalCondition
-                };
-                await _userRepository.AddRecipientAsync(newRecipient);
+                
                 var newDonor = new Donor
                 {
                     UserId = newUser.UserId,
