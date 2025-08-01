@@ -83,7 +83,7 @@ public class ArticleController : ControllerBase
         if (userIdClaim == null)
             return Unauthorized("You must be logged in to create an article.");
 
-        var role = User.IsInRole("Staff") ? "Staff" : "Member"; // hoặc lấy role từ claim
+        var role = User.IsInRole("Staff") ? "Staff" : "Member"; 
         var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
         if (role == null)
             return Unauthorized("You must be logged in to create an article.");

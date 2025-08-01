@@ -33,7 +33,6 @@ namespace BloodDonationSupportSystem.Services
             _bloodTransfusionRepository = bloodTransfusionRepository;
             _userRepository = userRepository;
         }
-
         public async Task<BloodRequestDTO?> GetBloodRequestByIdAsync(int id)
         {
             var request = await _bloodRequestRepository.GetBloodRequestByIdAsync(id);
@@ -125,7 +124,6 @@ namespace BloodDonationSupportSystem.Services
             var recipient = await _recipientRepository.GetRecipientByUserIdAsync(dto.RecipientID);
             if (recipient == null) return null;
 
-            
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
 
             var compatibleTypes = compatibility.CanReceiveFromList
@@ -194,7 +192,6 @@ namespace BloodDonationSupportSystem.Services
                 return (true, "Đã từ chối yêu cầu và hủy giữ máu.");
             }
 
-            
             var bloodComponent = request.BloodComponentType?.Trim();
 
             var compatibility = _bloodCompatibilityRepository.GetCompatibleBlood(recipient.BloodType);
@@ -220,7 +217,6 @@ namespace BloodDonationSupportSystem.Services
                 await _bloodRequestRepository.UpdateBloodRequestAsync(request.RequestId, request);
                 return (false, $"Không đủ máu tương thích. Cần {request.Quantity}, chỉ có {selectedUnits.Count}.");
             }
-
 
             foreach (var unit in selectedUnits)
             {
@@ -398,6 +394,5 @@ namespace BloodDonationSupportSystem.Services
                 _ => 3
             };
         }
-
     }
 }
